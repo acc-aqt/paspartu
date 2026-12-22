@@ -23,6 +23,7 @@ struct EditorWindow: View {
             .frame(minWidth: 420, minHeight: 520)
             .editCommands(for: editor)
             .toolbar { EditorToolbar(window: window) }
+            .layoutPicker(for: editor)
             .photoImport(window: window, importMedia: importMedia)
             .applePhotosPicker(target: $window.applePhotosTarget, receiveMedia: receiveMedia)
             .overlay(alignment: .bottom) { TransferList(transfers: window.transfers) }
