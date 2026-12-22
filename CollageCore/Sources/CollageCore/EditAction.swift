@@ -2,8 +2,10 @@ import CoreGraphics
 
 /// Every change to a project. `Editor.perform` is the only place that applies them.
 public enum EditAction: Sendable {
-    /// Fills an empty frame or replaces its media. The frame keeps its position and size, and the crop is centered.
-    case placeMedia(Media, in: Frame.ID)
+    /// Follows the drop rules of `Project.add`.
+    case addMedia([Media], onto: ImportTarget)
+    /// Arranges the frames once and centers their crops. `Project.mediaLost(by:)` tells what this removes.
+    case applyLayout(Layout)
     case setFrameRects([Frame.ID: CGRect])
     /// Adds copies in front of all frames, slightly offset.
     case duplicateFrames(Set<Frame.ID>)
@@ -15,11 +17,10 @@ public enum EditAction: Sendable {
 extension Project {
     mutating func apply(_ action: EditAction) {
         switch action {
-        case .placeMedia(let media, let frameID):
-            updateFrame(frameID) { frame in
-                frame.media = media
-                frame.crop = Crop()
-            }
+        case .addMedia(let media, let target):
+            add(media, onto: target)
+        case .applyLayout(let layout):
+            apply(layout)
         case .setFrameRects(let rects):
             for (id, rect) in rects {
                 updateFrame(id) { $0.rect = rect }
@@ -33,7 +34,7 @@ extension Project {
         }
     }
 
-    private mutating func updateFrame(_ id: Frame.ID, _ change: (inout Frame) -> Void) {
+    mutating func updateFrame(_ id: Frame.ID, _ change: (inout Frame) -> Void) {
         guard let index = frames.firstIndex(where: { $0.id == id }) else { return }
         change(&frames[index])
     }

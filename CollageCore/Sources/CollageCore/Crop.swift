@@ -9,6 +9,12 @@ public struct Crop: Codable, Equatable, Sendable {
 
     public init() {}
 
+    /// Keeps everything that does not depend on the frame's shape.
+    mutating func center() {
+        focus = CGPoint(x: 0.5, y: 0.5)
+        zoom = 1
+    }
+
     /// Where the whole media lies when `frame` shows this crop of it. The media always covers the frame, even when
     /// the focus is too close to an edge. This is the only crop calculation: rendering, export and editing all use it.
     public func mediaRect(for mediaSize: CGSize, in frame: CGRect) -> CGRect {

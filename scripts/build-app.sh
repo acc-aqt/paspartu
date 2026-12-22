@@ -42,7 +42,8 @@ rm -rf $app
 mkdir -p $app/Contents/MacOS $app/Contents/Resources
 cp $binaries/Collage $app/Contents/MacOS/$name
 xcrun xcstringstool compile $catalog --output-directory $app/Contents/Resources
-cat > $app/Contents/Info.plist <<END
+info=$app/Contents/Info.plist
+cat > $info <<END
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -61,5 +62,7 @@ cat > $app/Contents/Info.plist <<END
 </dict>
 </plist>
 END
+sed -e "s/\$(APP_NAME)/$name/g" -e "s/\$(PRODUCT_BUNDLE_IDENTIFIER)/$identifier/g" $root/Config/Info.plist > $package/DocumentType.plist
+/usr/libexec/PlistBuddy -c "Merge $package/DocumentType.plist" $info
 codesign --force --sign - $app
 echo $app
