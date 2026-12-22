@@ -23,6 +23,9 @@
     "“%@” wasn’t added because its download was cancelled." : {
 
     },
+    "%lld px" : {
+
+    },
     "1× (1080 × 1920)" : {
 
     },
@@ -56,6 +59,9 @@
     "Arrange" : {
 
     },
+    "Background" : {
+
+    },
     "Bring Forward" : {
 
     },
@@ -66,6 +72,12 @@
 
     },
     "Choose a layout. Choosing the current one again makes its frames equal." : {
+
+    },
+    "Clear Menu" : {
+
+    },
+    "Close" : {
 
     },
     "Collage" : {
@@ -98,19 +110,59 @@
     "Format" : {
 
     },
+    "Frames move with Tidy, Margin and Gap only when they form rows of one or two." : {
+
+    },
+    "Gap" : {
+
+    },
+    "It uses format version %lld, and this app supports version %lld. Try a newer version of the app. The project was not changed." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "It uses format version %1$lld, and this app supports version %2$lld. Try a newer version of the app. The project was not changed."
+          }
+        }
+      }
+    },
+    "Its project file is missing or can’t be read. If you have a backup, open that instead." : {
+
+    },
     "Layers" : {
 
     },
     "Layout" : {
 
     },
+    "Make margins, gaps and edges even, and keep the proportions of the frames" : {
+
+    },
+    "Margin" : {
+
+    },
+    "Missing files: %lld. Their frames are empty now, and everything else was opened." : {
+
+    },
+    "Move To…" : {
+
+    },
+    "New" : {
+
+    },
     "OK" : {
 
     },
-    "Photo" : {
+    "One wide frame above two" : {
 
     },
-    "One wide frame above two" : {
+    "Open Recent" : {
+
+    },
+    "Open…" : {
+
+    },
+    "Photo" : {
 
     },
     "Redo" : {
@@ -120,6 +172,9 @@
 
     },
     "Remove media from the page?" : {
+
+    },
+    "Rename…" : {
 
     },
     "Replace from Apple Photos…" : {
@@ -137,6 +192,9 @@
     "Safe Areas (Approximate)" : {
 
     },
+    "Save…" : {
+
+    },
     "Send Backward" : {
 
     },
@@ -146,7 +204,7 @@
     "Show roughly where Instagram covers a story. Never exported." : {
 
     },
-    "Show the list of layers" : {
+    "Show the page settings and the list of layers" : {
 
     },
     "Side Panel" : {
@@ -156,6 +214,9 @@
 
     },
     "Some files couldn’t be added" : {
+
+    },
+    "Some media is missing" : {
 
     },
     "Stack of 2" : {
@@ -176,6 +237,15 @@
     "This layout has fewer frames. The last photo or clip on the page will be removed." : {
 
     },
+    "This project can’t be opened because it is damaged." : {
+
+    },
+    "This project was saved in a format that this version of the app can’t open." : {
+
+    },
+    "Tidy" : {
+
+    },
     "Two frames above a wide one" : {
 
     },
@@ -186,55 +256,6 @@
 
     },
     "Unnamed photo" : {
-
-    },
-    "Clear Menu" : {
-
-    },
-    "Close" : {
-
-    },
-    "It uses format version %lld, and this app supports version %lld. Try a newer version of the app. The project was not changed." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "It uses format version %1$lld, and this app supports version %2$lld. Try a newer version of the app. The project was not changed."
-          }
-        }
-      }
-    },
-    "Its project file is missing or can’t be read. If you have a backup, open that instead." : {
-
-    },
-    "Missing files: %lld. Their frames are empty now, and everything else was opened." : {
-
-    },
-    "Move To…" : {
-
-    },
-    "New" : {
-
-    },
-    "Open Recent" : {
-
-    },
-    "Open…" : {
-
-    },
-    "Rename…" : {
-
-    },
-    "Save…" : {
-
-    },
-    "Some media is missing" : {
-
-    },
-    "This project can’t be opened because it is damaged." : {
-
-    },
-    "This project was saved in a format that this version of the app can’t open." : {
 
     }
   },

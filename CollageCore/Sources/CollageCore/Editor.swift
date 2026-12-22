@@ -21,9 +21,12 @@ import Observation
     @ObservationIgnored public let mediaStore: MediaStore
     private(set) var history = History()
     @ObservationIgnored var activeDrag: ActiveDrag?
+    @ObservationIgnored var spacingDrag: SpacingDrag?
     @ObservationIgnored var activeCropGesture: ActiveCropGesture?
     /// The project right after the last nudge. A held key continues that step only if nothing else changed since.
     @ObservationIgnored var lastNudge: Project?
+    /// The project right after the last background change. The next one continues that step in the same way.
+    @ObservationIgnored var lastBackgroundChange: Project?
 
     public init(project: Project = Project(), mediaStore: MediaStore = MediaStore()) {
         self.project = project
@@ -38,6 +41,9 @@ import Observation
     public func perform(_ actions: [EditAction]) {
         perform(actions, joiningLastStep: false)
     }
+
+    /// Forgets the last step if it leads back to where it started.
+    func dropLastStepIfEmpty() -> Bool { history.dropLastStepIfEmpty(at: project) }
 
     func perform(_ actions: [EditAction], joiningLastStep: Bool) {
         var changed = project
