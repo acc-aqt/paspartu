@@ -59,6 +59,17 @@ import Testing
         #expect(try ProjectPackage.open(package).project == editor.project)
     }
 
+    @Test func aClipSavedBeforeSoundSettingsExistedStillOpens() async throws {
+        _ = await editor.importMedia(from: [try await folder.clip("c.mov", TestClip(sound: TestSound(seconds: 1)))], onto: .page)
+        try ProjectPackage.save(editor.project, mediaStore: editor.mediaStore, to: package)
+        let old = try String(contentsOf: projectFile, encoding: .utf8)
+        let withoutSettings = old.replacing(/"hasSound" : true,\s*/, with: "").replacing(/,\s*"volume" : 1/, with: "")
+        try #require(!withoutSettings.contains("hasSound") && !withoutSettings.contains("volume"))
+        try withoutSettings.write(to: projectFile, atomically: true, encoding: .utf8)
+
+        #expect(try ProjectPackage.open(package).project == editor.project)
+    }
+
     @Test(arguments: ["../project.json", "/etc/hosts", "..", "", ".hidden"])
     func mediaNamesThatPointOutsideThePackageAreReportedAsDamaged(name: String) throws {
         let file = try #require(editor.project.frames[0].media).file

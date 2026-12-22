@@ -14,6 +14,15 @@ public struct Clip: Codable, Equatable, Sendable {
         self.duration = duration
         self.hasSound = hasSound
     }
+
+    /// Projects saved before clips had sound settings don't have all of them.
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        duration = try values.decode(TimeInterval.self, forKey: .duration)
+        hasSound = try values.decodeIfPresent(Bool.self, forKey: .hasSound) ?? true
+        isMuted = try values.decode(Bool.self, forKey: .isMuted)
+        volume = try values.decodeIfPresent(Double.self, forKey: .volume) ?? 1
+    }
 }
 
 extension Project {

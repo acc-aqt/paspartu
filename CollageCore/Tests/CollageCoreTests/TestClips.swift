@@ -59,9 +59,9 @@ extension TestFolder {
         let stored = isTurned ? CGSize(width: clip.size.height, height: clip.size.width) : clip.size
         let video = AVAssetWriterInput(mediaType: .video, outputSettings: videoSettings(clip, stored: stored))
         video.transform = transform(rotation: clip.rotation, stored: stored)
+        let pixelFormat = clip.isHLG ? kCVPixelFormatType_64RGBAHalf : kCVPixelFormatType_32BGRA
         let adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: video, sourcePixelBufferAttributes: [
-            kCVPixelBufferPixelFormatTypeKey as String:
-                clip.isHLG ? kCVPixelFormatType_64RGBAHalf : kCVPixelFormatType_32BGRA,
+            kCVPixelBufferPixelFormatTypeKey as String: pixelFormat,
             kCVPixelBufferWidthKey as String: stored.width, kCVPixelBufferHeightKey as String: stored.height,
         ])
         writer.add(video)
@@ -84,8 +84,11 @@ extension TestFolder {
         while time.seconds < duration {
             let picture = clip.pictures[Int(time.seconds / clip.secondsPerPicture)]
             let image = storedImage(picture, clip: clip)
+            // Not from the adaptor's pool: it can disappear while it is used if the encoder gives up.
             var buffer: CVPixelBuffer?
-            if let pool = adaptor.pixelBufferPool { CVPixelBufferPoolCreatePixelBuffer(nil, pool, &buffer) }
+            CVPixelBufferCreate(
+                nil, Int(stored.width), Int(stored.height), pixelFormat,
+                [kCVPixelBufferIOSurfacePropertiesKey: [:] as CFDictionary] as CFDictionary, &buffer)
             guard let output = buffer else { throw CocoaError(.fileWriteUnknown) }
             context.render(image, to: output, bounds: CGRect(origin: .zero, size: stored), colorSpace: colorSpace)
             while !video.isReadyForMoreMediaData { try await Task.sleep(for: .milliseconds(1)) }
