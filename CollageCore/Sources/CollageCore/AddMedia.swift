@@ -22,7 +22,7 @@ extension Project {
         }
         for next in waiting {
             var frame = Frame(rect: rectForNewFrame())
-            frame.media = withStartingSound(next, replacing: nil)
+            frame.media = withStartingSettings(next, replacing: nil)
             frames.append(frame)
         }
     }
@@ -37,7 +37,7 @@ extension Project {
 
     /// The frame keeps its position and size.
     private mutating func place(_ media: Media, in id: Frame.ID) {
-        let media = withStartingSound(media, replacing: frames.first { $0.id == id }?.media)
+        let media = withStartingSettings(media, replacing: frames.first { $0.id == id }?.media)
         updateFrame(id) { frame in
             frame.media = media
             frame.crop = Crop()

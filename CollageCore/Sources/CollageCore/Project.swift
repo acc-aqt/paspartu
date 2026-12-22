@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 
 /// Everything a saved collage remembers, except the media files themselves. Positions and sizes are in page pixels,
 /// with the origin at the top left of the page.
@@ -12,6 +13,8 @@ public struct Project: Codable, Equatable, Sendable {
     public internal(set) var margin: CGFloat = 68
     public internal(set) var gap: CGFloat = 16
     public internal(set) var layout = Layout.stackOf3
+    /// In seconds. Nil makes the project as long as its longest trimmed clip.
+    public internal(set) var durationOverride: TimeInterval?
     /// In stacking order: the last frame is in front.
     public internal(set) var frames: [Frame]
 

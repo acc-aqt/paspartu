@@ -33,14 +33,20 @@ struct PageView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .clipShape(PageShape(rect: placement.rect))
         }
-        .onChange(of: Request(project: editor.project, scale: placement.scale * displayScale), initial: true) { _, new in
-            preview.show(new.project, scale: new.scale)
+        .onChange(of: request, initial: true) { _, new in
+            preview.show(new.project, scale: new.scale, trimming: new.trimming)
         }
     }
 
     private struct Request: Equatable {
         let project: Project
         let scale: CGFloat
+        let trimming: ActiveTrim?
+    }
+
+    private var request: Request {
+        Request(
+            project: editor.project, scale: placement.scale * displayScale, trimming: editor.activeTrim)
     }
 
     private func isEmptyAndUncovered(_ frame: Frame) -> Bool {

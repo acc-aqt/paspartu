@@ -1,6 +1,15 @@
 import AVFoundation
 
 extension MediaStore {
+    /// A clip at the point where its trimmed part starts, or the last picture before the point where it ends.
+    func trimPicture(of media: Media, at edge: TrimEdge, longestSide: CGFloat) async throws -> CGImage {
+        guard let clip = media.clip else { throw ImportError.unsupportedFormat }
+        var media = media
+        media.clip?.endBehavior = .holdLastFrame
+        let time = edge == .start ? 0 : clip.trimmedDuration + 1 / Double(Project.framesPerSecond)
+        return try await picture(of: media, at: time, longestSide: longestSide)
+    }
+
     /// A photo, or a clip at a time on the page.
     func picture(of media: Media, at time: TimeInterval = 0, longestSide: CGFloat) async throws -> CGImage {
         if media.clip != nil { return try await clipPicture(of: media, at: time, longestSide: longestSide) }
@@ -9,11 +18,11 @@ extension MediaStore {
 
     /// The page renderer draws it, so its colors match the page.
     private func clipPicture(of media: Media, at time: TimeInterval, longestSide: CGFloat) async throws -> CGImage {
-        guard let clip = media.clip else { throw ImportError.unsupportedFormat }
-        let project = Project(showingOnly: media, longestSide: longestSide)
+        var project = Project(showingOnly: media, longestSide: longestSide)
+        // Just long enough, so that the clip loops or holds its last frame like on the page.
+        project.durationOverride = time + 1 / Double(Project.framesPerSecond)
         let rendition = try await Rendition.make(project, photos: [:], mediaStore: self, for: .export)
-        // The clip may be repeating on the page.
-        return try await rendition.still(at: time.truncatingRemainder(dividingBy: clip.duration))
+        return try await rendition.still(at: time)
     }
 }
 

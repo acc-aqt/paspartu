@@ -17,6 +17,7 @@ public struct Rendition: @unchecked Sendable {
     public let audioMix: AVAudioMix
     private let clipTracks: ClipTracks
     private let content: PageContent
+    private let scale: CGFloat
     private let instruction: PageInstruction
 
     /// `photos` has an image for every frame with a photo. `scale` is the number of output pixels per page pixel.
@@ -26,25 +27,34 @@ public struct Rendition: @unchecked Sendable {
         _ project: Project, photos: [Frame.ID: CIImage], mediaStore: MediaStore, for purpose: Purpose,
         scale: CGFloat = 1, reusing previous: Rendition? = nil
     ) async throws -> Rendition {
+        let content = PageContent(project: project, photos: photos)
         if let previous, previous.clipTracks.key == ClipTracks.Key(project) {
             let hasSameSound = previous.content.project.clips == project.clips
             return Rendition(
-                project, photos: photos, clipTracks: previous.clipTracks,
+                content, clipTracks: previous.clipTracks,
                 audioMix: hasSameSound ? previous.audioMix : previous.clipTracks.audioMix(for: project),
                 purpose: purpose, scale: scale)
         }
         let clipTracks = try await ClipTracks.load(project, mediaStore: mediaStore, skipsUnreadable: purpose == .preview)
         return Rendition(
-            project, photos: photos, clipTracks: clipTracks, audioMix: clipTracks.audioMix(for: project),
-            purpose: purpose, scale: scale)
+            content, clipTracks: clipTracks, audioMix: clipTracks.audioMix(for: project), purpose: purpose,
+            scale: scale)
+    }
+
+    /// The same page with a still picture in place of one clip. It has the same `composition`.
+    func showing(_ still: CIImage, in frame: Frame.ID) -> Rendition {
+        var content = content
+        content.clipStills = [frame: still]
+        return Rendition(content, clipTracks: clipTracks, audioMix: audioMix, purpose: instruction.purpose, scale: scale)
     }
 
     private init(
-        _ project: Project, photos: [Frame.ID: CIImage], clipTracks: ClipTracks, audioMix: AVAudioMix, purpose: Purpose,
-        scale: CGFloat
+        _ content: PageContent, clipTracks: ClipTracks, audioMix: AVAudioMix, purpose: Purpose, scale: CGFloat
     ) {
+        self.scale = scale
         self.clipTracks = clipTracks
-        content = PageContent(project: project, photos: photos)
+        self.content = content
+        let project = content.project
         self.audioMix = audioMix
         composition = clipTracks.composition
         instruction = PageInstruction(

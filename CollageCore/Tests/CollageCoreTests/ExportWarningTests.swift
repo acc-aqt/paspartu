@@ -28,6 +28,17 @@ import Testing
         #expect(editor.project.exportWarnings(for: .image).isEmpty)
     }
 
+    @Test func aVideoLongerThanAMinuteMayBeSplit() async throws {
+        let clip = try await folder.clip("a.mov", TestClip(secondsPerPicture: 1))
+        #expect(await editor.importMedia(from: [clip, clip, clip], onto: .page).isEmpty)
+
+        editor.perform(.setDuration(60))
+        #expect(editor.project.exportWarnings(for: .video).isEmpty)
+        editor.perform(.setDuration(61))
+        #expect(editor.project.exportWarnings(for: .video) == [.longerThanOneStory])
+        #expect(editor.project.exportWarnings(for: .image).isEmpty)
+    }
+
     @Test func aPageNeedsMediaToBeExported() async throws {
         #expect(!editor.project.hasMedia)
         try await addPhotos(1)

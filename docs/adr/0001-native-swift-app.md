@@ -45,8 +45,12 @@ The spike let AVFoundation convert before the compositor got the frames. #13 fou
 - AVFoundation keeps the files of a composition open, so a player or an export goes on after the project is moved or renamed (#14).
 - Damaged data inside a clip gives no error: AVFoundation repeats the last good picture, in the preview and in the export. Only a clip without any picture yet, or with a missing end, makes an export fail (#14).
 - A still of a page with clips is one frame read from the same rendition, drawn at twice the size for 2×. Read it with `AVAssetReader`: `AVAssetImageGenerator` gives the same picture, but replaces the compositor's error with a general one (#17).
+- Hold a frame by inserting one tick of the clip's last frame and stretching it with `scaleTimeRange`. Stretching a longer range could bring in a second frame of a variable frame rate clip (#15).
+- A track's `timeRange` can start before its first picture: with an empty edit after a cut without re-encoding, or without an edit list when the encoder reorders frames. `ClipFile.pictureRange` finds the first picture (#15).
+- While a trim point is dragged, draw its picture instead of the clip's and leave the player alone. That takes about 25 ms per step with a 1080p HDR clip (#15).
 
 ### Avoid
+- `AVAssetImageGenerator` for checking single frames of an exported file. It sometimes returns the frame before. Read them in order with `AVAssetReader` (#15).
 - Giving a playing `AVPlayerItem` a new `videoComposition` for every step of a drag. It stops showing pictures. `PagePlayer` spaces them out; a paused player shows each one within about 10 ms (#13).
 - `AVAssetImageGenerator.maximumSize` with this compositor. It garbles pictures of HDR clips. Use a smaller `renderSize` (#13).
 - Assuming that `supportsHDRSourceFrames` alone delivers HDR frames. AVFoundation still converts them unless `canConformColorOfSourceFrames` is also `true`.

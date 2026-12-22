@@ -17,6 +17,18 @@ import Observation
         var project: Project
         var scale: CGFloat
         var clipTime: TimeInterval?
+        var trimming: ActiveTrim?
+    }
+
+    /// Frames that show the same photo share its picture. Clips can differ in the part they show.
+    private struct PictureKey: Hashable {
+        let file: String
+        let clip: ClipPlayback?
+
+        init(_ media: Media) {
+            file = media.file
+            clip = ClipPlayback(media)
+        }
     }
 
     /// A photo, or a clip as a still picture.
@@ -29,20 +41,24 @@ import Observation
     @ObservationIgnored private let mediaStore: MediaStore
     @ObservationIgnored private var rendition: Rendition?
     @ObservationIgnored private var request: Request?
-    @ObservationIgnored private var pictures: [String: Picture] = [:]
-    @ObservationIgnored private var loadingFiles: Set<String> = []
+    @ObservationIgnored private var pictures: [PictureKey: Picture] = [:]
+    @ObservationIgnored private var loadingPictures: Set<PictureKey> = []
     @ObservationIgnored private var unreadableFiles: Set<String> = []
     @ObservationIgnored private var needsDrawing = false
     @ObservationIgnored private var isDrawing = false
+    @ObservationIgnored private var isRestingForTrim = false
 
     public init(mediaStore: MediaStore) {
         self.mediaStore = mediaStore
     }
 
     /// `scale` is the number of screen pixels per page pixel. With a `clipTime`, clips are not played: `image` shows them
-    /// as they look at that time.
-    public func show(_ project: Project, scale: CGFloat, clipTime: TimeInterval? = nil) {
-        let newRequest = Request(project: project, scale: scale, clipTime: clipTime)
+    /// as they look at that time. While a trim point is dragged, playback rests and its clip shows the picture at that
+    /// point. The page plays the new part when the drag has ended.
+    public func show(
+        _ project: Project, scale: CGFloat, clipTime: TimeInterval? = nil, trimming: ActiveTrim? = nil
+    ) {
+        let newRequest = Request(project: project, scale: scale, clipTime: clipTime, trimming: trimming)
         guard scale > 0, newRequest != request else { return }
         request = newRequest
         update()
@@ -59,9 +75,26 @@ import Observation
     private func drawUntilUpToDate() async {
         while needsDrawing, let request {
             needsDrawing = false
-            if !(await play(request)) { await draw(request) }
+            if let trimming = request.trimming, let rendition {
+                playback.startScrubbing()
+                isRestingForTrim = true
+                await showTrimPoint(trimming, of: request, on: rendition)
+            } else {
+                if !(await play(request)) { await draw(request) }
+                if isRestingForTrim { playback.endScrubbing() }
+                isRestingForTrim = false
+            }
         }
         isDrawing = false
+    }
+
+    /// Keeps the player and its clips, which would take too long to replace at every step of a drag.
+    private func showTrimPoint(_ trim: ActiveTrim, of request: Request, on rendition: Rendition) async {
+        guard let frame = request.project.frames.first(where: { $0.id == trim.frame }), let media = frame.media,
+              let picture = try? await mediaStore.trimPicture(
+                of: media, at: trim.edge, longestSide: frame.longestMediaSide(of: media, scale: request.scale))
+        else { return }
+        await playback.show(rendition.showing(CIImage(cgImage: picture), in: frame.id))
     }
 
     private func draw(_ request: Request) async {
@@ -85,7 +118,7 @@ import Observation
 
     private func images(for project: Project) -> [Frame.ID: CIImage] {
         project.frames.reduce(into: [:]) { images, frame in
-            images[frame.id] = frame.media.flatMap { pictures[$0.file]?.image }
+            images[frame.id] = frame.media.flatMap { pictures[PictureKey($0)]?.image }
         }
     }
 
@@ -94,38 +127,39 @@ import Observation
         let neededSizes = longestSides(for: request)
         pictures = pictures.filter { neededSizes[$0.key] != nil }
         for (media, longestSide) in neededSizes.values
-        where !loadingFiles.contains(media.file) && !unreadableFiles.contains(media.file)
+        where !loadingPictures.contains(PictureKey(media)) && !unreadableFiles.contains(media.file)
             && !hasPicture(of: media, longestSide: longestSide, clipTime: request.clipTime) {
-            loadingFiles.insert(media.file)
+            loadingPictures.insert(PictureKey(media))
             Task { await load(media, longestSide: longestSide, clipTime: request.clipTime) }
         }
     }
 
     private func hasPicture(of media: Media, longestSide: CGFloat, clipTime: TimeInterval?) -> Bool {
-        guard let picture = pictures[media.file], picture.longestSide >= longestSide else { return false }
+        guard let picture = pictures[PictureKey(media)], picture.longestSide >= longestSide else { return false }
         return media.clip == nil || picture.clipTime == clipTime
     }
 
     /// Rounded up in steps, so that resizing the window does not decode the photo again for every pixel.
-    private func longestSides(for request: Request) -> [String: (media: Media, longestSide: CGFloat)] {
+    private func longestSides(for request: Request) -> [PictureKey: (media: Media, longestSide: CGFloat)] {
         request.project.frames.reduce(into: [:]) { sizes, frame in
             guard let media = frame.media, media.clip == nil || request.clipTime != nil else { return }
             let step: CGFloat = 512
             let needed = (frame.longestMediaSide(of: media, scale: request.scale) / step).rounded(.up) * step
             let available = max(media.pixelSize.width, media.pixelSize.height)
-            sizes[media.file] = (media, max(min(needed, available), sizes[media.file]?.longestSide ?? 0))
+            let key = PictureKey(media)
+            sizes[key] = (media, max(min(needed, available), sizes[key]?.longestSide ?? 0))
         }
     }
 
     private func load(_ media: Media, longestSide: CGFloat, clipTime: TimeInterval?) async {
         do {
             let image = try await mediaStore.picture(of: media, at: clipTime ?? 0, longestSide: longestSide)
-            pictures[media.file] = Picture(
+            pictures[PictureKey(media)] = Picture(
                 image: CIImage(cgImage: image), longestSide: longestSide, clipTime: clipTime)
         } catch {
             unreadableFiles.insert(media.file)
         }
-        loadingFiles.remove(media.file)
+        loadingPictures.remove(PictureKey(media))
         update()
     }
 }

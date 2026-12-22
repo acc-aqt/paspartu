@@ -26,6 +26,8 @@ struct TestClip {
     /// The picture during each part of the clip.
     var pictures: [Quarters] = [.plain(.red)]
     var secondsPerPicture = 1.0
+    /// The sound can start earlier.
+    var pictureStart = 0.0
     var size = CGSize(width: 320, height: 180)
     var codec = AVVideoCodecType.h264
     /// Clockwise turn that makes the stored picture upright, as cameras write it.
@@ -76,6 +78,7 @@ extension TestFolder {
         let colorSpace = CGColorSpace(name: clip.isHLG ? CGColorSpace.itur_2100_HLG : CGColorSpace.coreMedia709)!
         let context = CIContext()
         let duration = Double(clip.pictures.count) * clip.secondsPerPicture
+        let start = CMTime(seconds: clip.pictureStart, preferredTimescale: 600)
         var time = CMTime.zero
         var index = 0
         while time.seconds < duration {
@@ -86,14 +89,14 @@ extension TestFolder {
             guard let output = buffer else { throw CocoaError(.fileWriteUnknown) }
             context.render(image, to: output, bounds: CGRect(origin: .zero, size: stored), colorSpace: colorSpace)
             while !video.isReadyForMoreMediaData { try await Task.sleep(for: .milliseconds(1)) }
-            guard adaptor.append(output, withPresentationTime: time) else {
+            guard adaptor.append(output, withPresentationTime: start + time) else {
                 throw writer.error ?? CocoaError(.fileWriteUnknown)
             }
             time = time + CMTime(value: index.isMultiple(of: 2) ? 20 : 25, timescale: 600)
             index += 1
         }
         video.markAsFinished()
-        writer.endSession(atSourceTime: CMTime(seconds: max(duration, clip.sound?.end ?? 0), preferredTimescale: 600))
+        writer.endSession(atSourceTime: CMTime(seconds: max(clip.pictureStart + duration, clip.sound?.end ?? 0), preferredTimescale: 600))
         await writer.finishWriting()
         if let error = writer.error { throw error }
     }
