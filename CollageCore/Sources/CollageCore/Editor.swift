@@ -3,10 +3,16 @@ import Observation
 
 /// Holds one open project. The interface shows its state and sends it actions.
 @MainActor @Observable public final class Editor {
-    public private(set) var project: Project
+    public private(set) var project: Project {
+        didSet {
+            if project != oldValue { projectDidChange?(project) }
+        }
+    }
+    /// Called right after every change, including undo, so that the document can save it.
+    @ObservationIgnored public var projectDidChange: ((Project) -> Void)?
     @ObservationIgnored public let mediaStore: MediaStore
 
-    public init(project: Project = Project(), mediaStore: MediaStore = .temporary()) {
+    public init(project: Project = Project(), mediaStore: MediaStore = MediaStore()) {
         self.project = project
         self.mediaStore = mediaStore
     }

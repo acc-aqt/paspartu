@@ -1,7 +1,9 @@
 import SwiftUI
 
 struct FileCommands: Commands {
-    @FocusedValue(WindowState.self) private var window
+    let documents: OpenDocuments
+
+    private var window: WindowState? { documents.current?.window }
 
     var body: some Commands {
         CommandGroup(replacing: .importExport) {

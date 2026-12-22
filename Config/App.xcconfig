@@ -6,6 +6,8 @@ PRODUCT_MODULE_NAME = Collage
 PRODUCT_BUNDLE_IDENTIFIER = local.$(APP_NAME:rfc1034identifier:lower)
 INFOPLIST_KEY_CFBundleDisplayName = $(APP_NAME)
 GENERATE_INFOPLIST_FILE = YES
+// Holds only the document type. scripts/build-app.sh reads it too.
+INFOPLIST_FILE = Config/Info.plist
 INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.graphics-design
 MARKETING_VERSION = 0.1
 CURRENT_PROJECT_VERSION = 1

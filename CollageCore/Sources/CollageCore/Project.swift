@@ -3,7 +3,10 @@ import CoreGraphics
 /// Everything a saved collage remembers, except the media files themselves. Positions and sizes are in page pixels,
 /// with the origin at the top left of the page.
 public struct Project: Codable, Equatable, Sendable {
-    public private(set) var formatVersion = 1
+    /// Raise this when an older version of the app could not read the project correctly.
+    public static let currentFormatVersion = 1
+
+    public private(set) var formatVersion = currentFormatVersion
     public internal(set) var pageSize = CGSize(width: 1080, height: 1920)
     public internal(set) var background = PageColor.white
     public internal(set) var margin: CGFloat = 68
