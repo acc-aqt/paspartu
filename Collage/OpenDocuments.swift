@@ -1,0 +1,66 @@
+import AppKit
+import Observation
+
+/// The app's document controller. It also tells the menus which project is in front and which were opened recently.
+/// AppKit shares the first controller that is created, so the app delegate creates it.
+@Observable final class OpenDocuments: NSDocumentController {
+    private(set) var current: ProjectDocument?
+    private(set) var recent: [URL] = []
+
+    @ObservationIgnored private var observers: [any NSObjectProtocol] = []
+
+    override init() {
+        super.init()
+        recent = recentDocumentURLs
+        observe(NSWindow.didBecomeMainNotification) { documents, document in
+            documents.current = document
+        }
+        observe(NSWindow.willCloseNotification) { documents, document in
+            if documents.current === document { documents.current = nil }
+        }
+        // Renaming and moving a project change the list without any other sign.
+        observers.append(NotificationCenter.default.addObserver(
+            forName: NSMenu.didBeginTrackingNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.updateRecent() }
+        })
+    }
+
+    private func updateRecent() {
+        if recent != recentDocumentURLs { recent = recentDocumentURLs }
+    }
+
+    @available(*, unavailable) required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not used")
+    }
+
+    private func observe(
+        _ name: Notification.Name, change: @escaping @MainActor @Sendable (OpenDocuments, ProjectDocument) -> Void
+    ) {
+        observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) {
+            [weak self] notification in
+            let window = notification.object as? NSWindow
+            MainActor.assumeIsolated {
+                guard let self, let document = window?.windowController?.document as? ProjectDocument else { return }
+                change(self, document)
+            }
+        })
+    }
+
+    override func noteNewRecentDocumentURL(_ url: URL) {
+        super.noteNewRecentDocumentURL(url)
+        updateRecent()
+    }
+
+    override func clearRecentDocuments(_ sender: Any?) {
+        super.clearRecentDocuments(sender)
+        updateRecent()
+    }
+
+    /// Opens a project, or brings its window to the front if it is already open.
+    func open(_ url: URL) {
+        openDocument(withContentsOf: url, display: true) { _, _, error in
+            if let error { NSApp.presentError(error) }
+        }
+    }
+}

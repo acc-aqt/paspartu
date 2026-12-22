@@ -5,8 +5,13 @@ import Observation
 @MainActor @Observable public final class Editor {
     /// The part that is saved. It also changes during a drag, before the undo step is complete.
     public private(set) var project: Project {
-        didSet { select(selection) }
+        didSet {
+            select(selection)
+            if project != oldValue { projectDidChange?(project) }
+        }
     }
+    /// Called right after every change, including undo, so that the document can save it.
+    @ObservationIgnored public var projectDidChange: ((Project) -> Void)?
     /// The frames that editing commands work on. Not saved, and not part of the undo history.
     public internal(set) var selection: Set<Frame.ID> = []
     /// What the current drag lines up with. Empty when nothing is dragged.
@@ -17,7 +22,7 @@ import Observation
     /// The project right after the last nudge. A held key continues that step only if nothing else changed since.
     @ObservationIgnored var lastNudge: Project?
 
-    public init(project: Project = Project(), mediaStore: MediaStore = .temporary()) {
+    public init(project: Project = Project(), mediaStore: MediaStore = MediaStore()) {
         self.project = project
         self.mediaStore = mediaStore
     }
