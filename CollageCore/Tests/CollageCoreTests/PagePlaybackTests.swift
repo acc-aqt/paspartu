@@ -253,4 +253,17 @@ import Testing
 
         try await expectPage([Self.empty, .red])
     }
+
+    @Test func playbackEndsWithItsPreview() async throws {
+        await add(try await clip([.red, .blue, .red, .blue]), to: 0)
+        var closing: PagePreview? = PagePreview(mediaStore: editor.mediaStore)
+        closing?.show(editor.project, scale: 0.5)
+        try await wait("ready") { closing?.playback.player != nil }
+        closing?.playback.play()
+        weak let player = closing?.playback.player
+
+        closing = nil
+
+        try await wait("player is gone") { player == nil }
+    }
 }

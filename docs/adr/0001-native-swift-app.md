@@ -28,10 +28,13 @@ The code is in `spike/` and is throwaway. Measured on an M2 Pro with a 21 s HDR 
 
 "Ready" was measured with `AVPlayerItemVideoOutput` next to the player layer. What the screen finally showed was not measured. The window was visible in one of these runs; the screen was locked in the later ones, with the same frame counts.
 
-**HDR.** Let AVFoundation convert: the compositor returns `false` for HDR and wide color sources, and the video composition is set to BT.709. The result is close to Apple's own still conversion (`AVAssetImageGenerator`, average difference 4-7 of 255) and keeps highlights. `CIToneMapHeadroom` clipped 19 % of the pixels in a bright scene and is rejected. Only clips are converted, so margins and photos are not affected.
+**HDR.** Convert to BT.709 with Apple's converter. The result is close to Apple's own still conversion (`AVAssetImageGenerator`, average difference 4-7 of 255) and keeps highlights. `CIToneMapHeadroom` clipped 19 % of the pixels in a bright scene and is rejected. Only clips are converted, so margins and photos are not affected.
+
+The spike let AVFoundation convert before the compositor got the frames. #13 found that the first frame of every `AVAssetReader` and `AVAssetImageGenerator`, and sometimes of an `AVPlayer`, then arrives unconverted but labeled BT.709. So the compositor now takes the frames as they are and converts HDR ones with a `VTPixelTransferSession`, which gives the same values from the first frame on.
 
 ### Reuse in later tickets
 - Render to `CGColorSpace.coreMedia709`. `CGColorSpace.itur_709` uses another curve and washes out the whole page (sRGB grey 128 becomes 135 instead of 117).
+- Attach that color space to the compositor's output buffers (`kCVImageBufferCGColorSpaceKey`). With only the names of primaries and curve, `AVPlayerLayer` shows them with another curve: grey 128 looked like 109 on screen (#13). Files don't have this problem.
 - Crop source frames to `CVImageBufferGetCleanRect`. Live Photo clips store 1920x1440 but show 1744x1308. The track's `naturalSize` is already the visible size.
 - Loop by inserting the clip's range repeatedly in its track. The renderer needs no loop logic.
 - Round the project duration to whole 1/30 s frames.
@@ -40,6 +43,8 @@ The code is in `spike/` and is throwaway. Measured on an M2 Pro with a 21 s HDR 
 - Decode photos at the size their frame needs, once, before playback.
 
 ### Avoid
+- Giving a playing `AVPlayerItem` a new `videoComposition` for every step of a drag. It stops showing pictures. `PagePlayer` spaces them out; a paused player shows each one within about 10 ms (#13).
+- `AVAssetImageGenerator.maximumSize` with this compositor. It garbles pictures of HDR clips. Use a smaller `renderSize` (#13).
 - Assuming that `supportsHDRSourceFrames` alone delivers HDR frames. AVFoundation still converts them unless `canConformColorOfSourceFrames` is also `true`.
 - Reading `AVPlayerLayer.displayedPixelBuffer()` while the window is hidden or the screen is locked. It returns an old frame.
 - `AVMutableVideoComposition`, deprecated in macOS 26. Use `AVVideoComposition.Configuration`.

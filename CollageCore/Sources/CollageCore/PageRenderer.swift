@@ -43,6 +43,8 @@ public struct PageRenderer: Sendable {
         let scale = CGFloat(CVPixelBufferGetWidth(buffer)) / project.pageSize.width
         let page = page(project, images: images, scale: scale, showsDropAreas: showsDropAreas)
         context.render(page, to: buffer, bounds: page.extent, colorSpace: Self.videoColorSpace)
+        // The names of the primaries and the curve are not enough: the screen would show them with another curve.
+        CVBufferSetAttachment(buffer, kCVImageBufferCGColorSpaceKey, Self.videoColorSpace, .shouldPropagate)
     }
 
     @concurrent func editorImage(

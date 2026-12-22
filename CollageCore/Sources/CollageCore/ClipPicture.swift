@@ -10,13 +10,12 @@ extension MediaStore {
     /// The page renderer draws it, so its colors match the page.
     private func clipPicture(of media: Media, at time: TimeInterval, longestSide: CGFloat) async throws -> CGImage {
         guard let clip = media.clip else { throw ImportError.unsupportedFormat }
-        let project = Project(showingOnly: media)
+        let project = Project(showingOnly: media, longestSide: longestSide)
         let rendition = try await Rendition.make(project, photos: [:], mediaStore: self, for: .export)
         let generator = AVAssetImageGenerator(asset: rendition.composition)
         generator.videoComposition = rendition.videoComposition
         generator.requestedTimeToleranceBefore = .zero
         generator.requestedTimeToleranceAfter = .zero
-        generator.maximumSize = CGSize(width: longestSide.rounded(.up), height: longestSide.rounded(.up))
         return try await generator.image(
             // The clip may be repeating on the page.
             at: project.videoFrameTime(at: time.truncatingRemainder(dividingBy: clip.duration))).image
@@ -24,11 +23,15 @@ extension MediaStore {
 }
 
 private extension Project {
-    /// A page that is exactly as large as the media.
-    init(showingOnly media: Media) {
+    /// A page that the media fills. `AVAssetImageGenerator.maximumSize` would also make pictures smaller, but it
+    /// garbles those of HDR clips.
+    init(showingOnly media: Media, longestSide: CGFloat) {
         self.init()
-        pageSize = media.pixelSize
-        var frame = Frame(rect: CGRect(origin: .zero, size: media.pixelSize))
+        let scale = min(longestSide / max(media.pixelSize.width, media.pixelSize.height), 1)
+        pageSize = CGSize(
+            width: max((media.pixelSize.width * scale).rounded(), 1),
+            height: max((media.pixelSize.height * scale).rounded(), 1))
+        var frame = Frame(rect: CGRect(origin: .zero, size: pageSize))
         frame.media = media
         frames = [frame]
     }

@@ -137,4 +137,20 @@ import Testing
         #expect(pixels[40, 20].isClose(to: .red))
         #expect(pixels[120, 70].isClose(to: .grey))
     }
+
+    @Test func thumbnailsOfHDRClipsHaveTheirColors() async throws {
+        let clip = try await folder.clip("a.mov", TestClip(
+            pictures: [.mixed], secondsPerPicture: 0.1, size: CGSize(width: 1920, height: 1080), codec: .hevc, isHLG: true))
+        _ = await editor.importMedia(from: [clip], onto: .page)
+        let media = try #require(editor.project.frames[0].media)
+
+        let thumbnail = await MediaThumbnails(mediaStore: editor.mediaStore).thumbnail(of: media)
+
+        let pixels = try Pixels(try #require(thumbnail))
+        let (red, green, blue, grey) = (pixels[40, 20], pixels[120, 20], pixels[40, 70], pixels[120, 70])
+        #expect(red.red > 150 && red.green < 60 && red.blue < 60, "\(red)")
+        #expect(green.green > 100 && green.red < 60 && green.blue < 60, "\(green)")
+        #expect(blue.blue > 150 && blue.red < 60 && blue.green < 60, "\(blue)")
+        #expect(abs(grey.red - grey.green) < 4 && (90...130).contains(grey.red), "\(grey)")
+    }
 }

@@ -110,5 +110,8 @@ import Testing
         let rowLength = CVPixelBufferGetBytesPerRow(output)
         #expect(abs(Int(bytes[360 * rowLength + 540 * 4]) - 116) <= 2)
         #expect(bytes[960 * rowLength + 540 * 4] == 255)
+        // Without this, the page gets darker on screen as soon as it is played.
+        let attachment = CVBufferCopyAttachment(output, kCVImageBufferCGColorSpaceKey, nil)
+        #expect(attachment as! CGColorSpace? == CGColorSpace(name: CGColorSpace.coreMedia709))
     }
 }
