@@ -72,6 +72,20 @@ import Observation
         }
     }
 
+    /// macOS uses this to bring back the projects of the last session, and drops errors without telling the user.
+    override func reopenDocument(
+        for url: URL?, withContentsOf contentsURL: URL, display displayDocument: Bool,
+        completionHandler: @escaping (NSDocument?, Bool, (any Error)?) -> Void
+    ) {
+        super.reopenDocument(for: url, withContentsOf: contentsURL, display: displayDocument) {
+            document, wasAlreadyOpen, error in
+            completionHandler(document, wasAlreadyOpen, error)
+            guard error != nil else { return }
+            // Opening it again shows the usual message. Restoring has to end first, because the message waits for the user.
+            DispatchQueue.main.async { self.open(url ?? contentsURL) }
+        }
+    }
+
     /// Opens a project, or brings its window to the front if it is already open.
     func open(_ url: URL) {
         openDocument(withContentsOf: url, display: true) { _, _, error in

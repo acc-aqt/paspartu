@@ -122,10 +122,16 @@
     "Clip" : {
 
     },
+    "Clips that are too loud together are all played more quietly, so that they don’t distort" : {
+
+    },
     "Close" : {
 
     },
     "Collage" : {
+
+    },
+    "Crop" : {
 
     },
     "Current Frame" : {
@@ -134,13 +140,22 @@
     "Done" : {
 
     },
+    "Double-click a frame. Drag to move its media, and scroll or pinch to zoom. Press Esc to finish." : {
+
+    },
     "Downloading media…" : {
+
+    },
+    "Drag a corner to keep the shape of the frame, or an edge to change one side." : {
 
     },
     "Drag to choose where the clip ends" : {
 
     },
     "Drag to choose where the clip starts" : {
+
+    },
+    "Drop a file on a frame. The frame keeps its position and size." : {
 
     },
     "Drop a photo or clip here" : {
@@ -186,6 +201,9 @@
 
     },
     "Gap" : {
+
+    },
+    "Hold Command while you drag." : {
 
     },
     "Hold Last Frame" : {
@@ -234,7 +252,16 @@
     "MP4, 1080 × 1920, %@" : {
 
     },
+    "Mute" : {
+
+    },
+    "Muted" : {
+
+    },
     "New" : {
+
+    },
+    "Nudge" : {
 
     },
     "OK" : {
@@ -261,10 +288,19 @@
     "Play" : {
 
     },
+    "Play or pause" : {
+
+    },
     "Play or pause all clips (Space)" : {
 
     },
     "Playhead" : {
+
+    },
+    "Press an arrow key to move by 1 px, or with Shift by 10 px." : {
+
+    },
+    "Press Space." : {
 
     },
     "Redo" : {
@@ -279,7 +315,13 @@
     "Rename…" : {
 
     },
+    "Replace" : {
+
+    },
     "Replace from Apple Photos…" : {
+
+    },
+    "Resize" : {
 
     },
     "Rotate" : {
@@ -300,6 +342,9 @@
     "Save…" : {
 
     },
+    "Select several frames" : {
+
+    },
     "Send Backward" : {
 
     },
@@ -307,6 +352,9 @@
 
     },
     "Share…" : {
+
+    },
+    "Shift-click them, or drag across them from an empty spot." : {
 
     },
     "Show in Finder" : {
@@ -328,6 +376,12 @@
 
     },
     "Some media is missing" : {
+
+    },
+    "Sound" : {
+
+    },
+    "Sound on" : {
 
     },
     "Space Equally Side by Side" : {
@@ -366,6 +420,15 @@
     "There isn’t enough free space on the disk. Make room and try again." : {
 
     },
+    "This clip has no sound." : {
+
+    },
+    "This clip is heard" : {
+
+    },
+    "This clip is muted" : {
+
+    },
     "This clip is too short to trim." : {
 
     },
@@ -382,6 +445,12 @@
 
     },
     "Tidy" : {
+
+    },
+    "Tips and Shortcuts" : {
+
+    },
+    "Turn snapping off" : {
 
     },
     "Turn the selected media 90° clockwise" : {
@@ -402,37 +471,13 @@
     "Video exported" : {
 
     },
+    "Volume" : {
+
+    },
     "Warning" : {
 
     },
     "What the clip does when it is shorter than the project" : {
-
-    },
-    "Clips that are too loud together are all played more quietly, so that they don’t distort" : {
-
-    },
-    "Mute" : {
-
-    },
-    "Muted" : {
-
-    },
-    "Sound" : {
-
-    },
-    "Sound on" : {
-
-    },
-    "This clip has no sound." : {
-
-    },
-    "This clip is heard" : {
-
-    },
-    "This clip is muted" : {
-
-    },
-    "Volume" : {
 
     }
   },

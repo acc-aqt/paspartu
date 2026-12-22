@@ -12,6 +12,7 @@ catalog=$root/Collage/Localizable.xcstrings
 
 setting() { sed -n "s/^$1 = //p" $root/Config/App.xcconfig }
 name=$(setting APP_NAME)
+icon=$(setting ASSETCATALOG_COMPILER_APPICON_NAME)
 identifier=local.${${(L)name}//[^a-z0-9]/-}
 
 mkdir -p $package
@@ -27,7 +28,7 @@ let package = Package(
     dependencies: [.package(path: "$root/CollageCore")],
     targets: [
         .executableTarget(
-            name: "Collage", dependencies: ["CollageCore"], path: "Collage", exclude: ["Localizable.xcstrings"],
+            name: "Collage", dependencies: ["CollageCore"], path: "Collage", exclude: ["Localizable.xcstrings", "$icon.icon"],
             swiftSettings: [.defaultIsolation(MainActor.self)]),
     ]
 )
@@ -42,6 +43,9 @@ rm -rf $app
 mkdir -p $app/Contents/MacOS $app/Contents/Resources
 cp $binaries/Collage $app/Contents/MacOS/$name
 xcrun xcstringstool compile $catalog --output-directory $app/Contents/Resources
+xcrun actool $root/Collage/$icon.icon --compile $app/Contents/Resources --app-icon $icon --platform macosx \
+    --minimum-deployment-target $(setting MACOSX_DEPLOYMENT_TARGET) --output-partial-info-plist $package/Icon.plist \
+    --errors --warnings --output-format human-readable-text
 info=$app/Contents/Info.plist
 cat > $info <<END
 <?xml version="1.0" encoding="UTF-8"?>
@@ -64,5 +68,6 @@ cat > $info <<END
 END
 sed -e "s/\$(APP_NAME)/$name/g" -e "s/\$(PRODUCT_BUNDLE_IDENTIFIER)/$identifier/g" $root/Config/Info.plist > $package/DocumentType.plist
 /usr/libexec/PlistBuddy -c "Merge $package/DocumentType.plist" $info
+/usr/libexec/PlistBuddy -c "Merge $package/Icon.plist" $info
 codesign --force --sign - $app
 echo $app
