@@ -44,6 +44,9 @@
     "Drop a photo here" : {
 
     },
+    "Duplicate" : {
+
+    },
     "Export" : {
 
     },
@@ -62,6 +65,9 @@
     "OK" : {
 
     },
+    "Redo" : {
+
+    },
     "Size" : {
 
     },
@@ -72,6 +78,9 @@
 
     },
     "There is no empty frame for “%@”. Drop it on a photo to replace that photo." : {
+
+    },
+    "Undo" : {
 
     }
   },

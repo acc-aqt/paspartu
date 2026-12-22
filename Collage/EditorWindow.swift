@@ -16,6 +16,7 @@ struct EditorWindow: View {
     var body: some View {
         Workspace(editor: editor, importMedia: importMedia)
             .frame(minWidth: 420, minHeight: 520)
+            .editCommands(for: editor)
             .toolbar { EditorToolbar(window: window) }
             .photoImport(window: window, importMedia: importMedia)
             .sheet(isPresented: $window.isExporting) { ExportSheet(editor: editor) }

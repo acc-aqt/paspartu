@@ -19,33 +19,52 @@ public struct ImportFailure: Sendable {
 }
 
 extension Editor {
-    /// The first file goes to the target and any others to the next empty frames. Returns the files that failed.
+    /// The first file goes to the target and any others to the next empty frames, as one undo step. Returns the files
+    /// that failed.
     public func importMedia(from urls: [URL], onto target: ImportTarget) async -> [ImportFailure] {
-        var failures: [ImportFailure] = []
-        var target = target
+        var files: [ImportedFile] = []
         for url in urls {
+            files.append(ImportedFile(name: url.lastPathComponent, media: await addToStore(url)))
+        }
+        return place(files, onto: target)
+    }
+
+    private func addToStore(_ url: URL) async -> Result<Media, any Error> {
+        do {
+            return .success(try await mediaStore.addPhoto(from: url))
+        } catch {
+            return .failure(error)
+        }
+    }
+
+    private func place(_ files: [ImportedFile], onto target: ImportTarget) -> [ImportFailure] {
+        var failures: [ImportFailure] = []
+        var actions: [EditAction] = []
+        var freeFrames = frameIDs(for: target)
+        for file in files {
             do {
-                try await importMedia(from: url, onto: target)
-                target = .page
+                let media = try file.media.get()
+                guard !freeFrames.isEmpty else { throw ImportError.noEmptyFrame }
+                actions.append(.placeMedia(media, in: freeFrames.removeFirst()))
             } catch {
-                failures.append(ImportFailure(fileName: url.lastPathComponent, error: error))
+                failures.append(ImportFailure(fileName: file.name, error: error))
             }
         }
+        perform(actions)
         return failures
     }
 
-    private func importMedia(from url: URL, onto target: ImportTarget) async throws {
-        let media = try await mediaStore.addPhoto(from: url)
-        guard let frame = frameID(for: target) else { throw ImportError.noEmptyFrame }
-        perform(.placeMedia(media, in: frame))
+    /// The frames to fill, in order. The target may have been deleted while its file was being read.
+    private func frameIDs(for target: ImportTarget) -> [Frame.ID] {
+        let emptyFrames = project.frames.filter { $0.media == nil }.map(\.id)
+        guard case .frame(let id) = target, project.frames.contains(where: { $0.id == id }) else { return emptyFrames }
+        return [id] + emptyFrames.filter { $0 != id }
     }
+}
 
-    private func frameID(for target: ImportTarget) -> Frame.ID? {
-        switch target {
-        case .frame(let id): id
-        case .page: project.frames.first { $0.media == nil }?.id
-        }
-    }
+private struct ImportedFile {
+    let name: String
+    let media: Result<Media, any Error>
 }
 
 extension Project {
@@ -54,8 +73,9 @@ extension Project {
         frame(at: point).map { .frame($0.id) } ?? .page
     }
 
-    /// The frontmost frame at a point on the page.
+    /// The frontmost frame at a point on the page. Frames are clipped outside the page, so there is none there.
     public func frame(at point: CGPoint) -> Frame? {
-        frames.last { $0.rect.contains(point) }
+        guard CGRect(origin: .zero, size: pageSize).contains(point) else { return nil }
+        return frames.last { $0.rect.contains(point) }
     }
 }

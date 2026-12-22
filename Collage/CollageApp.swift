@@ -8,6 +8,7 @@ import SwiftUI
         .defaultSize(width: 720, height: 960)
         .commands {
             FileCommands()
+            EditCommands()
         }
     }
 }

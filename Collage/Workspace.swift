@@ -7,6 +7,7 @@ struct Workspace: View {
     let importMedia: ([URL], ImportTarget) -> Void
 
     @State private var dropTarget: ImportTarget?
+    @FocusState private var isFocused: Bool
 
     private static let padding: CGFloat = 32
 
@@ -18,8 +19,10 @@ struct Workspace: View {
             ZStack(alignment: .topLeading) {
                 Color(white: 0.13)
                 PageView(editor: editor, placement: page)
+                SelectionOverlay(editor: editor, placement: page)
                 DropHighlight(project: editor.project, target: dropTarget, placement: page)
             }
+            .arrangesFrames(of: editor, placement: page) { isFocused = true }
             .dropDestination(for: URL.self) { urls, session in
                 importMedia(urls, editor.project.importTarget(at: page.pagePoint(session.location)))
             }
@@ -30,6 +33,10 @@ struct Workspace: View {
                 }
             }
         }
+        .focusable()
+        .focusEffectDisabled()
+        .focused($isFocused)
+        .defaultFocus($isFocused, true)
     }
 }
 
