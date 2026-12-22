@@ -38,4 +38,9 @@ extension Editor {
         endGestures()
         perform(.rotateMedia(in: selection, direction))
     }
+
+    public func moveSelection(_ move: StackingMove) {
+        endGestures()
+        perform(.restackFrames(selection, move))
+    }
 }

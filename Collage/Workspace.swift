@@ -41,11 +41,6 @@ struct Workspace: View {
         .focused($isFocused)
         .nudgesFrames(of: editor)
         .defaultFocus($isFocused, true)
-        .onKeyPress(.escape) {
-            guard editor.croppingFrame != nil else { return .ignored }
-            editor.endCropping()
-            return .handled
-        }
     }
 }
 

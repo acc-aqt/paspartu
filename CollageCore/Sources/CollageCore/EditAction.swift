@@ -16,6 +16,8 @@ public enum EditAction: Sendable {
     case moveMedia(in: Frame.ID, by: CGSize)
     /// `around` is the point on the page where the media stays in place.
     case zoomMedia(in: Frame.ID, by: CGFloat, around: CGPoint)
+    /// Keeps the order of these frames among themselves.
+    case restackFrames(Set<Frame.ID>, StackingMove)
 }
 
 extension Project {
@@ -41,6 +43,8 @@ extension Project {
             updateCrop(of: id) { $0 = $0.moved(by: translation, mediaSize: $1, frame: $2) }
         case .zoomMedia(let id, let factor, let point):
             updateCrop(of: id) { $0 = $0.zoomed(by: factor, around: point, mediaSize: $1, frame: $2) }
+        case .restackFrames(let ids, let move):
+            frames = move.applied(to: frames, moving: ids)
         }
     }
 

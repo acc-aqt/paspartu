@@ -25,14 +25,17 @@ struct EditCommands: Commands {
                 .keyboardShortcut("l")
         }
     }
+}
 
-    private func send(_ command: Selector) {
+extension Commands {
+    /// Sends a command to whatever has the focus.
+    func send(_ command: Selector) {
         NSApp.sendAction(command, to: nil, from: nil)
     }
 }
 
 extension View {
-    /// Answers the Edit menu while this view or something in it has the focus.
+    /// Answers the Edit menu, and Esc in crop mode, while this view or something in it has the focus.
     func editCommands(for editor: Editor) -> some View {
         onCommand(#selector(EditResponder.undo)) { editor.undo() }
             .onCommand(#selector(EditResponder.redo)) { editor.redo() }
@@ -40,6 +43,11 @@ extension View {
             .onCommand(#selector(EditResponder.rotateClockwise)) { editor.rotateSelection(.clockwise) }
             .onCommand(#selector(EditResponder.rotateCounterclockwise)) { editor.rotateSelection(.counterclockwise) }
             .onDeleteCommand { editor.deleteSelection() }
+            .onKeyPress(.escape) {
+                guard editor.croppingFrame != nil else { return .ignored }
+                editor.endCropping()
+                return .handled
+            }
     }
 }
 

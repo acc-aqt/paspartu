@@ -23,7 +23,9 @@ struct EditorWindow: View {
             chooseFromApplePhotos: { window.applePhotosTarget = $0 })
             .id(ObjectIdentifier(editor))
             .frame(minWidth: 420, minHeight: 520)
+            .sidePanel(for: editor)
             .editCommands(for: editor)
+            .arrangeCommands(for: editor)
             .toolbar { EditorToolbar(editor: editor, window: window) }
             .layoutPicker(for: editor)
             .photoImport(window: window, importMedia: importMedia)

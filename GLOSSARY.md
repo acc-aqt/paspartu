@@ -3,6 +3,7 @@
 - **Project**: one saved collage, including its own copies of all media. Stored as a `.paspartu` document.
 - **Page**: the 9:16 area that gets exported. Everything outside it is clipped.
 - **Frame**: a rectangle on the page that shows one piece of media, or is empty.
+- **Layers**: the list of all frames in stacking order, front first.
 - **Media**: the photo or clip inside a frame.
 - **Clip**: a video used as media, with its trim, sound and end behavior.
 - **Crop**: which part of the media is visible in its frame, and how far the media is rotated. The media always fills the frame.

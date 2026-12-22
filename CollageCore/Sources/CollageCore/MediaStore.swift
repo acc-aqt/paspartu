@@ -51,7 +51,7 @@ public final class MediaStore: Sendable {
         try createTemporaryFolder()
         let file = UUID().uuidString + "." + original.pathExtension.lowercased()
         try SafeFile.copy(original, to: temporaryFolder.appending(path: file))
-        return Media(file: file, pixelSize: pixelSize)
+        return Media(file: file, pixelSize: pixelSize, name: original.deletingPathExtension().lastPathComponent)
     }
 
     func url(forFile file: String) -> URL {
