@@ -30,10 +30,14 @@ extension Rendition {
     }
 }
 
+/// `next()` blocks its thread until AVFoundation has a sample. Swift's own threads are few, and with several exports at
+/// once all of them could wait for work that needs one of them.
+private let readingQueue = DispatchQueue(label: "reading", qos: .userInitiated, attributes: .concurrent)
+
 extension AVAssetReaderOutput.Provider<CMReadySampleBuffer<CMSampleBuffer.DynamicContent>> {
     func nextSample() async throws -> CMReadySampleBuffer<CMSampleBuffer.DynamicContent>? {
         do {
-            return try await next()
+            return try await withTaskExecutorPreference(readingQueue) { try await next() }
         } catch let error as AVError
             where [.invalidSampleCursor, .decodeFailed, .fileFailedToParse, .contentIsUnavailable].contains(error.code) {
             throw ExportError.unreadableMedia(name: nil)

@@ -2,7 +2,7 @@ import AVFoundation
 import CollageCore
 import Testing
 
-@MainActor @Suite struct RenditionTests {
+@MainActor @Suite(.serialized) struct RenditionTests {
     let folder: TestFolder
     let editor = Editor()
 

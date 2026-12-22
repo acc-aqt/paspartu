@@ -24,18 +24,19 @@ public struct ClipFile: Sendable {
 
     func validatedSizeAndClip() async throws -> (CGSize, Clip) {
         guard let track = try? await videoTrack(),
-              let (descriptions, size, transform, timeRange) = try? await track.load(
-                .formatDescriptions, .naturalSize, .preferredTransform, .timeRange)
+              let (descriptions, size, transform) = try? await track.load(
+                .formatDescriptions, .naturalSize, .preferredTransform),
+              let range = try? await pictureRange(of: track)
         else { throw ImportError.unreadableFile }
         guard descriptions.allSatisfy({ Self.supportedCodecs.contains($0.mediaSubType.description.unquoted) }) else {
             throw ImportError.unsupportedCodec
         }
         let upright = CGRect(origin: .zero, size: size).applying(transform)
-        guard upright.width > 0, upright.height > 0, timeRange.duration > .zero, await canDecode(at: timeRange.start)
+        guard upright.width > 0, upright.height > 0, range.duration > .zero, await canDecode(at: range.start)
         else { throw ImportError.unreadableFile }
         return (
             CGSize(width: upright.width.rounded(), height: upright.height.rounded()),
-            Clip(duration: timeRange.duration.seconds, hasSound: await sound(during: timeRange) != nil))
+            Clip(duration: range.duration.seconds, hasSound: await sound(during: range) != nil))
     }
 
     func videoTrack() async throws -> AVAssetTrack {
@@ -43,6 +44,16 @@ public struct ClipFile: Sendable {
             throw ImportError.unreadableFile
         }
         return track
+    }
+
+    /// From the first picture to the end. Clips cut without re-encoding can have sound before their first picture, and
+    /// some encoders start the picture a few frames late. That time is left out, so that there is always a picture.
+    func pictureRange(of track: AVAssetTrack) async throws -> CMTimeRange {
+        let (whole, segments) = try await track.load(.timeRange, .segments)
+        guard let first = segments.first(where: { !$0.isEmpty })?.timeMapping else { return whole }
+        let firstPicture = track.makeSampleCursorAtFirstSampleInDecodeOrder()?.presentationTimeStamp ?? .zero
+        let delay = max(firstPicture - first.source.start, .zero)
+        return CMTimeRange(start: first.target.start + delay, end: whole.end)
     }
 
     /// Clips can hold several versions of their sound, such as stereo and spatial. Only the enabled one is meant to play.

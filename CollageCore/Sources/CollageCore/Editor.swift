@@ -18,6 +18,8 @@ import Observation
     public internal(set) var croppingFrame: Frame.ID?
     /// What the current drag lines up with. Empty when nothing is dragged.
     public internal(set) var snapGuides: [SnapGuide] = []
+    /// The trim point being dragged, if any.
+    public internal(set) var activeTrim: ActiveTrim?
     @ObservationIgnored public let mediaStore: MediaStore
     private(set) var history = History()
     @ObservationIgnored var activeDrag: ActiveDrag?

@@ -59,6 +59,7 @@ extension Editor {
     public func endGestures() {
         endDrag()
         endCropGesture()
+        endTrimming()
     }
 
     private func endCropGesture() {

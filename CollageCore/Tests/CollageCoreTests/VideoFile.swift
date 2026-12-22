@@ -79,6 +79,24 @@ struct VideoFile {
         return try Pixels(try await generator.image(at: CMTime(seconds: seconds, preferredTimescale: 600)).image)
     }
 
+    /// The color at a point in every frame. Unlike an image generator, which can return the frame before, this is exact.
+    func colors(x: Int, y: Int) async throws -> [RGB] {
+        let reader = try AVAssetReader(asset: asset)
+        let track = try #require(try await asset.loadTracks(withMediaType: .video).first)
+        let output = AVAssetReaderTrackOutput(track: track, outputSettings: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+            // Small pictures are much faster to compare.
+            kCVPixelBufferWidthKey as String: 108, kCVPixelBufferHeightKey as String: 192,
+        ])
+        reader.add(output)
+        try #require(reader.startReading())
+        var colors: [RGB] = []
+        while let sample = await output.nextSample() {
+            if let picture = sample.imageBuffer { colors.append(try Pixels(picture)[x / 10, y / 10]) }
+        }
+        return colors
+    }
+
     /// Samples of the left or right channel at 48 kHz, where 1 is the loudest a file can hold.
     func sound(isRight: Bool = false) async throws -> [Float] {
         let reader = try AVAssetReader(asset: asset)

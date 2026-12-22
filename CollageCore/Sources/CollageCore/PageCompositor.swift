@@ -5,7 +5,9 @@ import Synchronization
 /// What is drawn around and besides the clips' current pictures.
 struct PageContent: Sendable {
     let project: Project
-    let photos: [Frame.ID: CIImage]
+    var photos: [Frame.ID: CIImage]
+    /// Shown instead of what a clip is playing.
+    var clipStills: [Frame.ID: CIImage] = [:]
 }
 
 /// Everything needed to draw the page at any time, except the current pictures of the clips.
@@ -64,6 +66,10 @@ final class PageCompositor: NSObject, AVVideoCompositing, @unchecked Sendable {
             let content = instruction.content.withLock { $0 }
             var images = content.photos
             for (frameID, picture) in instruction.pictures {
+                if let still = content.clipStills[frameID] {
+                    images[frameID] = still
+                    continue
+                }
                 do {
                     images[frameID] = picture.upright(try sdrPicture(of: frameID, from: picture.trackID, for: request, content))
                 } catch where instruction.purpose == .preview {

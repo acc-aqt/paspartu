@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 
 /// Every change to a project. `Editor.perform` is the only place that applies them.
 public enum EditAction: Sendable {
@@ -26,6 +27,11 @@ public enum EditAction: Sendable {
     case setVolume(Frame.ID, Double)
     /// Keeps the order of these frames among themselves.
     case restackFrames(Set<Frame.ID>, StackingMove)
+    /// In seconds from the beginning of the clip. The point stops half a second before the other one.
+    case trimClip(in: Frame.ID, TrimEdge, to: TimeInterval)
+    case setEndBehavior(of: Frame.ID, EndBehavior)
+    /// In seconds, within `Project.durationOverrideRange`. Nil makes it automatic again.
+    case setDuration(TimeInterval?)
 }
 
 extension Project {
@@ -61,6 +67,12 @@ extension Project {
             updateFrame(id) { $0.media?.clip?.volume = min(max((volume * 100).rounded() / 100, 0), 1) }
         case .restackFrames(let ids, let move):
             frames = move.applied(to: frames, moving: ids)
+        case .trimClip(let id, let edge, let seconds):
+            updateFrame(id) { $0.media?.clip?.trim(edge, to: seconds) }
+        case .setEndBehavior(let id, let endBehavior):
+            updateFrame(id) { $0.media?.clip?.endBehavior = endBehavior }
+        case .setDuration(let seconds):
+            setDuration(seconds)
         }
     }
 

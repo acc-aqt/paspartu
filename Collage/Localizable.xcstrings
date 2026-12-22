@@ -32,6 +32,9 @@
     "%@. Needs three or more selected frames. The outer ones stay." : {
 
     },
+    "%lld frames are still empty. They will be left out." : {
+
+    },
     "%lld px" : {
 
     },
@@ -45,6 +48,9 @@
 
     },
     "A photo or clip can’t be read. It may be damaged or missing." : {
+
+    },
+    "Add a photo or clip to the page first." : {
 
     },
     "Add from Apple Photos…" : {
@@ -89,6 +95,12 @@
     "Arrange" : {
 
     },
+    "As long as the longest clip" : {
+
+    },
+    "At the End" : {
+
+    },
     "Background" : {
 
     },
@@ -110,16 +122,25 @@
     "Clip" : {
 
     },
-    "Clips that are too loud together are all played more quietly, so that they don’t distort" : {
-
-    },
     "Close" : {
 
     },
     "Collage" : {
 
     },
+    "Current Frame" : {
+
+    },
+    "Done" : {
+
+    },
     "Downloading media…" : {
+
+    },
+    "Drag to choose where the clip ends" : {
+
+    },
+    "Drag to choose where the clip starts" : {
 
     },
     "Drop a photo or clip here" : {
@@ -128,7 +149,13 @@
     "Duplicate" : {
 
     },
+    "Duration" : {
+
+    },
     "Empty Frame" : {
+
+    },
+    "End" : {
 
     },
     "Export" : {
@@ -155,7 +182,16 @@
     "Frames move with Tidy, Margin and Gap only when they form rows of one or two." : {
 
     },
+    "From 1 second to 10 minutes. Shorter clips loop or hold their last frame." : {
+
+    },
     "Gap" : {
+
+    },
+    "Hold Last Frame" : {
+
+    },
+    "Image exported" : {
 
     },
     "It uses format version %lld, and this app supports version %lld. Try a newer version of the app. The project was not changed." : {
@@ -177,6 +213,12 @@
     "Layout" : {
 
     },
+    "Longer than 60 seconds. Instagram may split the story." : {
+
+    },
+    "Loop" : {
+
+    },
     "Make margins, gaps and edges even, and keep the proportions of the frames" : {
 
     },
@@ -192,16 +234,13 @@
     "MP4, 1080 × 1920, %@" : {
 
     },
-    "Mute" : {
-
-    },
-    "Muted" : {
-
-    },
     "New" : {
 
     },
     "OK" : {
+
+    },
+    "One frame is still empty. It will be left out." : {
 
     },
     "One wide frame above two" : {
@@ -252,6 +291,9 @@
     "Rotate Counterclockwise" : {
 
     },
+    "s" : {
+
+    },
     "Safe Areas (Approximate)" : {
 
     },
@@ -262,6 +304,12 @@
 
     },
     "Send to Back" : {
+
+    },
+    "Share…" : {
+
+    },
+    "Show in Finder" : {
 
     },
     "Show roughly where Instagram covers a story. Never exported." : {
@@ -282,12 +330,6 @@
     "Some media is missing" : {
 
     },
-    "Sound" : {
-
-    },
-    "Sound on" : {
-
-    },
     "Space Equally Side by Side" : {
 
     },
@@ -303,6 +345,9 @@
     "Stack of 4" : {
 
     },
+    "Start" : {
+
+    },
     "The file can’t be saved there. Choose another folder or name." : {
 
     },
@@ -315,16 +360,13 @@
     "The video couldn’t be exported" : {
 
     },
+    "There is nothing to export yet" : {
+
+    },
     "There isn’t enough free space on the disk. Make room and try again." : {
 
     },
-    "This clip has no sound." : {
-
-    },
-    "This clip is heard" : {
-
-    },
-    "This clip is muted" : {
+    "This clip is too short to trim." : {
 
     },
     "This layout has fewer frames. The last %lld photos or clips on the page will be removed." : {
@@ -354,36 +396,6 @@
     "Unnamed file" : {
 
     },
-    "Volume" : {
-
-    },
-    "%lld frames are still empty. They will be left out." : {
-
-    },
-    "Add a photo or clip to the page first." : {
-
-    },
-    "Current Frame" : {
-
-    },
-    "Done" : {
-
-    },
-    "Image exported" : {
-
-    },
-    "One frame is still empty. It will be left out." : {
-
-    },
-    "Share…" : {
-
-    },
-    "Show in Finder" : {
-
-    },
-    "There is nothing to export yet" : {
-
-    },
     "Video" : {
 
     },
@@ -391,6 +403,36 @@
 
     },
     "Warning" : {
+
+    },
+    "What the clip does when it is shorter than the project" : {
+
+    },
+    "Clips that are too loud together are all played more quietly, so that they don’t distort" : {
+
+    },
+    "Mute" : {
+
+    },
+    "Muted" : {
+
+    },
+    "Sound" : {
+
+    },
+    "Sound on" : {
+
+    },
+    "This clip has no sound." : {
+
+    },
+    "This clip is heard" : {
+
+    },
+    "This clip is muted" : {
+
+    },
+    "Volume" : {
 
     }
   },

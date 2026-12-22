@@ -47,9 +47,9 @@ import Testing
         var item: AVPlayerItem?
         var lastPage: CVPixelBuffer?
         for attempt in 1...1000 {
-            // An output added to a paused player sometimes never gets the picture, but a new one does. Player layers
-            // don't have this problem.
-            let isStuck = lastPage == nil && attempt.isMultiple(of: 50)
+            // An output of a paused player sometimes doesn't get a picture, but a new one does. Player layers don't have
+            // this problem.
+            let isStuck = attempt.isMultiple(of: 100) || lastPage == nil && attempt.isMultiple(of: 50)
             if item !== playback.player?.currentItem || isStuck {
                 item?.remove(output)
                 output = makeOutput()
@@ -320,6 +320,121 @@ import Testing
         preview.playback.play()
         try await wait("plays") { preview.playback.time > 0.6 }
         try await expectPage([.blue, .green, .blue], in: preview)
+    }
+
+    private var firstFrame: Frame.ID { editor.project.frames[0].id }
+
+    /// Shows the page like the editor does.
+    private func showTrimming() {
+        preview.show(editor.project, scale: 0.5, trimming: editor.activeTrim)
+    }
+
+    @Test func draggingATrimPointShowsItsPictureWithoutANewPlayer() async throws {
+        await add(try await clip([.red, .green, .blue, .grey]), to: 0)
+        await add(try await clip([.green]), to: 1)
+        try await expectPage([.red, .green])
+        let player = playback.player
+
+        editor.beginTrimming(.end, of: firstFrame)
+        showTrimming()
+        // The clip ends right before each point, so at 1.5 s it is still blue.
+        for (time, color) in [(1.5, RGB.blue), (0.9, .green), (1.2, .blue), (1.0, .green)] {
+            editor.trim(to: time)
+            showTrimming()
+            try await expectPage([color, .green])
+        }
+        editor.endTrimming()
+        editor.beginTrimming(.start, of: firstFrame)
+        showTrimming()
+        editor.trim(to: 0.4)
+        showTrimming()
+        try await expectPage([.red, .green])
+        #expect(playback.player === player)
+        #expect(playback.duration == 2)
+
+        editor.endTrimming()
+        showTrimming()
+
+        try await wait("plays the trimmed clip") { abs(playback.duration - 0.6) < 0.001 }
+        try await expectPage([.red, .green])
+        playback.seek(to: 0.3)
+        try await expectPage([.green, .green])
+    }
+
+    @Test func theLastOfManyTrimStepsIsShown() async throws {
+        await add(try await clip([.red, .green, .blue, .grey]), to: 0)
+        try await expectPage([.red])
+
+        editor.beginTrimming(.start, of: firstFrame)
+        for step in 0...30 {
+            editor.trim(to: Double(step) / 30 * 1.2)
+            showTrimming()
+        }
+
+        try await expectPage([.blue])
+    }
+
+    @Test func playbackRestsWhileTrimmingAndGoesOnAfterwards() async throws {
+        await add(try await clip([.red, .blue, .red, .blue]), to: 0)
+        try await expectPage([.red])
+        playback.play()
+        try await wait("starts") { playback.time > 0.1 }
+
+        editor.beginTrimming(.end, of: firstFrame)
+        editor.trim(to: 1.6)
+        showTrimming()
+        try await wait("rests") { playback.player?.rate == 0 }
+        #expect(playback.isPlaying)
+
+        editor.endTrimming()
+        showTrimming()
+        try await wait("goes on") { playback.player?.rate == 1 && playback.time > 0.6 }
+        #expect(abs(playback.duration - 1.6) < 0.001)
+    }
+
+    @Test func aHeldClipPlaysWithoutGaps() async throws {
+        await add(try await clip([.red, .green], secondsPerPicture: 0.3), to: 0)
+        editor.perform([.setEndBehavior(of: firstFrame, .holdLastFrame), .setDuration(1.5)])
+        preview.show(editor.project, scale: 0.5)
+        try await wait("ready") { playback.duration == 1.5 }
+        try await expectPage([.red])
+        let output = AVPlayerItemVideoOutput(pixelBufferAttributes: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+        ])
+        let item = try #require(playback.player?.currentItem)
+        item.add(output)
+
+        playback.play()
+        var pages = 0
+        while playback.isPlaying {
+            if let page = output.copyPixelBuffer(forItemTime: item.currentTime(), itemTimeForDisplay: nil) {
+                let color = try Pixels(page)[540, 360]
+                #expect(color.isClose(to: .red) || color.isClose(to: .green), "\(color) at \(playback.time)")
+                pages += 1
+            }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+
+        #expect(pages > 5)
+        try await expectPage([.green])
+        playback.seek(to: 1)
+        try await expectPage([.green])
+    }
+
+    @Test func aStillPreviewFollowsTrimAndEndBehavior() async throws {
+        _ = await editor.importMedia(from: [try await clip([.red, .green, .blue])], onto: .frame(firstFrame))
+        editor.perform([.trimClip(in: firstFrame, .start, to: 0.6), .trimClip(in: firstFrame, .end, to: 1.4)])
+
+        for (endBehavior, colors) in [(EndBehavior.loop, [RGB.green, .blue, .green]), (.holdLastFrame, [.green, .blue, .blue])] {
+            editor.perform(.setEndBehavior(of: firstFrame, endBehavior))
+            for (time, color) in zip([0.1, 0.6, 1], colors) {
+                preview.show(editor.project, scale: 0.5, clipTime: time)
+                try await wait("\(endBehavior) at \(time)") {
+                    guard preview.showsAllMedia, let image = preview.image else { return false }
+                    return try Pixels(image)[270, 180].isClose(to: color)
+                }
+            }
+        }
     }
 
     /// Rebuilding the sound would hold up the player's clock for about 0.3 s, which is a gap.

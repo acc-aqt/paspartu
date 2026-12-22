@@ -2,7 +2,7 @@ import AppKit
 import CollageCore
 import SwiftUI
 
-/// Margin, gap, background and Tidy for the whole page.
+/// Margin, gap, background, duration and Tidy for the whole page.
 struct PageControls: View {
     let editor: Editor
 
@@ -12,6 +12,7 @@ struct PageControls: View {
             SpacingSlider(title: "Margin", spacing: .margin, editor: editor)
             SpacingSlider(title: "Gap", spacing: .gap, editor: editor)
             BackgroundPicker(editor: editor)
+            DurationControls(editor: editor)
             Button("Tidy", systemImage: "rectangle.3.group") {
                 editor.endGestures()
                 editor.perform(.tidy)

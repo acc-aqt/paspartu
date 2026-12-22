@@ -33,6 +33,11 @@ struct Workspace: View {
         VStack(spacing: 0) {
             pageArea
                 .overlay(alignment: .bottom) { TransferList(transfers: window.transfers) }
+            if editor.project.isLongerThanOneStory {
+                ExportWarnings(warnings: [.longerThanOneStory])
+                    .font(.callout)
+                    .padding(.top, 8)
+            }
             if editor.project.hasClips {
                 PlaybackBar(playback: preview.playback)
             }

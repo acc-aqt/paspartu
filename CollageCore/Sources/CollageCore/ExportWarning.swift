@@ -6,13 +6,18 @@ public enum ExportKind: Sendable {
 /// Something about the page that the user may want to change before an export. It doesn't prevent the export.
 public enum ExportWarning: Hashable, Sendable {
     case emptyFrames(count: Int)
+    /// Instagram may split the story.
+    case longerThanOneStory
 }
 
 extension Project {
     /// Everything the export window warns about.
     public func exportWarnings(for kind: ExportKind) -> [ExportWarning] {
         let emptyFrameCount = frames.count { $0.media == nil }
-        return emptyFrameCount > 0 ? [.emptyFrames(count: emptyFrameCount)] : []
+        var warnings: [ExportWarning] = []
+        if emptyFrameCount > 0 { warnings.append(.emptyFrames(count: emptyFrameCount)) }
+        if kind == .video, isLongerThanOneStory { warnings.append(.longerThanOneStory) }
+        return warnings
     }
 
     /// A page without any media would export as nothing but its background.
