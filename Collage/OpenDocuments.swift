@@ -7,6 +7,9 @@ import Observation
     private(set) var current: ProjectDocument?
     private(set) var recent: [URL] = []
 
+    /// True until every file that is being opened has a window or an error message.
+    var isOpeningFile: Bool { filesBeingOpened > 0 }
+    @ObservationIgnored private var filesBeingOpened = 0
     @ObservationIgnored private var observers: [any NSObjectProtocol] = []
 
     override init() {
@@ -55,6 +58,18 @@ import Observation
     override func clearRecentDocuments(_ sender: Any?) {
         super.clearRecentDocuments(sender)
         updateRecent()
+    }
+
+    /// Every way of opening a file ends up here, including Finder and the Dock.
+    override func openDocument(
+        withContentsOf url: URL, display displayDocument: Bool,
+        completionHandler: @escaping (NSDocument?, Bool, (any Error)?) -> Void
+    ) {
+        filesBeingOpened += 1
+        super.openDocument(withContentsOf: url, display: displayDocument) { document, wasAlreadyOpen, error in
+            self.filesBeingOpened -= 1
+            completionHandler(document, wasAlreadyOpen, error)
+        }
     }
 
     /// Opens a project, or brings its window to the front if it is already open.
