@@ -321,4 +321,43 @@ import Testing
         try await wait("plays") { preview.playback.time > 0.6 }
         try await expectPage([.blue, .green, .blue], in: preview)
     }
+
+    /// Rebuilding the sound would hold up the player's clock for about 0.3 s, which is a gap.
+    @Test func soundSettingsChangeWhilePlayingWithoutAGap() async throws {
+        for (frame, frequency) in [440.0, 1_000].enumerated() {
+            await add(try await folder.clip("\(frame).mov", TestClip(
+                secondsPerPicture: 4, sound: TestSound(seconds: 4, frequency: frequency, level: 0.01))), to: frame)
+        }
+        let clips = editor.project.frames.prefix(2).map(\.id)
+        try await wait("ready") { playback.duration == 4 && playback.player?.currentItem?.audioMix?.inputParameters.count == 2 }
+        let player = try #require(playback.player)
+        player.volume = 0
+        playback.play()
+        try await wait("starts") { player.currentTime().seconds > 0.3 }
+        let start = (ContinuousClock.now, player.currentTime().seconds)
+
+        for step in 0..<40 {
+            editor.perform([.setMuted(clips[1], step.isMultiple(of: 2)), .setVolume(clips[0], Double(step) / 40)])
+            preview.show(editor.project, scale: 0.5)
+            try await Task.sleep(for: .milliseconds(30))
+        }
+        editor.perform([.setMuted(clips[1], false), .setVolume(clips[0], 0.5), .setVolume(clips[1], 0.25)])
+        preview.show(editor.project, scale: 0.5)
+
+        try await wait("the player has the new volumes") { volumes(of: player) == [0.25, 0.5] }
+        #expect(playback.player === player)
+        #expect(playback.isPlaying)
+        let passed = (ContinuousClock.now - start.0) / .seconds(1)
+        let played = player.currentTime().seconds - start.1
+        #expect(abs(passed - played) < 0.1, "played \(played) s in \(passed) s")
+    }
+
+    private func volumes(of player: AVPlayer) -> [Float] {
+        let parameters = player.currentItem?.audioMix?.inputParameters ?? []
+        return parameters.map { parameters in
+            var volume: Float = -1
+            _ = parameters.getVolumeRamp(for: .zero, startVolume: &volume, endVolume: nil, timeRange: nil)
+            return volume
+        }.sorted()
+    }
 }

@@ -44,11 +44,16 @@ The spike let AVFoundation convert before the compositor got the frames. #13 fou
 - Export with the reader's `outputProvider` and the writer's `inputReceiver` (macOS 26). Append with `appendImmediately` and wait in between: the receiver's own `append` keeps waiting after its task is cancelled or the other track has failed (#14).
 - AVFoundation keeps the files of a composition open, so a player or an export goes on after the project is moved or renamed (#14).
 - Damaged data inside a clip gives no error: AVFoundation repeats the last good picture, in the preview and in the export. Only a clip without any picture yet, or with a missing end, makes an export fail (#14).
+- Mixed sound clips above full scale: three loud clips had about 35 % distortion. There is no limiter that `AVPlayer` and `AVAssetReader` share, so `Project.gains` lowers all clips by the same factor once their volumes add up to more than 1 (#16).
+- Give a playing item a new `audioMix` for every step of a volume drag. The player plays on without a gap (#16).
+- `AVAssetReader` can't read an empty composition track. A video without sound gets its silent track from a file with silence (#16).
 - A still of a page with clips is one frame read from the same rendition, drawn at twice the size for 2×. Read it with `AVAssetReader`: `AVAssetImageGenerator` gives the same picture, but replaces the compositor's error with a general one (#17).
 
 ### Avoid
+- A new `MTAudioProcessingTap` in a playing item's `audioMix`, or its first `videoComposition`. Both hold up the player for about 0.3 s (#16).
 - Giving a playing `AVPlayerItem` a new `videoComposition` for every step of a drag. It stops showing pictures. `PagePlayer` spaces them out; a paused player shows each one within about 10 ms (#13).
 - `AVAssetImageGenerator.maximumSize` with this compositor. It garbles pictures of HDR clips. Use a smaller `renderSize` (#13).
+- `copyNextSampleBuffer()` in async functions. It blocks one of the few threads that all Swift tasks share, and `Provider.next()` does too. When parallel tests blocked them all, AVFoundation could not read files anymore and everything hung (#16).
 - Assuming that `supportsHDRSourceFrames` alone delivers HDR frames. AVFoundation still converts them unless `canConformColorOfSourceFrames` is also `true`.
 - Reading `AVPlayerLayer.displayedPixelBuffer()` while the window is hidden or the screen is locked. It returns an old frame.
 - `AVMutableVideoComposition`, deprecated in macOS 26. Use `AVVideoComposition.Configuration`.

@@ -4,10 +4,15 @@ import Foundation
 public struct Clip: Codable, Equatable, Sendable {
     /// In seconds.
     public let duration: TimeInterval
+    /// Whether the file has sound that can be played.
+    public let hasSound: Bool
     public internal(set) var isMuted = false
+    /// From 0 to 1, the level of the file. Loud clips together play more quietly: see `Project.gains`.
+    public internal(set) var volume = 1.0
 
-    init(duration: TimeInterval) {
+    init(duration: TimeInterval, hasSound: Bool) {
         self.duration = duration
+        self.hasSound = hasSound
     }
 }
 
@@ -33,10 +38,11 @@ extension Project {
         return max(Int((longest * Double(Self.framesPerSecond) + 0.001).rounded(.down)), 1)
     }
 
-    /// Only the first clip added is audible. A replacement keeps the sound setting of the clip it replaces.
+    /// Only the first clip added is audible. A replacement keeps the sound settings of the clip it replaces.
     func withStartingSound(_ media: Media, replacing old: Media?) -> Media {
         var media = media
         media.clip?.isMuted = old?.clip?.isMuted ?? hasClips
+        media.clip?.volume = old?.clip?.volume ?? 1
         return media
     }
 }

@@ -32,9 +32,6 @@
     "%@. Needs three or more selected frames. The outer ones stay." : {
 
     },
-    "%lld frames are still empty. They will be left out." : {
-
-    },
     "%lld px" : {
 
     },
@@ -48,9 +45,6 @@
 
     },
     "A photo or clip can’t be read. It may be damaged or missing." : {
-
-    },
-    "Add a photo or clip to the page first." : {
 
     },
     "Add from Apple Photos…" : {
@@ -116,16 +110,13 @@
     "Clip" : {
 
     },
+    "Clips that are too loud together are all played more quietly, so that they don’t distort" : {
+
+    },
     "Close" : {
 
     },
     "Collage" : {
-
-    },
-    "Current Frame" : {
-
-    },
-    "Done" : {
 
     },
     "Downloading media…" : {
@@ -167,9 +158,6 @@
     "Gap" : {
 
     },
-    "Image exported" : {
-
-    },
     "It uses format version %lld, and this app supports version %lld. Try a newer version of the app. The project was not changed." : {
       "localizations" : {
         "en" : {
@@ -204,13 +192,16 @@
     "MP4, 1080 × 1920, %@" : {
 
     },
+    "Mute" : {
+
+    },
+    "Muted" : {
+
+    },
     "New" : {
 
     },
     "OK" : {
-
-    },
-    "One frame is still empty. It will be left out." : {
 
     },
     "One wide frame above two" : {
@@ -273,12 +264,6 @@
     "Send to Back" : {
 
     },
-    "Share…" : {
-
-    },
-    "Show in Finder" : {
-
-    },
     "Show roughly where Instagram covers a story. Never exported." : {
 
     },
@@ -295,6 +280,12 @@
 
     },
     "Some media is missing" : {
+
+    },
+    "Sound" : {
+
+    },
+    "Sound on" : {
 
     },
     "Space Equally Side by Side" : {
@@ -324,10 +315,16 @@
     "The video couldn’t be exported" : {
 
     },
-    "There is nothing to export yet" : {
+    "There isn’t enough free space on the disk. Make room and try again." : {
 
     },
-    "There isn’t enough free space on the disk. Make room and try again." : {
+    "This clip has no sound." : {
+
+    },
+    "This clip is heard" : {
+
+    },
+    "This clip is muted" : {
 
     },
     "This layout has fewer frames. The last %lld photos or clips on the page will be removed." : {
@@ -355,6 +352,36 @@
 
     },
     "Unnamed file" : {
+
+    },
+    "Volume" : {
+
+    },
+    "%lld frames are still empty. They will be left out." : {
+
+    },
+    "Add a photo or clip to the page first." : {
+
+    },
+    "Current Frame" : {
+
+    },
+    "Done" : {
+
+    },
+    "Image exported" : {
+
+    },
+    "One frame is still empty. It will be left out." : {
+
+    },
+    "Share…" : {
+
+    },
+    "Show in Finder" : {
+
+    },
+    "There is nothing to export yet" : {
 
     },
     "Video" : {

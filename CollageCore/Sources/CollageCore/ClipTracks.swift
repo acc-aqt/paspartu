@@ -59,11 +59,12 @@ struct ClipTracks: @unchecked Sendable {
     func audioMix(for project: Project) -> AVAudioMix {
         // Not changed after this function returns.
         let mix = AVMutableAudioMix()
+        let gains = project.gains(of: Set(soundTrackIDs.keys))
         mix.inputParameters = project.frames.compactMap { frame in
-            guard let trackID = soundTrackIDs[frame.id], let clip = frame.media?.clip else { return nil }
+            guard let trackID = soundTrackIDs[frame.id], let gain = gains[frame.id] else { return nil }
             let parameters = AVMutableAudioMixInputParameters()
             parameters.trackID = trackID
-            parameters.setVolume(clip.isMuted ? 0 : 1, at: .zero)
+            parameters.setVolume(gain, at: .zero)
             return parameters
         }
         return mix
@@ -83,20 +84,7 @@ private struct Source {
         self.file = file
         video = try await file.videoTrack()
         (range, naturalSize, transform) = try await video.load(.timeRange, .naturalSize, .preferredTransform)
-        sound = await Self.sound(of: file, during: range)
-    }
-
-    /// Clips can hold several versions of their sound, such as stereo and spatial. Only the enabled one is meant to play.
-    private static func sound(of file: ClipFile, during range: CMTimeRange) async
-        -> (track: AVAssetTrack, range: CMTimeRange)? {
-        for track in (try? await file.asset.loadTracks(withMediaType: .audio)) ?? [] {
-            guard let (isEnabled, isDecodable, timeRange) = try? await track.load(.isEnabled, .isDecodable, .timeRange),
-                  isEnabled, isDecodable
-            else { continue }
-            let shared = timeRange.intersection(range)
-            return shared.isEmpty ? nil : (track, shared)
-        }
-        return nil
+        sound = await file.sound(during: range)
     }
 }
 

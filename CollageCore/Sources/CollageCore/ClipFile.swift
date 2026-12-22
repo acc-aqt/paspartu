@@ -35,7 +35,7 @@ public struct ClipFile: Sendable {
         else { throw ImportError.unreadableFile }
         return (
             CGSize(width: upright.width.rounded(), height: upright.height.rounded()),
-            Clip(duration: timeRange.duration.seconds))
+            Clip(duration: timeRange.duration.seconds, hasSound: await sound(during: timeRange) != nil))
     }
 
     func videoTrack() async throws -> AVAssetTrack {
@@ -43,6 +43,18 @@ public struct ClipFile: Sendable {
             throw ImportError.unreadableFile
         }
         return track
+    }
+
+    /// Clips can hold several versions of their sound, such as stereo and spatial. Only the enabled one is meant to play.
+    func sound(during range: CMTimeRange) async -> (track: AVAssetTrack, range: CMTimeRange)? {
+        for track in (try? await asset.loadTracks(withMediaType: .audio)) ?? [] {
+            guard let (isEnabled, isDecodable, timeRange) = try? await track.load(.isEnabled, .isDecodable, .timeRange),
+                  isEnabled, isDecodable
+            else { continue }
+            let shared = timeRange.intersection(range)
+            return shared.isEmpty ? nil : (track, shared)
+        }
+        return nil
     }
 
     private func canDecode(at time: CMTime) async -> Bool {

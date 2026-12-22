@@ -171,27 +171,31 @@ extension Rendition {
 
     /// Root mean square of the mixed sound, where 1 is the loudest possible.
     func loudness(from start: Double, to end: Double) async throws -> Double {
+        let samples = try await sound(from: start, to: end)
+        let squares = samples.reduce(0) { $0 + Double($1 * $1) }
+        return samples.isEmpty ? 0 : (squares / Double(samples.count)).squareRoot()
+    }
+
+    /// Samples of the left channel of the mixed sound at 48 kHz.
+    func sound(from start: Double = 0, to end: Double? = nil) async throws -> [Float] {
         let reader = try AVAssetReader(asset: composition)
         let tracks = try await composition.loadTracks(withMediaType: .audio)
         let output = AVAssetReaderAudioMixOutput(audioTracks: tracks, audioSettings: [
-            AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: 48_000, AVNumberOfChannelsKey: 1,
+            AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: 48_000, AVNumberOfChannelsKey: 2,
             AVLinearPCMBitDepthKey: 32, AVLinearPCMIsFloatKey: true,
             AVLinearPCMIsBigEndianKey: false, AVLinearPCMIsNonInterleaved: false,
         ])
         output.audioMix = audioMix
         reader.add(output)
         reader.timeRange = CMTimeRange(
-            start: CMTime(seconds: start, preferredTimescale: 48_000), end: CMTime(seconds: end, preferredTimescale: 48_000))
+            start: CMTime(seconds: start, preferredTimescale: 48_000),
+            end: end.map { CMTime(seconds: $0, preferredTimescale: 48_000) } ?? composition.duration)
         try #require(reader.startReading())
-        var squares = 0.0
-        var count = 0
-        while let sample = output.copyNextSampleBuffer(), let block = sample.dataBuffer {
-            for value in try block.dataBytes().withUnsafeBytes({ Array($0.bindMemory(to: Float.self)) }) {
-                squares += Double(value * value)
-                count += 1
-            }
+        var samples: [Float] = []
+        while let sample = await output.nextSample(), let block = sample.dataBuffer {
+            samples += try block.dataBytes().withUnsafeBytes { Array($0.bindMemory(to: Float.self)) }
         }
         if reader.status == .failed, let error = reader.error { throw error }
-        return count == 0 ? 0 : (squares / Double(count)).squareRoot()
+        return stride(from: 0, to: samples.count, by: 2).map { samples[$0] }
     }
 }
