@@ -93,6 +93,32 @@ import Testing
         #expect(try Data(contentsOf: existing) == Data("old".utf8))
     }
 
+    @Test func aFolderOrFileThatCannotBeWrittenIsReported() async throws {
+        let target = try TestFolder()
+        let old = try target.file("old.png", containing: Data("old".utf8))
+        try FileManager.default.setAttributes([.immutable: true], ofItemAtPath: old.path)
+        defer { try? FileManager.default.setAttributes([.immutable: false], ofItemAtPath: old.path) }
+
+        for name in ["old.png", "missing/new.png"] {
+            await #expect(throws: ExportError.destinationNotWritable) {
+                try await editor.exportImage(format: .png, scale: .x1, to: target.url.appending(path: name))
+            }
+        }
+
+        #expect(target.contents == ["old.png"])
+        #expect(try Data(contentsOf: old) == Data("old".utf8))
+    }
+
+    @Test func aFullDiskIsReported() async throws {
+        let disk = try FullDisk(freeBytes: 10_000)
+
+        await #expect(throws: ExportError.diskFull) {
+            try await editor.exportImage(format: .png, scale: .x2, to: disk.url.appending(path: "new.png"))
+        }
+
+        #expect(try FileManager.default.contentsOfDirectory(atPath: disk.url.path).filter { !$0.hasPrefix(".") || $0.hasSuffix(".partial") } == ["filler"])
+    }
+
     /// AVFoundation reads BT.709 video with its own curve, in which sRGB grey 128 is about 116 (ADR 0001).
     @Test func videoFramesUseTheBT709CurveOfAVFoundation() throws {
         var buffer: CVPixelBuffer?
