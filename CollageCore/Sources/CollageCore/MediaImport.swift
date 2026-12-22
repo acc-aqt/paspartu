@@ -10,6 +10,7 @@ public enum ImportTarget: Equatable, Sendable {
 
 public enum ImportError: Error, Equatable {
     case unsupportedFormat
+    case rawPhoto
     /// A clip that is neither H.264 nor HEVC.
     case unsupportedCodec
     case unreadableFile

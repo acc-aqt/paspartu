@@ -119,6 +119,15 @@ import Testing
         #expect(editor.project == before)
     }
 
+    @Test(arguments: ["photo.dng", "photo.CR3", "photo.raf"])
+    func rawPhotosAreReportedAsSuch(name: String) async throws {
+        let raw = try folder.file(name, containing: Data("raw".utf8))
+
+        let failures = await editor.importMedia(from: [raw], onto: .page)
+
+        #expect(failures.map { $0.error as? ImportError } == [.rawPhoto])
+    }
+
     @Test func aGoodFileIsImportedEvenIfAnotherOneFails() async throws {
         let text = try folder.file("notes.txt", containing: Data("hello".utf8))
         let photo = try folder.photo("a.png", color: .green)

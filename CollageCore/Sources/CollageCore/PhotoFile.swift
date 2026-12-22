@@ -14,7 +14,7 @@ public struct PhotoFile: Sendable {
               let identifier = CGImageSourceGetType(source) as String?,
               let type = UTType(identifier)
         else { throw unreadableError() }
-        guard Self.supportedTypes.contains(type) else { throw ImportError.unsupportedFormat }
+        guard Self.supportedTypes.contains(type) else { throw unsupportedError(for: type) }
         guard let size = uprightPixelSize(of: source), thumbnail(of: source, longestSide: 64) != nil
         else { throw ImportError.unreadableFile }
         return size
@@ -30,11 +30,17 @@ public struct PhotoFile: Sendable {
 
     /// A damaged photo is worth a different message than a file that never was a supported photo.
     private func unreadableError() -> ImportError {
-        guard let type = UTType(filenameExtension: url.pathExtension), Self.supportedTypes.contains(type) else {
-            return .unsupportedFormat
-        }
+        guard let type = typeOfName, Self.supportedTypes.contains(type) else { return unsupportedError(for: typeOfName) }
         return .unreadableFile
     }
+
+    /// The name counts too, because the system doesn't recognize the raw files of every camera.
+    private func unsupportedError(for type: UTType?) -> ImportError {
+        let isRaw = [type, typeOfName].contains { $0?.conforms(to: .rawImage) ?? false }
+        return isRaw ? .rawPhoto : .unsupportedFormat
+    }
+
+    private var typeOfName: UTType? { UTType(filenameExtension: url.pathExtension) }
 
     private func uprightPixelSize(of source: CGImageSource) -> CGSize? {
         guard let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],

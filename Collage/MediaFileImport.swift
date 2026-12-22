@@ -37,6 +37,8 @@ private extension ImportFailure {
         return switch error as? ImportError {
         case .unsupportedFormat:
             String(localized: "“\(fileName)” isn’t a supported photo or clip. Use JPG, PNG, WebP, HEIC, MP4 or MOV.")
+        case .rawPhoto:
+            String(localized: "“\(fileName)” is a raw photo, which isn’t supported. Convert it to JPG or HEIC first.")
         case .unsupportedCodec:
             String(localized: "“\(fileName)” uses a video codec that isn’t supported. Convert the clip to H.264 or HEVC first.")
         case .unreadableFile:

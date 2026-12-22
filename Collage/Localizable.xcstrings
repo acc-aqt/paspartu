@@ -17,6 +17,9 @@
     "“%@” couldn’t be received. If it is in iCloud, check your internet connection and try again." : {
 
     },
+    "“%@” is a raw photo, which isn’t supported. Convert it to JPG or HEIC first." : {
+
+    },
     "“%@” isn’t a supported photo or clip. Use JPG, PNG, WebP, HEIC, MP4 or MOV." : {
 
     },
