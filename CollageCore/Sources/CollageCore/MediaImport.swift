@@ -1,7 +1,8 @@
 import Foundation
 
 public enum ImportTarget: Equatable, Sendable {
-    /// Fills or replaces this frame. If it no longer exists, this is the same as `page`.
+    /// Fills this frame, or replaces its media with a single file. If it no longer exists, or several files would
+    /// replace its media, this is the same as `page`.
     case frame(Frame.ID)
     /// Fills the page, or its empty frames if it has been changed.
     case page
@@ -25,7 +26,14 @@ extension Editor {
     /// Adds the files as one undo step, by the drop rules of `Project.add`. Of a Live Photo's two files, only the
     /// still is used. Returns the files that failed.
     public func importMedia(from urls: [URL], onto target: ImportTarget) async -> [ImportFailure] {
-        var files: [ImportedFile] = []
+        await importMedia(from: urls, arrivedWith: [], onto: target)
+    }
+
+    /// `failures` are the files of the same drop that never arrived. The result includes them.
+    func importMedia(
+        from urls: [URL], arrivedWith failures: [ImportFailure], onto target: ImportTarget
+    ) async -> [ImportFailure] {
+        var files = failures.map { ImportedFile(name: $0.fileName, media: .failure($0.error)) }
         for url in await LivePhoto.withoutMovies(urls) {
             files.append(ImportedFile(name: url.lastPathComponent, media: await addToStore(url)))
         }
@@ -51,7 +59,7 @@ extension Editor {
         }
         if !media.isEmpty {
             endGestures()
-            perform(.addMedia(media, onto: target))
+            perform(.addMedia(media, fileCount: files.count, onto: target))
         }
         return failures
     }
@@ -63,10 +71,11 @@ private struct ImportedFile {
 }
 
 extension Project {
-    /// What files dropped at a point on the page go to.
+    /// What files dropped at a point on the page go to. Several files never replace media.
     public func importTarget(at point: CGPoint, fileCount: Int = 1) -> ImportTarget {
-        if fileCount > 1, isUntouched { return .page }
-        return frame(at: point).map { .frame($0.id) } ?? .page
+        guard let frame = frame(at: point) else { return .page }
+        if fileCount > 1, isUntouched || frame.media != nil { return .page }
+        return .frame(frame.id)
     }
 
     /// The frontmost frame at a point on the page. Frames are clipped outside the page, so there is none there.

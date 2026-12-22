@@ -157,6 +157,6 @@ extension Editor {
     public func importMedia(from transfer: MediaTransfer, onto target: ImportTarget) async -> [ImportFailure] {
         defer { try? FileManager.default.removeItem(at: transfer.folder) }
         await transfer.waitUntilFinished()
-        return transfer.failures + (await importMedia(from: transfer.files, onto: target))
+        return await importMedia(from: transfer.files, arrivedWith: transfer.failures, onto: target)
     }
 }

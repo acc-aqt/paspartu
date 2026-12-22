@@ -1,7 +1,8 @@
 import CollageCore
 import SwiftUI
 
-/// The dark area around the page. Files dropped anywhere on it go to the frame under the pointer, or to the page.
+/// The dark area around the page. Files dropped anywhere on it go to the frame under the pointer, or to the page,
+/// as `Project.importTarget` decides.
 struct Workspace: View {
     let editor: Editor
     @Bindable var window: WindowState

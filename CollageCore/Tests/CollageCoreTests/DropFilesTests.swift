@@ -24,6 +24,8 @@ import Testing
 
     private var rects: [CGRect] { editor.project.frames.map(\.rect) }
 
+    private func center(of frame: Frame) -> CGPoint { CGPoint(x: frame.rect.midX, y: frame.rect.midY) }
+
     /// The frames of a layout as the user gets them by picking it on a new page.
     private func rects(of layout: Layout) -> [CGRect] {
         let editor = Editor()
@@ -74,8 +76,6 @@ import Testing
 
         #expect(editor.project.layout == .stackOf2)
         #expect(photos == [1, 2])
-        let front = try #require(editor.project.frames.first)
-        #expect(editor.project.importTarget(at: CGPoint(x: 540, y: 300), fileCount: 2) == .frame(front.id))
     }
 
     @Test func filesThatFailDoNotCount() async throws {
@@ -169,12 +169,54 @@ import Testing
         #expect(photos == [0, 9, 0])
     }
 
-    @Test func theFirstFileGoesToTheFrameItIsDroppedOn() async throws {
+    @Test func aSingleFileReplacesTheMediaOfTheFrameItIsDroppedOn() async throws {
         try await drop(1...3)
+        let middle = editor.project.frames[1]
+        #expect(editor.project.importTarget(at: center(of: middle), fileCount: 1) == .frame(middle.id))
 
-        try await drop(4...5, onto: .frame(editor.project.frames[1].id))
+        try await drop(4...4, onto: .frame(middle.id))
 
-        #expect(photos == [1, 4, 3, 5])
+        #expect(photos == [1, 4, 3])
+    }
+
+    @Test func severalFilesNeverReplaceMedia() async throws {
+        try await drop(1...1)
+        let filled = editor.project.frames[0]
+        #expect(editor.project.importTarget(at: center(of: filled), fileCount: 3) == .page)
+
+        try await drop(2...4, onto: .frame(filled.id))
+
+        #expect(photos == [1, 2, 3, 4])
+    }
+
+    @Test func theFirstOfSeveralFilesGoesToTheEmptyFrameTheyAreDroppedOn() async throws {
+        try await drop(1...1)
+        let bottom = editor.project.frames[2]
+        #expect(editor.project.importTarget(at: center(of: bottom), fileCount: 2) == .frame(bottom.id))
+
+        try await drop(2...3, onto: .frame(bottom.id))
+
+        #expect(photos == [1, 3, 2])
+    }
+
+    @Test func severalFilesOfWhichOnlyOneCanBeReadReplaceNothing() async throws {
+        try await drop(1...1)
+        let files = [try folder.file("notes.txt", containing: Data("hello".utf8))] + (try files(2...2))
+
+        #expect(await editor.importMedia(from: files, onto: .frame(editor.project.frames[0].id)).count == 1)
+
+        #expect(photos == [1, 2, 0])
+    }
+
+    @Test func severalDownloadsOfWhichOnlyOneArrivesReplaceNothing() async throws {
+        try await drop(1...1)
+        let transfer = MediaTransfer()
+        transfer.addDelivery(name: "a", fileCount: 1).receive(.failure(ImportError.downloadFailed))
+        transfer.addDelivery(name: "b", fileCount: 1).receive(.success(try files(2...2)[0]))
+
+        #expect(await editor.importMedia(from: transfer, onto: .frame(editor.project.frames[0].id)).count == 1)
+
+        #expect(photos == [1, 2, 0])
     }
 
     @Test func aNewFrameTakesAFreePlaceInTheLayout() async throws {

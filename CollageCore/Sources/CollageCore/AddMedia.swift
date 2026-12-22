@@ -9,11 +9,13 @@ extension Project {
 
     /// Several files on an untouched page fill the matching stack. Otherwise the first one goes to the target frame,
     /// if there is one, and the others to the empty frames from top to bottom. What is left gets new frames on top.
-    mutating func add(_ media: [Media], onto target: ImportTarget) {
+    /// Only a single file replaces media, so `fileCount` includes files that arrived with the others but failed.
+    mutating func add(_ media: [Media], fileCount: Int, onto target: ImportTarget) {
         var waiting = media[...]
         if media.count > 1, isUntouched {
             apply(Self.stack(for: media.count))
-        } else if case .frame(let id) = target, frames.contains(where: { $0.id == id }), let first = waiting.popFirst() {
+        } else if case .frame(let id) = target, let frame = frames.first(where: { $0.id == id }),
+                  frame.media == nil || fileCount == 1, let first = waiting.popFirst() {
             place(first, in: id)
         }
         for frame in framesInReadingOrder where frame.media == nil {
