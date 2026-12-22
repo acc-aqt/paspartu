@@ -1,7 +1,7 @@
 import Foundation
 
 public enum ImportTarget: Equatable, Sendable {
-    /// Fills or replaces this frame.
+    /// Fills or replaces this frame. If it no longer exists, this is the same as `page`.
     case frame(Frame.ID)
     /// Fills the first empty frame.
     case page
@@ -11,6 +11,8 @@ public enum ImportError: Error, Equatable {
     case unsupportedFormat
     case unreadableFile
     case noEmptyFrame
+    case downloadFailed
+    case downloadCancelled
 }
 
 public struct ImportFailure: Sendable {
@@ -41,10 +43,9 @@ extension Editor {
     }
 
     private func frameID(for target: ImportTarget) -> Frame.ID? {
-        switch target {
-        case .frame(let id): id
-        case .page: project.frames.first { $0.media == nil }?.id
-        }
+        // The frame can disappear while its media downloads.
+        if case .frame(let id) = target, project.frames.contains(where: { $0.id == id }) { return id }
+        return project.frames.first { $0.media == nil }?.id
     }
 }
 
