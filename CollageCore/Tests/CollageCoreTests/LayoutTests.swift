@@ -165,4 +165,21 @@ import Testing
 
         #expect(editor.project == before)
     }
+
+    /// The glossary's rule for rows: they share more than half of the shorter one's height.
+    @Test func aTallFrameIsReadTogetherWithAShortOneBesideIt() async throws {
+        editor.perform(.applyLayout(.stackOf2))
+        _ = await editor.importMedia(from: [
+            try folder.photo("1.png", width: 10, height: 10), try folder.photo("2.png", width: 20, height: 10),
+        ], onto: .page)
+        let frames = editor.project.frames
+        editor.perform(.setFrameRects([
+            frames[0].id: CGRect(x: 68, y: 100, width: 400, height: 1200),
+            frames[1].id: CGRect(x: 500, y: 68, width: 400, height: 300),
+        ]))
+
+        editor.perform(.applyLayout(.stackOf2))
+
+        #expect(editor.project.photoNumbers == [1, 2])
+    }
 }

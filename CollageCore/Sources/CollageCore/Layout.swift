@@ -59,7 +59,7 @@ extension Project {
         return arranged
     }
 
-    /// From top to bottom, and from left to right for frames that lie side by side.
+    /// From top to bottom, and from left to right for frames that are side by side.
     var framesInReadingOrder: [Frame] {
         var remaining = frames
         var ordered: [Frame] = []
@@ -69,12 +69,5 @@ extension Project {
             remaining.removeAll { frame in row.contains { $0.id == frame.id } }
         }
         return ordered
-    }
-}
-
-private extension CGRect {
-    /// Whether each center is level with some part of the other rectangle.
-    func isBeside(_ other: CGRect) -> Bool {
-        (minY...maxY).contains(other.midY) && (other.minY...other.maxY).contains(midY)
     }
 }

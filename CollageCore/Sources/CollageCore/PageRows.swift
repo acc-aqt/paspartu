@@ -27,7 +27,7 @@ struct PageRows {
     private static func rows(of frames: [Frame]) -> [[Frame]]? {
         var rows: [[Frame]] = []
         for frame in frames {
-            let neighbors = frames.filter { $0.id != frame.id && $0.rect.shares(.y, with: frame.rect) }
+            let neighbors = frames.filter { $0.id != frame.id && $0.rect.isBeside(frame.rect) }
             guard neighbors.count <= 1, !neighbors.contains(where: { $0.rect.shares(.x, with: frame.rect) }) else {
                 return nil
             }
@@ -48,14 +48,14 @@ struct PageRows {
     }
 }
 
-private extension CGRect {
-    /// Whether the two overlap along an axis by more than half of the shorter one. Frames that share the y axis are
-    /// side by side; otherwise one is above the other.
-    func shares(_ axis: PageAxis, with other: CGRect) -> Bool {
-        let start = max(position(of: .start, along: axis), other.position(of: .start, along: axis))
-        let end = min(position(of: .end, along: axis), other.position(of: .end, along: axis))
-        let shorter = axis == .x ? min(width, other.width) : min(height, other.height)
-        return end - start > shorter / 2
+extension CGRect {
+    /// Whether two frames are side by side, and not one above the other.
+    func isBeside(_ other: CGRect) -> Bool { shares(.y, with: other) }
+
+    /// Whether the two overlap along an axis by more than half of the shorter one.
+    fileprivate func shares(_ axis: PageAxis, with other: CGRect) -> Bool {
+        guard let overlap = overlap(with: other, along: axis) else { return false }
+        return overlap.length > min(length(along: axis), other.length(along: axis)) / 2
     }
 }
 
