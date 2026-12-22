@@ -25,4 +25,9 @@ extension Editor {
         endDrag()
         perform(.deleteFrames(selection))
     }
+
+    public func moveSelection(_ move: StackingMove) {
+        endDrag()
+        perform(.restackFrames(selection, move))
+    }
 }

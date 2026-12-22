@@ -5,10 +5,11 @@ import SwiftUI
         WindowGroup {
             EditorWindow()
         }
-        .defaultSize(width: 720, height: 960)
+        .defaultSize(width: 960, height: 960)
         .commands {
             FileCommands()
             EditCommands()
+            ArrangeCommands()
             ViewCommands()
         }
     }

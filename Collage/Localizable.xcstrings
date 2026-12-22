@@ -50,6 +50,15 @@
     "Apple Photos" : {
 
     },
+    "Arrange" : {
+
+    },
+    "Bring Forward" : {
+
+    },
+    "Bring to Front" : {
+
+    },
     "Cancel" : {
 
     },
@@ -63,6 +72,9 @@
 
     },
     "Duplicate" : {
+
+    },
+    "Empty Frame" : {
 
     },
     "Export" : {
@@ -80,7 +92,13 @@
     "Format" : {
 
     },
+    "Layers" : {
+
+    },
     "OK" : {
+
+    },
+    "Photo" : {
 
     },
     "Redo" : {
@@ -92,7 +110,19 @@
     "Safe Areas (Approximate)" : {
 
     },
+    "Send Backward" : {
+
+    },
+    "Send to Back" : {
+
+    },
     "Show roughly where Instagram covers a story. Never exported." : {
+
+    },
+    "Show the list of layers" : {
+
+    },
+    "Side Panel" : {
 
     },
     "Size" : {

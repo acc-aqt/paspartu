@@ -17,6 +17,7 @@ struct EditorToolbar: ToolbarContent {
                 .help("Add photos from Apple Photos to the empty frames")
             Button("Export", systemImage: "square.and.arrow.up") { window.isExporting = true }
                 .help("Export the page as an image")
+            SidePanelToggle()
         }
     }
 }

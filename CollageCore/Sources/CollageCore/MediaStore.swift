@@ -26,6 +26,6 @@ public final class MediaStore: Sendable {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let file = UUID().uuidString + "." + original.pathExtension.lowercased()
         try FileManager.default.copyItem(at: original, to: folder.appending(path: file))
-        return Media(file: file, pixelSize: pixelSize)
+        return Media(file: file, pixelSize: pixelSize, name: original.deletingPathExtension().lastPathComponent)
     }
 }
