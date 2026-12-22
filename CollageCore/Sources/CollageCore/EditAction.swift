@@ -74,6 +74,7 @@ extension Project {
         case .setDuration(let seconds):
             setDuration(seconds)
         }
+        removeDurationOverrideWithoutClips()
     }
 
     mutating func setFrameRects(_ rects: [Frame.ID: CGRect]) {

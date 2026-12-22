@@ -24,6 +24,7 @@ public enum ProjectPackage {
         var project = try removeUnusedMedia(in: package)
         let mediaStore = MediaStore(package: package)
         let missingMedia = project.removeMedia { !mediaStore.hasFile($0.file) }
+        project.removeDurationOverrideWithoutClips()
         return Opened(project: project, mediaStore: mediaStore, missingMediaCount: missingMedia)
     }
 

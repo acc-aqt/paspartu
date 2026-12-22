@@ -30,4 +30,9 @@ extension Project {
         let range = Self.durationOverrideRange
         durationOverride = seconds.map { min(max($0.inWholeVideoFrames(), range.lowerBound), range.upperBound) }
     }
+
+    /// The override belongs to the clips. A clip that is added later must not get it.
+    mutating func removeDurationOverrideWithoutClips() {
+        if !hasClips { durationOverride = nil }
+    }
 }
