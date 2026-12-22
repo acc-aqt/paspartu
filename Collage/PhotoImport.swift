@@ -1,0 +1,47 @@
+import CollageCore
+import SwiftUI
+
+extension View {
+    /// The open dialog for photos, and the message about files that could not be added.
+    func photoImport(window: WindowState, importMedia: @escaping ([URL], ImportTarget) -> Void) -> some View {
+        modifier(PhotoImport(window: window, importMedia: importMedia))
+    }
+}
+
+private struct PhotoImport: ViewModifier {
+    @Bindable var window: WindowState
+    let importMedia: ([URL], ImportTarget) -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .fileImporter(
+                isPresented: $window.isChoosingPhotos, allowedContentTypes: PhotoFile.supportedTypes,
+                allowsMultipleSelection: true
+            ) { result in
+                if case .success(let urls) = result { importMedia(urls, .page) }
+            }
+            .alert(
+                "Some files couldn’t be added", isPresented: hasFailures,
+                actions: { Button("OK") {} },
+                message: { Text(verbatim: window.importFailures.map(\.message).joined(separator: "\n")) })
+    }
+
+    private var hasFailures: Binding<Bool> {
+        Binding { !window.importFailures.isEmpty } set: { if !$0 { window.importFailures = [] } }
+    }
+}
+
+private extension ImportFailure {
+    var message: String {
+        switch error as? ImportError {
+        case .unsupportedFormat:
+            String(localized: "“\(fileName)” isn’t a supported photo. Use JPG, PNG, WebP or HEIC.")
+        case .unreadableFile:
+            String(localized: "“\(fileName)” can’t be read. It may be damaged or missing.")
+        case .noEmptyFrame:
+            String(localized: "There is no empty frame for “\(fileName)”. Drop it on a photo to replace that photo.")
+        case nil:
+            String(localized: "“\(fileName)” couldn’t be added: \(error.localizedDescription)")
+        }
+    }
+}

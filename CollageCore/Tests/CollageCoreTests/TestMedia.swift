@@ -1,0 +1,110 @@
+import CoreGraphics
+import Foundation
+import ImageIO
+import Testing
+import UniformTypeIdentifiers
+
+struct RGB: Equatable {
+    var red: Int
+    var green: Int
+    var blue: Int
+
+    func isClose(to other: RGB, tolerance: Int = 12) -> Bool {
+        abs(red - other.red) <= tolerance && abs(green - other.green) <= tolerance && abs(blue - other.blue) <= tolerance
+    }
+
+    static let red = RGB(red: 200, green: 30, blue: 30)
+    static let green = RGB(red: 30, green: 160, blue: 30)
+    static let blue = RGB(red: 30, green: 30, blue: 200)
+    static let grey = RGB(red: 128, green: 128, blue: 128)
+    static let white = RGB(red: 255, green: 255, blue: 255)
+
+    var cgColor: CGColor {
+        CGColor(srgbRed: CGFloat(red) / 255, green: CGFloat(green) / 255, blue: CGFloat(blue) / 255, alpha: 1)
+    }
+}
+
+/// A folder that lasts as long as the test that owns it.
+final class TestFolder {
+    let url: URL
+
+    init() throws {
+        url = FileManager.default.temporaryDirectory.appending(path: "collage-tests-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+    }
+
+    deinit {
+        try? FileManager.default.removeItem(at: url)
+    }
+
+    var contents: [String] {
+        (try? FileManager.default.contentsOfDirectory(atPath: url.path)) ?? []
+    }
+
+    /// `draw` paints on a canvas with the origin at the top left, already filled with `color`.
+    func photo(
+        _ name: String, width: Int = 300, height: Int = 200, color: RGB = .red,
+        orientation: CGImagePropertyOrientation = .up, draw: (CGContext) -> Void = { _ in }
+    ) throws -> URL {
+        let context = try #require(CGContext(
+            data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
+        context.translateBy(x: 0, y: CGFloat(height))
+        context.scaleBy(x: 1, y: -1)
+        context.setFillColor(color.cgColor)
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        draw(context)
+
+        let file = url.appending(path: name)
+        let type = try #require(UTType(filenameExtension: file.pathExtension))
+        let destination = try #require(CGImageDestinationCreateWithURL(file as CFURL, type.identifier as CFString, 1, nil))
+        let properties: [CFString: Any] = [
+            kCGImagePropertyOrientation: orientation.rawValue,
+            kCGImageDestinationLossyCompressionQuality: 1,
+        ]
+        CGImageDestinationAddImage(destination, try #require(context.makeImage()), properties as CFDictionary)
+        try #require(CGImageDestinationFinalize(destination))
+        return file
+    }
+
+    func file(_ name: String, containing data: Data) throws -> URL {
+        let file = url.appending(path: name)
+        try data.write(to: file)
+        return file
+    }
+}
+
+/// Reads sRGB pixels, addressed from the top left.
+struct Pixels {
+    let width: Int
+    let height: Int
+    private let data: [UInt8]
+
+    init(_ image: CGImage) throws {
+        width = image.width
+        height = image.height
+        var data = [UInt8](repeating: 0, count: width * height * 4)
+        let context = try #require(CGContext(
+            data: &data, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        self.data = data
+    }
+
+    init(file: URL) throws {
+        let source = try #require(CGImageSourceCreateWithURL(file as CFURL, nil))
+        try self.init(try #require(CGImageSourceCreateImageAtIndex(source, 0, nil)))
+    }
+
+    subscript(x: Int, y: Int) -> RGB {
+        let offset = (y * width + x) * 4
+        return RGB(red: Int(data[offset]), green: Int(data[offset + 1]), blue: Int(data[offset + 2]))
+    }
+}
+
+extension CGContext {
+    func fill(_ rect: CGRect, with color: RGB) {
+        setFillColor(color.cgColor)
+        fill(rect)
+    }
+}

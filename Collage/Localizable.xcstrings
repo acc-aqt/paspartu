@@ -1,0 +1,79 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "“%@” can’t be read. It may be damaged or missing." : {
+
+    },
+    "“%@” couldn’t be added: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "“%1$@” couldn’t be added: %2$@"
+          }
+        }
+      }
+    },
+    "“%@” isn’t a supported photo. Use JPG, PNG, WebP or HEIC." : {
+
+    },
+    "1× (1080 × 1920)" : {
+
+    },
+    "2× (2160 × 3840)" : {
+
+    },
+    "Add Photos" : {
+
+    },
+    "Add photos to the empty frames" : {
+
+    },
+    "Add Photos…" : {
+
+    },
+    "Adding photos" : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Collage" : {
+
+    },
+    "Drop a photo here" : {
+
+    },
+    "Export" : {
+
+    },
+    "Export Image" : {
+
+    },
+    "Export the page as an image" : {
+
+    },
+    "Export…" : {
+
+    },
+    "Format" : {
+
+    },
+    "OK" : {
+
+    },
+    "Size" : {
+
+    },
+    "Some files couldn’t be added" : {
+
+    },
+    "The image couldn’t be exported" : {
+
+    },
+    "There is no empty frame for “%@”. Drop it on a photo to replace that photo." : {
+
+    }
+  },
+  "version" : "1.0"
+}

@@ -1,0 +1,33 @@
+import CoreGraphics
+
+/// Everything a saved collage remembers, except the media files themselves. Positions and sizes are in page pixels,
+/// with the origin at the top left of the page.
+public struct Project: Codable, Equatable, Sendable {
+    public private(set) var formatVersion = 1
+    public internal(set) var pageSize = CGSize(width: 1080, height: 1920)
+    public internal(set) var background = PageColor.white
+    public internal(set) var margin: CGFloat = 68
+    public internal(set) var gap: CGFloat = 16
+    public internal(set) var layout = Layout.stackOf3
+    /// In stacking order: the last frame is in front.
+    public internal(set) var frames: [Frame]
+
+    public init() {
+        frames = layout.frameRects(pageSize: pageSize, margin: margin, gap: gap).map { Frame(rect: $0) }
+    }
+}
+
+/// An sRGB color with components from 0 to 1.
+public struct PageColor: Codable, Equatable, Sendable {
+    public var red: Double
+    public var green: Double
+    public var blue: Double
+
+    public init(red: Double, green: Double, blue: Double) {
+        self.red = red
+        self.green = green
+        self.blue = blue
+    }
+
+    public static let white = PageColor(red: 1, green: 1, blue: 1)
+}

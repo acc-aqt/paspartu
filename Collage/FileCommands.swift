@@ -1,0 +1,16 @@
+import SwiftUI
+
+struct FileCommands: Commands {
+    @FocusedValue(WindowState.self) private var window
+
+    var body: some Commands {
+        CommandGroup(replacing: .importExport) {
+            Button("Add Photos…") { window?.isChoosingPhotos = true }
+                .keyboardShortcut("i", modifiers: [.command, .shift])
+                .disabled(window == nil)
+            Button("Export…") { window?.isExporting = true }
+                .keyboardShortcut("e")
+                .disabled(window == nil)
+        }
+    }
+}

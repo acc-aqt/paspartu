@@ -11,3 +11,13 @@ The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+## Build and test
+
+Run from the repo root, with `export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` (`xcode-select` points at the Command Line Tools).
+
+- **Test** the core module: `swift test --package-path CollageCore`
+- **Build** the app: `scripts/build-app.sh`, which writes `build/Paspartu.app` and adds new interface texts to `Collage/Localizable.xcstrings`. Commit that file with your change.
+- **Build with Xcode**: `xcodebuild -project Collage.xcodeproj -scheme Collage -derivedDataPath build/xcode build`. This fails until the user has run `sudo xcodebuild -runFirstLaunch` once.
+
+`CollageCore/` holds the project, actions, renderer and export; `Collage/` is the thin interface. New files in either folder are picked up without editing the Xcode project. The app name is set only in `Config/App.xcconfig`.

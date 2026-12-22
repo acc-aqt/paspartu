@@ -1,0 +1,58 @@
+import CollageCore
+import SwiftUI
+
+/// The dark area around the page. Files dropped anywhere on it go to the frame under the pointer, or to the page.
+struct Workspace: View {
+    let editor: Editor
+    let importMedia: ([URL], ImportTarget) -> Void
+
+    @State private var dropTarget: ImportTarget?
+
+    private static let padding: CGFloat = 32
+
+    var body: some View {
+        GeometryReader { geometry in
+            let page = PagePlacement(
+                pageSize: editor.project.pageSize,
+                in: CGRect(origin: .zero, size: geometry.size).insetBy(dx: Self.padding, dy: Self.padding))
+            ZStack(alignment: .topLeading) {
+                Color(white: 0.13)
+                PageView(editor: editor, placement: page)
+                DropHighlight(project: editor.project, target: dropTarget, placement: page)
+            }
+            .dropDestination(for: URL.self) { urls, session in
+                importMedia(urls, editor.project.importTarget(at: page.pagePoint(session.location)))
+            }
+            .onDropSessionUpdated { session in
+                dropTarget = switch session.phase {
+                case .entering, .active: editor.project.importTarget(at: page.pagePoint(session.location))
+                default: nil
+                }
+            }
+        }
+    }
+}
+
+private struct DropHighlight: View {
+    let project: Project
+    let target: ImportTarget?
+    let placement: PagePlacement
+
+    var body: some View {
+        if let target {
+            let rect = placement.viewRect(pageRect(of: target))
+            Rectangle()
+                .strokeBorder(Color.accentColor, lineWidth: 3)
+                .frame(width: rect.width, height: rect.height)
+                .offset(x: rect.minX, y: rect.minY)
+                .allowsHitTesting(false)
+        }
+    }
+
+    private func pageRect(of target: ImportTarget) -> CGRect {
+        switch target {
+        case .frame(let id): project.frames.first { $0.id == id }?.rect ?? .zero
+        case .page: CGRect(origin: .zero, size: project.pageSize)
+        }
+    }
+}

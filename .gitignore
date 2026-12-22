@@ -3,3 +3,4 @@ ScreenRecording_*
 xcuserdata/
 DerivedData/
 .build/
+build/

@@ -1,0 +1,211 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		C0110A000000000000000001 /* CollageCore in Frameworks */ = {isa = PBXBuildFile; productRef = C0110A000000000000000002 /* CollageCore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		C0110A000000000000000003 /* Collage.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Collage.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C0110A000000000000000015 /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		C0110A000000000000000004 /* Collage */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Collage;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C0110A000000000000000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C0110A000000000000000001 /* CollageCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		C0110A000000000000000007 = {
+			isa = PBXGroup;
+			children = (
+				C0110A000000000000000004 /* Collage */,
+				C0110A000000000000000005 /* Config */,
+				C0110A000000000000000008 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C0110A000000000000000008 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C0110A000000000000000003 /* Collage.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C0110A000000000000000005 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				C0110A000000000000000015 /* App.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		C0110A000000000000000009 /* Collage */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0110A00000000000000000F /* Build configuration list for PBXNativeTarget "Collage" */;
+			buildPhases = (
+				C0110A00000000000000000A /* Sources */,
+				C0110A000000000000000006 /* Frameworks */,
+				C0110A00000000000000000B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				C0110A000000000000000004 /* Collage */,
+			);
+			name = Collage;
+			packageProductDependencies = (
+				C0110A000000000000000002 /* CollageCore */,
+			);
+			productName = Collage;
+			productReference = C0110A000000000000000003 /* Collage.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C0110A00000000000000000C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2730;
+			};
+			buildConfigurationList = C0110A000000000000000010 /* Build configuration list for PBXProject "Collage" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = C0110A000000000000000007;
+			packageReferences = (
+				C0110A00000000000000000D /* XCLocalSwiftPackageReference "CollageCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = C0110A000000000000000008 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C0110A000000000000000009 /* Collage */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C0110A00000000000000000B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C0110A00000000000000000A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		C0110A000000000000000011 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = C0110A000000000000000015 /* App.xcconfig */;
+			buildSettings = {
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		C0110A000000000000000012 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = C0110A000000000000000015 /* App.xcconfig */;
+			buildSettings = {
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		C0110A000000000000000013 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		C0110A000000000000000014 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C0110A00000000000000000F /* Build configuration list for PBXNativeTarget "Collage" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0110A000000000000000013 /* Debug */,
+				C0110A000000000000000014 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C0110A000000000000000010 /* Build configuration list for PBXProject "Collage" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0110A000000000000000011 /* Debug */,
+				C0110A000000000000000012 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		C0110A00000000000000000D /* XCLocalSwiftPackageReference "CollageCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = CollageCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		C0110A000000000000000002 /* CollageCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CollageCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = C0110A00000000000000000C /* Project object */;
+}
