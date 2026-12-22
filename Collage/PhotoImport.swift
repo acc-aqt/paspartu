@@ -39,8 +39,6 @@ private extension ImportFailure {
             String(localized: "“\(fileName)” isn’t a supported photo. Use JPG, PNG, WebP or HEIC.")
         case .unreadableFile:
             String(localized: "“\(fileName)” can’t be read. It may be damaged or missing.")
-        case .noEmptyFrame:
-            String(localized: "There is no empty frame for “\(fileName)”. Drop it on a photo to replace that photo.")
         case .downloadFailed:
             String(localized: "“\(fileName)” couldn’t be received. If it is in iCloud, check your internet connection and try again.")
         case .downloadCancelled:

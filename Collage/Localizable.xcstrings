@@ -29,16 +29,19 @@
     "2× (2160 × 3840)" : {
 
     },
+    "2×2 grid" : {
+
+    },
     "Add from Apple Photos…" : {
 
     },
     "Add Photos" : {
 
     },
-    "Add photos from Apple Photos to the empty frames" : {
+    "Add photos from Apple Photos to the page" : {
 
     },
-    "Add photos to the empty frames" : {
+    "Add photos to the page" : {
 
     },
     "Add Photos…" : {
@@ -51,6 +54,9 @@
 
     },
     "Cancel" : {
+
+    },
+    "Choose a layout. Choosing the current one again makes its frames equal." : {
 
     },
     "Collage" : {
@@ -80,10 +86,22 @@
     "Format" : {
 
     },
+    "Layout" : {
+
+    },
     "OK" : {
 
     },
+    "One wide frame above two" : {
+
+    },
     "Redo" : {
+
+    },
+    "Remove" : {
+
+    },
+    "Remove media from the page?" : {
 
     },
     "Replace from Apple Photos…" : {
@@ -101,10 +119,25 @@
     "Some files couldn’t be added" : {
 
     },
+    "Stack of 2" : {
+
+    },
+    "Stack of 3" : {
+
+    },
+    "Stack of 4" : {
+
+    },
     "The image couldn’t be exported" : {
 
     },
-    "There is no empty frame for “%@”. Drop it on a photo to replace that photo." : {
+    "This layout has fewer frames. The last %lld photos or clips on the page will be removed." : {
+
+    },
+    "This layout has fewer frames. The last photo or clip on the page will be removed." : {
+
+    },
+    "Two frames above a wide one" : {
 
     },
     "Undo" : {

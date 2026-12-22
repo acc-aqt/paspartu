@@ -31,7 +31,7 @@ struct Workspace: View {
             }
             .arrangesFrames(of: editor, placement: page) { isFocused = true }
             .onDrop(of: MediaDrop.acceptedTypes, delegate: MediaDrop(
-                target: $dropTarget, targetAt: { editor.project.importTarget(at: page.pagePoint($0)) },
+                target: $dropTarget, targetAt: { editor.project.importTarget(at: page.pagePoint($0), fileCount: $1) },
                 importMedia: importMedia, receiveMedia: receiveMedia))
         }
         .focusable()
