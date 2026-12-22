@@ -14,7 +14,7 @@ Use Swift, with SwiftUI for the interface and AVFoundation and Core Image for vi
 - A Windows or Linux version would be a rewrite.
 
 ## Findings from the video spike
-The code is in `spike/` and is throwaway. Measured on an M2 Pro with a 21 s HDR clip (HLG, Dolby Vision 8), two looping Live Photo clips and a 60 MP photo.
+The spike's code was throwaway and has been removed (last in commit `d0f6dce`). Measured on an M2 Pro with a 21 s HDR clip (HLG, Dolby Vision 8), two looping Live Photo clips and a 60 MP photo.
 
 **Renderer.** One `AVMutableComposition` (one track per clip) and one `AVVideoComposition` with a custom `AVVideoCompositing` class that draws with Core Image. `AVPlayer` plays them, and `AVAssetReader` with `AVAssetWriter` exports them.
 

@@ -17,6 +17,7 @@ import SwiftUI
             EditCommands()
             ArrangeCommands()
             ViewCommands()
+            TipsCommands()
         }
     }
 }

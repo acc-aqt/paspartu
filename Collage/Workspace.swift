@@ -59,7 +59,7 @@ struct Workspace: View {
             ZStack(alignment: .topLeading) {
                 Color(white: 0.13)
                 PageView(editor: editor, preview: preview, placement: page)
-                FrameMenus(project: editor.project, placement: page, chooseFromApplePhotos: chooseFromApplePhotos)
+                FrameMenus(editor: editor, placement: page, chooseFromApplePhotos: chooseFromApplePhotos)
                 if showsSafeAreas {
                     SafeAreasOverlay(page: page.rect)
                 }
