@@ -9,6 +9,8 @@ public enum ImportTarget: Equatable, Sendable {
 
 public enum ImportError: Error, Equatable {
     case unsupportedFormat
+    /// A clip that is neither H.264 nor HEVC.
+    case unsupportedCodec
     case unreadableFile
     case downloadFailed
     case downloadCancelled
@@ -20,10 +22,11 @@ public struct ImportFailure: Sendable {
 }
 
 extension Editor {
-    /// Adds the files as one undo step, by the drop rules of `Project.add`. Returns the files that failed.
+    /// Adds the files as one undo step, by the drop rules of `Project.add`. Of a Live Photo's two files, only the
+    /// still is used. Returns the files that failed.
     public func importMedia(from urls: [URL], onto target: ImportTarget) async -> [ImportFailure] {
         var files: [ImportedFile] = []
-        for url in urls {
+        for url in await LivePhoto.withoutMovies(urls) {
             files.append(ImportedFile(name: url.lastPathComponent, media: await addToStore(url)))
         }
         return place(files, onto: target)
@@ -31,7 +34,7 @@ extension Editor {
 
     private func addToStore(_ url: URL) async -> Result<Media, any Error> {
         do {
-            return .success(try await mediaStore.addPhoto(from: url))
+            return .success(try await mediaStore.addMedia(from: url))
         } catch {
             return .failure(error)
         }

@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 
 /// Accepts files from Finder, and media that other apps deliver after the drop, as Apple Photos does.
 struct MediaDrop: DropDelegate {
-    static let acceptedTypes: [UTType] = [.fileURL, .image, .livePhoto]
+    static let acceptedTypes: [UTType] = [.fileURL, .image, .livePhoto, .movie]
 
     @Binding var target: ImportTarget?
     let targetAt: (_ point: CGPoint, _ fileCount: Int) -> ImportTarget
@@ -43,7 +43,7 @@ struct MediaDrop: DropDelegate {
 
         let transfer = MediaTransfer()
         if items.isEmpty {
-            let providers = info.itemProviders(for: [.image])
+            let providers = info.itemProviders(for: [.image, .movie])
             guard !providers.isEmpty else { return false }
             providers.forEach(transfer.receive)
         }

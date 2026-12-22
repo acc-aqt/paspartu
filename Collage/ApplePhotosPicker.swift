@@ -31,7 +31,8 @@ private struct ApplePhotosPicker: NSViewControllerRepresentable {
 
     func makeNSViewController(context: Context) -> PHPickerViewController {
         var configuration = PHPickerConfiguration()
-        configuration.filter = .images
+        // Live Photos count as images and arrive as stills.
+        configuration.filter = .any(of: [.images, .videos])
         configuration.selection = .ordered
         configuration.selectionLimit = selectionLimit
         // Originals, such as HEIC, instead of converted copies.

@@ -15,8 +15,7 @@ import CoreGraphics
     /// Nil if the file can't be read.
     public func thumbnail(of media: Media) async -> CGImage? {
         if let thumbnail = thumbnails[media.file] { return await thumbnail.value }
-        let url = mediaStore.url(for: media)
-        let thumbnail = Task { try? await PhotoFile(url: url).decode(longestSide: Self.longestSide) }
+        let thumbnail = Task { try? await mediaStore.picture(of: media, longestSide: Self.longestSide) }
         thumbnails[media.file] = thumbnail
         return await thumbnail.value
     }

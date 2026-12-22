@@ -66,10 +66,46 @@ import UniformTypeIdentifiers
         #expect(try await exportedPage()[540, 360].isClose(to: .green))
     }
 
-    @Test func aMovieThatIsNotPartOfALivePhotoIsReported() async throws {
-        let photo = try folder.photo("IMG_1.heic")
+    @Test func aClipFromAnotherAppIsAdded() async throws {
+        let clip = try await folder.clip("IMG_1.mov", TestClip(secondsPerPicture: 0.1))
+        transfer.receive(try #require(NSItemProvider(contentsOf: clip)))
+
+        #expect(await editor.importMedia(from: transfer, onto: .page).isEmpty)
+
+        #expect(editor.project.frames[0].media?.clip != nil)
+    }
+
+    @Test func aClipThatSharesItsNameWithAPhotoIsAddedToo() async throws {
+        let clip = try await folder.clip("IMG_1.mov", TestClip(secondsPerPicture: 0.1, contentIdentifier: UUID().uuidString))
+        for file in [try folder.photo("IMG_1.heic", contentIdentifier: UUID().uuidString), clip] {
+            transfer.addDelivery(name: nil, fileCount: 1).receive(.success(file))
+        }
+
+        #expect(await editor.importMedia(from: transfer, onto: .page).isEmpty)
+
+        #expect(editor.project.frames.map { $0.media.map { $0.clip != nil } } == [false, true])
+    }
+
+    @Test(arguments: [true, false])
+    func aLivePhotoThatArrivesAsTwoSeparateFilesIsAStill(fromFinder: Bool) async throws {
+        let identifier = UUID().uuidString
+        let clip = try await folder.clip("B.mov", TestClip(secondsPerPicture: 0.1, contentIdentifier: identifier))
+        let files = [clip, try folder.photo("A.heic", contentIdentifier: identifier)]
+
+        let failures: [ImportFailure]
+        if fromFinder {
+            failures = await editor.importMedia(from: files, onto: .page)
+        } else {
+            for file in files { transfer.addDelivery(name: nil, fileCount: 1).receive(.success(file)) }
+            failures = await editor.importMedia(from: transfer, onto: .page)
+        }
+
+        #expect(failures.isEmpty)
+        #expect(editor.project.frames.map { $0.media.map { $0.clip != nil } } == [false, nil, nil])
+    }
+
+    @Test func aDamagedClipIsReported() async throws {
         let movie = try folder.file("IMG_2.mov", containing: Data("movie".utf8))
-        transfer.receive(try #require(NSItemProvider(contentsOf: photo)))
         let provider = try #require(NSItemProvider(contentsOf: movie))
         provider.suggestedName = "IMG_2"
         transfer.receive(provider)
@@ -77,7 +113,7 @@ import UniformTypeIdentifiers
         let failures = await editor.importMedia(from: transfer, onto: .page)
 
         #expect(failures.map(\.fileName) == ["IMG_2.mov"])
-        #expect(failures.map { $0.error as? ImportError } == [.unsupportedFormat])
+        #expect(failures.map { $0.error as? ImportError } == [.unreadableFile])
     }
 
     @Test func photosKeepTheirOrderEvenIfTheyHaveTheSameNameAndArriveInAnotherOrder() async throws {

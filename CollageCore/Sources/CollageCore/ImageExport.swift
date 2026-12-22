@@ -20,14 +20,9 @@ struct ImageExport: Sendable {
 
     @concurrent func write(to url: URL) async throws {
         let scale = CGFloat(scale.rawValue)
-        var images: [Frame.ID: CIImage] = [:]
-        for frame in project.frames {
-            guard let media = frame.media else { continue }
-            let photo = PhotoFile(url: mediaStore.url(for: media))
-            images[frame.id] = CIImage(cgImage: try await photo.decode(
-                longestSide: frame.longestMediaSide(of: media, scale: scale)))
-        }
-        let page = PageRenderer.shared.page(project, images: images, scale: scale)
+        guard !project.hasClips else { throw ExportError.containsClips }
+        let photos = try await project.decodePhotos(from: mediaStore, scale: scale)
+        let page = PageRenderer.shared.page(project, images: photos, scale: scale)
         try encode(page).write(to: url, options: .atomic)
     }
 
@@ -49,6 +44,22 @@ struct ImageExport: Sendable {
 
 public enum ExportError: Error {
     case renderingFailed
+    /// Only pages without clips can be exported as an image.
+    case containsClips
+}
+
+extension Project {
+    /// The photos of all frames, as large as they are shown with `scale` output pixels per page pixel.
+    @concurrent func decodePhotos(from mediaStore: MediaStore, scale: CGFloat) async throws -> [Frame.ID: CIImage] {
+        var photos: [Frame.ID: CIImage] = [:]
+        for frame in frames {
+            guard let media = frame.media, media.clip == nil else { continue }
+            let photo = PhotoFile(url: mediaStore.url(for: media))
+            photos[frame.id] = CIImage(cgImage: try await photo.decode(
+                longestSide: frame.longestMediaSide(of: media, scale: scale)))
+        }
+        return photos
+    }
 }
 
 extension Frame {

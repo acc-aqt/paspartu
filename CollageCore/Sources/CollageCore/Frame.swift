@@ -16,6 +16,8 @@ public struct Frame: Codable, Equatable, Identifiable, Sendable {
         var copy = self
         copy.id = UUID()
         copy.rect = rect.offsetBy(dx: 40, dy: 40)
+        // The same sound twice would only be louder.
+        copy.media?.clip?.isMuted = true
         return copy
     }
 }
@@ -25,6 +27,8 @@ public struct Media: Codable, Equatable, Sendable {
     public let file: String
     /// Size after the file's orientation is applied.
     public let pixelSize: CGSize
+    /// Only for clips.
+    public internal(set) var clip: Clip?
     /// Name of the original file without its extension. Projects saved before names were kept have none.
     public let name: String?
 }

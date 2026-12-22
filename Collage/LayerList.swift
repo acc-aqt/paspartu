@@ -38,7 +38,7 @@ private struct LayerRow: View {
 
     private var name: Text {
         guard let media = frame.media else { return Text("Empty Frame").foregroundStyle(.secondary) }
-        return media.name.map { Text(verbatim: $0) } ?? Text("Photo")
+        return media.name.map { Text(verbatim: $0) } ?? Text(media.clip == nil ? "Photo" : "Clip")
     }
 }
 
@@ -58,7 +58,7 @@ private struct LayerThumbnail: View {
             } else {
                 Rectangle()
                     .fill(.quaternary)
-                Image(systemName: "photo")
+                Image(systemName: media?.clip == nil ? "photo" : "video")
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
             }

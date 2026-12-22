@@ -163,7 +163,7 @@ import Testing
     @Test func temporaryMediaIsRemovedWithItsProject() async throws {
         let root = folder.url.appending(path: "Temporary")
         var store: MediaStore? = MediaStore(temporaryRoot: root)
-        let media = try await store!.addPhoto(from: try folder.photo("a.png"))
+        let media = try await store!.addMedia(from: try folder.photo("a.png"))
         let file = store!.url(for: media)
         #expect(file.path.hasPrefix(root.path) && exists(file))
 
@@ -175,7 +175,7 @@ import Testing
     @Test func leftoversOfACrashAreRemovedButNothingElse() async throws {
         let root = folder.url.appending(path: "Temporary")
         let store = MediaStore(temporaryRoot: root)
-        let media = try await store.addPhoto(from: try folder.photo("a.png"))
+        let media = try await store.addMedia(from: try folder.photo("a.png"))
         let leftover = root.appending(path: UUID().uuidString)
         let foreign = root.appending(path: "Something else")
         for folder in [leftover, foreign] {

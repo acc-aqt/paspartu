@@ -27,6 +27,10 @@ struct ExportSheet: View {
                 }
             }
             .pickerStyle(.segmented)
+            if editor.project.hasClips {
+                Text("Pages with clips can’t be exported yet.")
+                    .foregroundStyle(.secondary)
+            }
             HStack {
                 if isWriting { ProgressView().controlSize(.small) }
                 Spacer()
@@ -34,6 +38,7 @@ struct ExportSheet: View {
                     .keyboardShortcut(.cancelAction)
                 Button("Export…") { chooseDestination() }
                     .keyboardShortcut(.defaultAction)
+                    .disabled(editor.project.hasClips)
             }
         }
         .disabled(isWriting)

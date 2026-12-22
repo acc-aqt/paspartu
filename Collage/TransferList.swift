@@ -24,10 +24,10 @@ private struct TransferRow: View {
             ProgressView()
                 .controlSize(.small)
                 .accessibilityHidden(true)
-            Text("Downloading photos…")
+            Text("Downloading media…")
             ProgressView(transfer.progress)
                 .labelsHidden()
-                .accessibilityLabel("Downloading photos…")
+                .accessibilityLabel("Downloading media…")
             Button("Cancel") { transfer.cancel() }
                 .controlSize(.small)
         }

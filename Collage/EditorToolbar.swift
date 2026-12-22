@@ -10,16 +10,16 @@ struct EditorToolbar: ToolbarContent {
             if window.runningImports > 0 {
                 ProgressView()
                     .controlSize(.small)
-                    .accessibilityLabel("Adding photos")
+                    .accessibilityLabel("Adding media")
             }
             Button("Rotate", systemImage: "rotate.right") { editor.rotateSelection(.clockwise) }
                 .help("Turn the selected media 90° clockwise")
                 .disabled(!editor.canRotateSelection)
             SafeAreasToggle()
-            Button("Add Photos", systemImage: "photo.badge.plus") { window.isChoosingPhotos = true }
-                .help("Add photos to the page")
+            Button("Add Media", systemImage: "photo.badge.plus") { window.isChoosingPhotos = true }
+                .help("Add photos and clips to the page")
             Button("Apple Photos", systemImage: "photo.on.rectangle.angled") { window.applePhotosTarget = .page }
-                .help("Add photos from Apple Photos to the page")
+                .help("Add photos and clips from Apple Photos to the page")
             Button("Export", systemImage: "square.and.arrow.up") { window.isExporting = true }
                 .help("Export the page as an image")
             SidePanelToggle()

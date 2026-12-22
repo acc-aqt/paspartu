@@ -1,5 +1,6 @@
 import CollageCore
 import CoreGraphics
+import CoreImage
 import Foundation
 import ImageIO
 import Testing
@@ -26,7 +27,7 @@ struct RGB: Equatable {
 }
 
 /// A folder that lasts as long as the test that owns it.
-final class TestFolder {
+final class TestFolder: Sendable {
     let url: URL
 
     init() throws {
@@ -45,7 +46,8 @@ final class TestFolder {
     /// `draw` paints on a canvas with the origin at the top left, already filled with `color`.
     func photo(
         _ name: String, width: Int = 300, height: Int = 200, color: RGB = .red,
-        orientation: CGImagePropertyOrientation = .up, draw: (CGContext) -> Void = { _ in }
+        orientation: CGImagePropertyOrientation = .up, contentIdentifier: String? = nil,
+        draw: (CGContext) -> Void = { _ in }
     ) throws -> URL {
         let context = try #require(CGContext(
             data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
@@ -58,13 +60,21 @@ final class TestFolder {
 
         let file = url.appending(path: name)
         let type = try #require(UTType(filenameExtension: file.pathExtension))
-        let destination = try #require(CGImageDestinationCreateWithURL(file as CFURL, type.identifier as CFString, 1, nil))
-        let properties: [CFString: Any] = [
+        var properties: [CFString: Any] = [
             kCGImagePropertyOrientation: orientation.rawValue,
             kCGImageDestinationLossyCompressionQuality: 1,
         ]
-        CGImageDestinationAddImage(destination, try #require(context.makeImage()), properties as CFDictionary)
-        try #require(CGImageDestinationFinalize(destination))
+        if let contentIdentifier { properties[kCGImagePropertyMakerAppleDictionary] = ["17": contentIdentifier] }
+        let image = try #require(context.makeImage())
+        // The system's HEIC encoder can be busy while other tests write clips.
+        let isWritten = (0..<10).contains { attempt in
+            if attempt > 0 { Thread.sleep(forTimeInterval: 0.1) }
+            guard let destination = CGImageDestinationCreateWithURL(
+                file as CFURL, type.identifier as CFString, 1, nil) else { return false }
+            CGImageDestinationAddImage(destination, image, properties as CFDictionary)
+            return CGImageDestinationFinalize(destination)
+        }
+        try #require(isWritten)
         return file
     }
 
@@ -90,6 +100,13 @@ struct Pixels {
             space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
         context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
         self.data = data
+    }
+
+    /// Converts from the color space that the buffer declares.
+    init(_ buffer: CVPixelBuffer) throws {
+        let image = CIImage(cvPixelBuffer: buffer)
+        try self.init(try #require(CIContext().createCGImage(
+            image, from: image.extent, format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!)))
     }
 
     init(file: URL) throws {

@@ -45,13 +45,19 @@ public final class MediaStore: Sendable {
         url(forFile: media.file)
     }
 
-    /// Copies a photo into the store, as an APFS clone where possible.
-    @concurrent public func addPhoto(from original: URL) async throws -> Media {
-        let pixelSize = try PhotoFile(url: original).validatedPixelSize()
+    /// Copies a photo or clip into the store, as an APFS clone where possible.
+    @concurrent public func addMedia(from original: URL) async throws -> Media {
+        let (pixelSize, clip) = try await validate(original)
         try createTemporaryFolder()
         let file = UUID().uuidString + "." + original.pathExtension.lowercased()
         try SafeFile.copy(original, to: temporaryFolder.appending(path: file))
-        return Media(file: file, pixelSize: pixelSize, name: original.deletingPathExtension().lastPathComponent)
+        return Media(
+            file: file, pixelSize: pixelSize, clip: clip, name: original.deletingPathExtension().lastPathComponent)
+    }
+
+    private func validate(_ original: URL) async throws -> (CGSize, Clip?) {
+        guard ClipFile.isClip(original) else { return (try PhotoFile(url: original).validatedPixelSize(), nil) }
+        return try await ClipFile(url: original).validatedSizeAndClip()
     }
 
     func url(forFile file: String) -> URL {

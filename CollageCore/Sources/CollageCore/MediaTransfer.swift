@@ -70,7 +70,8 @@ import UniformTypeIdentifiers
         func first(conformingTo types: [UTType]) -> String? {
             offered.first { UTType($0).map { type in types.contains(where: type.conforms) } ?? false }
         }
-        return first(conformingTo: PhotoFile.supportedTypes) ?? first(conformingTo: [.data])
+        return first(conformingTo: PhotoFile.supportedTypes) ?? first(conformingTo: ClipFile.supportedTypes)
+            ?? first(conformingTo: [.data])
     }
 
     func waitUntilFinished() async {
@@ -78,18 +79,11 @@ import UniformTypeIdentifiers
     }
 
     var files: [URL] {
-        Self.withoutLivePhotoMovies(deliveries.flatMap(\.files))
+        deliveries.flatMap(\.filesWithoutLivePhotoMovies)
     }
 
     var failures: [ImportFailure] {
         deliveries.flatMap(\.failures)
-    }
-
-    /// A Live Photo can arrive as a still and a movie with the same name.
-    private static func withoutLivePhotoMovies(_ files: [URL]) -> [URL] {
-        func name(_ file: URL) -> String { file.deletingPathExtension().lastPathComponent }
-        let stillNames = Set(files.filter { $0.hasType(.image) }.map(name))
-        return files.filter { !($0.hasType(.movie) && stillNames.contains(name($0))) }
     }
 }
 
@@ -128,6 +122,14 @@ import UniformTypeIdentifiers
         guard !isFinished else { return }
         if files.isEmpty { fail(ImportError.downloadCancelled) }
         finish()
+    }
+
+    /// One item with a still and a movie of the same name is a Live Photo. Pairs that arrive as separate items are
+    /// recognized by `LivePhoto`.
+    var filesWithoutLivePhotoMovies: [URL] {
+        func name(_ file: URL) -> String { file.deletingPathExtension().lastPathComponent }
+        let stillNames = Set(files.filter { $0.hasType(.image) }.map(name))
+        return files.filter { !($0.hasType(.movie) && stillNames.contains(name($0))) }
     }
 
     func waitUntilFinished() async {
