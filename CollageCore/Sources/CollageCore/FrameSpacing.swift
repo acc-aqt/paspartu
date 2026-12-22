@@ -13,7 +13,6 @@ extension Editor {
     /// Makes the gaps between the selected frames equal, to within the 1 px that whole pixels need. The two outer
     /// frames stay. Frames that don't fit between them overlap, with equal distances between their centers.
     public func spaceSelection(_ direction: SpacingDirection) {
-        endGestures()
         guard canSpaceSelection else { return }
         let axis = direction.axis
         let frames = selectedFrames.sorted {

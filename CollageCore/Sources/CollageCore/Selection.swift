@@ -40,7 +40,6 @@ extension Editor {
 
     /// Selects the copies.
     public func duplicateSelection() {
-        endGestures()
         let existing = Set(project.frames.map(\.id))
         perform(.duplicateFrames(selection))
         let copies = Set(project.frames.map(\.id)).subtracting(existing)
@@ -48,7 +47,6 @@ extension Editor {
     }
 
     public func deleteSelection() {
-        endGestures()
         perform(.deleteFrames(selection))
     }
 
@@ -57,12 +55,10 @@ extension Editor {
     }
 
     public func rotateSelection(_ direction: RotationDirection) {
-        endGestures()
         perform(.rotateMedia(in: selection, direction))
     }
 
     public func moveSelection(_ move: StackingMove) {
-        endGestures()
         perform(.restackFrames(selection, move))
     }
 }

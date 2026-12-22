@@ -67,10 +67,10 @@ import Testing
         let before = editor.project
         let frames = before.frames
 
-        editor.beginStep()
-        editor.perform(.setFrameRects([frames[0].id: CGRect(x: 0, y: 0, width: 100, height: 100)]))
-        editor.perform(.deleteFrames([frames[1].id]))
-        editor.endStep()
+        let step = editor.beginStep()
+        editor.perform(.setFrameRects([frames[0].id: CGRect(x: 0, y: 0, width: 100, height: 100)]), in: step)
+        editor.perform(.deleteFrames([frames[1].id]), in: step)
+        editor.endStep(step)
         editor.perform(.deleteFrames([frames[2].id]))
 
         editor.undo()

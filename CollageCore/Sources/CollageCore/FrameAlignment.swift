@@ -23,7 +23,6 @@ extension Editor {
     /// Several frames line up within the rectangle around them. A single one lines up with the page margins, or with
     /// the page center.
     public func alignSelection(_ alignment: FrameAlignment) {
-        endGestures()
         let selected = selectedFrames
         guard let first = selected.first else { return }
         let page = CGRect(origin: .zero, size: project.pageSize)

@@ -19,14 +19,13 @@ extension Editor {
     /// movement of the pointer.
     public func changeBackground(to color: PageColor) {
         guard color != project.background else { return }
-        endGestures()
-        let continues = project == lastBackgroundChange && !canRedo
-        perform([.setBackground(color)], joiningLastStep: continues)
-        lastBackgroundChange = continues && dropLastStepIfEmpty() ? nil : project
+        let step = continuedStep(backgroundStep)
+        backgroundStep = step
+        perform(.setBackground(color), in: step)
     }
 
     /// Call this when the color picker closes. The next change is a new undo step.
     public func endBackgroundChange() {
-        lastBackgroundChange = nil
+        if let backgroundStep { endStep(backgroundStep) }
     }
 }

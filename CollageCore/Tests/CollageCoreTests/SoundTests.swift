@@ -97,10 +97,10 @@ import Testing
         let clip = try await addClip(tone: 440)
         let before = editor.project
 
-        editor.beginStep()
-        for percent in stride(from: 100, through: -10, by: -7) { editor.perform(.setVolume(clip, Double(percent) / 100)) }
-        editor.perform(.setVolume(clip, 0.301))
-        editor.endStep()
+        let step = editor.beginStep()
+        for percent in stride(from: 100, through: -10, by: -7) { editor.perform(.setVolume(clip, Double(percent) / 100), in: step) }
+        editor.perform(.setVolume(clip, 0.301), in: step)
+        editor.endStep(step)
 
         #expect(editor.project.frames[0].media?.clip?.volume == 0.3)
         editor.undo()

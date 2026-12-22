@@ -273,7 +273,6 @@ import Testing
         editor.zoomMedia(by: 2, around: CGPoint(x: 540, y: 360), during: .scroll)
         let zoomed = editor.project
 
-        editor.endGestures()
         editor.perform(.applyLayout(.stackOf4))
         editor.endCropGesture(.scroll)
         #expect(editor.project != zoomed)

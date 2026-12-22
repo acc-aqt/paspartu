@@ -43,7 +43,6 @@ private struct MuteToggle: View {
 
     var body: some View {
         Toggle("Mute", isOn: Binding { clip.isMuted } set: { isMuted in
-            editor.endGestures()
             editor.perform(.setMuted(id, isMuted))
         })
     }
@@ -54,7 +53,8 @@ private struct VolumeSlider: View {
     let clip: Clip
     let editor: Editor
 
-    @State private var isDragging = false
+    /// The undo step of the drag. The keyboard and VoiceOver change the value without one.
+    @State private var dragStep: EditStep?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -66,10 +66,10 @@ private struct VolumeSlider: View {
                     .foregroundStyle(.secondary)
             }
             .accessibilityHidden(true)
-            Slider(value: Binding { clip.volume } set: { change(to: $0) }, in: 0...1) {
+            Slider(value: Binding { clip.volume } set: { editor.perform(.setVolume(id, $0), in: dragStep) }, in: 0...1) {
                 Text("Volume")
             } onEditingChanged: { isEditing in
-                isEditing ? beginDrag() : endDrag()
+                if isEditing { dragStep = editor.beginStep() } else { endDrag() }
             }
             .labelsHidden()
             .accessibilityValue(Text(clip.volume, format: .percent))
@@ -79,21 +79,8 @@ private struct VolumeSlider: View {
         .onDisappear(perform: endDrag)
     }
 
-    private func beginDrag() {
-        isDragging = true
-        editor.endGestures()
-        editor.beginStep()
-    }
-
     private func endDrag() {
-        guard isDragging else { return }
-        isDragging = false
-        editor.endStep()
-    }
-
-    /// The keyboard and VoiceOver change the value without a drag.
-    private func change(to volume: Double) {
-        if !isDragging { editor.endGestures() }
-        editor.perform(.setVolume(id, volume))
+        if let dragStep { editor.endStep(dragStep) }
+        dragStep = nil
     }
 }

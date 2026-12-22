@@ -58,7 +58,6 @@ extension Editor {
             }
         }
         if !media.isEmpty {
-            endGestures()
             perform(.addMedia(media, fileCount: files.count, onto: target))
         }
         return failures

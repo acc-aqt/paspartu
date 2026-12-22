@@ -32,7 +32,6 @@ struct ClipControls: View {
         Binding {
             clip.endBehavior
         } set: {
-            editor.endGestures()
             editor.perform(.setEndBehavior(of: frame, $0))
         }
     }
@@ -63,7 +62,6 @@ private struct TrimControls: View {
             if editor.activeTrim != nil {
                 editor.trim(to: newSeconds)
             } else {
-                editor.endGestures()
                 editor.perform(.trimClip(in: frame, edge, to: newSeconds))
             }
         } onStepping: { isStepping in
