@@ -26,6 +26,7 @@ struct Workspace: View {
                 if showsSafeAreas {
                     SafeAreasOverlay(page: page.rect)
                 }
+                CropOverlay(editor: editor, placement: page, size: geometry.size)
                 SelectionOverlay(editor: editor, placement: page)
                 DropHighlight(project: editor.project, target: dropTarget, placement: page)
             }
@@ -38,6 +39,11 @@ struct Workspace: View {
         .focusEffectDisabled()
         .focused($isFocused)
         .defaultFocus($isFocused, true)
+        .onKeyPress(.escape) {
+            guard editor.croppingFrame != nil else { return .ignored }
+            editor.endCropping()
+            return .handled
+        }
     }
 }
 

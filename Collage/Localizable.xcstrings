@@ -89,6 +89,15 @@
     "Replace from Apple Photos…" : {
 
     },
+    "Rotate" : {
+
+    },
+    "Rotate Clockwise" : {
+
+    },
+    "Rotate Counterclockwise" : {
+
+    },
     "Safe Areas (Approximate)" : {
 
     },
@@ -105,6 +114,9 @@
 
     },
     "There is no empty frame for “%@”. Drop it on a photo to replace that photo." : {
+
+    },
+    "Turn the selected media 90° clockwise" : {
 
     },
     "Undo" : {

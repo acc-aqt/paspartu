@@ -9,9 +9,12 @@ import Observation
     }
     /// The frames that editing commands work on. Not saved, and not part of the undo history.
     public internal(set) var selection: Set<Frame.ID> = []
+    /// The selected frame whose media is being cropped, if any. Not saved either.
+    public internal(set) var croppingFrame: Frame.ID?
     @ObservationIgnored public let mediaStore: MediaStore
     private(set) var history = History()
     @ObservationIgnored var activeDrag: ActiveDrag?
+    @ObservationIgnored var activeCropGesture: ActiveCropGesture?
 
     public init(project: Project = Project(), mediaStore: MediaStore = .temporary()) {
         self.project = project
@@ -53,13 +56,13 @@ extension Editor {
     }
 
     public func undo() {
-        endDrag()
+        endGestures()
         endStep()
         if let previous = history.undo(from: project) { project = previous }
     }
 
     public func redo() {
-        endDrag()
+        endGestures()
         endStep()
         if let next = history.redo(from: project) { project = next }
     }

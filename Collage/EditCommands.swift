@@ -18,6 +18,11 @@ struct EditCommands: Commands {
         CommandGroup(after: .pasteboard) {
             Button("Duplicate") { send(#selector(EditResponder.duplicate)) }
                 .keyboardShortcut("d")
+            Divider()
+            Button("Rotate Clockwise") { send(#selector(EditResponder.rotateClockwise)) }
+                .keyboardShortcut("r")
+            Button("Rotate Counterclockwise") { send(#selector(EditResponder.rotateCounterclockwise)) }
+                .keyboardShortcut("l")
         }
     }
 
@@ -32,13 +37,17 @@ extension View {
         onCommand(#selector(EditResponder.undo)) { editor.undo() }
             .onCommand(#selector(EditResponder.redo)) { editor.redo() }
             .onCommand(#selector(EditResponder.duplicate)) { editor.duplicateSelection() }
+            .onCommand(#selector(EditResponder.rotateClockwise)) { editor.rotateSelection(.clockwise) }
+            .onCommand(#selector(EditResponder.rotateCounterclockwise)) { editor.rotateSelection(.counterclockwise) }
             .onDeleteCommand { editor.deleteSelection() }
     }
 }
 
-/// Names the standard AppKit commands `undo:`, `redo:` and `duplicate:`.
+/// `undo:`, `redo:` and `duplicate:` are standard AppKit commands.
 @objc private protocol EditResponder {
     func undo(_ sender: Any?)
     func redo(_ sender: Any?)
     func duplicate(_ sender: Any?)
+    func rotateClockwise(_ sender: Any?)
+    func rotateCounterclockwise(_ sender: Any?)
 }

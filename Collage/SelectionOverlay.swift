@@ -27,9 +27,10 @@ struct SelectionOverlay: View {
 }
 
 extension Editor {
-    /// Where the frame that shows handles lies in the workspace. Several selected frames can't be resized together.
+    /// Where the frame that shows handles lies in the workspace. Several selected frames can't be resized together,
+    /// and cropping leaves the frame as it is.
     func resizableRect(in placement: PagePlacement) -> CGRect? {
-        guard selection.count == 1, let frame = project.frames.first(where: { selection.contains($0.id) }) else {
+        guard croppingFrame == nil, selection.count == 1, let frame = project.frames.first(where: { selection.contains($0.id) }) else {
             return nil
         }
         return placement.viewRect(frame.rect)

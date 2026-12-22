@@ -22,7 +22,7 @@ struct EditorWindow: View {
             chooseFromApplePhotos: { window.applePhotosTarget = $0 })
             .frame(minWidth: 420, minHeight: 520)
             .editCommands(for: editor)
-            .toolbar { EditorToolbar(window: window) }
+            .toolbar { EditorToolbar(editor: editor, window: window) }
             .photoImport(window: window, importMedia: importMedia)
             .applePhotosPicker(target: $window.applePhotosTarget, receiveMedia: receiveMedia)
             .overlay(alignment: .bottom) { TransferList(transfers: window.transfers) }
