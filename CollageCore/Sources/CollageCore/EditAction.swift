@@ -1,7 +1,13 @@
+import CoreGraphics
+
 /// Every change to a project. `Editor.perform` is the only place that applies them.
 public enum EditAction: Sendable {
     /// Fills an empty frame or replaces its media. The frame keeps its position and size, and the crop is centered.
     case placeMedia(Media, in: Frame.ID)
+    case setFrameRects([Frame.ID: CGRect])
+    /// Adds copies in front of all frames, slightly offset.
+    case duplicateFrames(Set<Frame.ID>)
+    case deleteFrames(Set<Frame.ID>)
 }
 
 extension Project {
@@ -12,6 +18,14 @@ extension Project {
                 frame.media = media
                 frame.crop = Crop()
             }
+        case .setFrameRects(let rects):
+            for (id, rect) in rects {
+                updateFrame(id) { $0.rect = rect }
+            }
+        case .duplicateFrames(let ids):
+            frames += frames.filter { ids.contains($0.id) }.map { $0.duplicate() }
+        case .deleteFrames(let ids):
+            frames.removeAll { ids.contains($0.id) }
         }
     }
 

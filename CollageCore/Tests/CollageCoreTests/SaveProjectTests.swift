@@ -103,4 +103,23 @@ import Testing
 
         #expect(reported == [editor.project])
     }
+
+    @Test func undoWorksAcrossSavesAndIsSavedToo() async throws {
+        let frame = editor.project.frames[0].id
+        _ = await editor.importMedia(from: [try folder.photo("old.png", color: .red)], onto: .frame(frame))
+        try save(editor, to: package)
+        editor.mediaStore.use(package: package)
+        _ = await editor.importMedia(from: [try folder.photo("new.png", color: .blue)], onto: .frame(frame))
+        try save(editor, to: package)
+        var reported: Project?
+        editor.projectDidChange = { reported = $0 }
+
+        editor.undo()
+
+        #expect(reported == editor.project)
+        try save(editor, to: package)
+        #expect(try await exportedPage(of: open(package))[540, 360].isClose(to: .red))
+        editor.redo()
+        #expect(try await exportedPage(of: editor)[540, 360].isClose(to: .blue))
+    }
 }

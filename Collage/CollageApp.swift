@@ -14,6 +14,7 @@ import SwiftUI
             CommandGroup(replacing: .appSettings) {}
             DocumentCommands(documents: appDelegate.documents)
             FileCommands(documents: appDelegate.documents)
+            EditCommands()
             ViewCommands()
         }
     }

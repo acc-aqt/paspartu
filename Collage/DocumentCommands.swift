@@ -1,7 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// The standard document menu items. SwiftUI only adds them for its own document scenes.
+/// The standard document menu items. SwiftUI only adds them for its own document scenes. They are never disabled,
+/// because SwiftUI may refresh that only when the menu opens, and a shortcut would then find Save still disabled.
 struct DocumentCommands: Commands {
     let documents: OpenDocuments
 
@@ -16,15 +17,12 @@ struct DocumentCommands: Commands {
         CommandGroup(replacing: .saveItem) {
             Button("Close") { NSApp.sendAction(#selector(NSWindow.performClose), to: nil, from: nil) }
                 .keyboardShortcut("w")
-            Group {
-                Button("Save…") { documents.current?.save(nil) }
-                    .keyboardShortcut("s")
-                Button("Duplicate") { documents.current?.duplicate(nil) }
-                    .keyboardShortcut("s", modifiers: [.command, .shift])
-                Button("Rename…") { documents.current?.rename(nil) }
-                Button("Move To…") { documents.current?.move(nil) }
-            }
-            .disabled(documents.current == nil)
+            Button("Save…") { documents.current?.save(nil) }
+                .keyboardShortcut("s")
+            Button("Duplicate") { documents.current?.duplicate(nil) }
+                .keyboardShortcut("s", modifiers: [.command, .shift])
+            Button("Rename…") { documents.current?.rename(nil) }
+            Button("Move To…") { documents.current?.move(nil) }
         }
     }
 }
