@@ -97,14 +97,18 @@ import UniformTypeIdentifiers
 @MainActor public final class MediaDelivery {
     private(set) var files: [URL] = []
     private(set) var failures: [ImportFailure] = []
-    private let name: String
-    private let fileCount: Int
+    /// Shown in messages about this item.
+    public var name: String?
+    /// How many files to wait for.
+    public var fileCount: Int {
+        didSet { progress?.totalUnitCount = Int64(fileCount) }
+    }
     private let progress: Progress?
     private let finished = AsyncStream.makeStream(of: Never.self)
     private var isFinished = false
 
     init(name: String?, fileCount: Int, progress: Progress?) {
-        self.name = name ?? ""
+        self.name = name
         self.fileCount = fileCount
         self.progress = progress
     }
@@ -131,7 +135,7 @@ import UniformTypeIdentifiers
     }
 
     private func fail(_ error: any Error) {
-        failures.append(ImportFailure(fileName: name, error: error))
+        failures.append(ImportFailure(fileName: name ?? "", error: error))
     }
 
     private func finish() {

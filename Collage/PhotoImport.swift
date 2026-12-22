@@ -33,13 +33,18 @@ private struct PhotoImport: ViewModifier {
 
 private extension ImportFailure {
     var message: String {
-        switch error as? ImportError {
+        let fileName = fileName.isEmpty ? String(localized: "Unnamed photo") : fileName
+        return switch error as? ImportError {
         case .unsupportedFormat:
             String(localized: "“\(fileName)” isn’t a supported photo. Use JPG, PNG, WebP or HEIC.")
         case .unreadableFile:
             String(localized: "“\(fileName)” can’t be read. It may be damaged or missing.")
         case .noEmptyFrame:
             String(localized: "There is no empty frame for “\(fileName)”. Drop it on a photo to replace that photo.")
+        case .downloadFailed:
+            String(localized: "“\(fileName)” couldn’t be received. If it is in iCloud, check your internet connection and try again.")
+        case .downloadCancelled:
+            String(localized: "“\(fileName)” wasn’t added because its download was cancelled.")
         case nil:
             String(localized: "“\(fileName)” couldn’t be added: \(error.localizedDescription)")
         }
