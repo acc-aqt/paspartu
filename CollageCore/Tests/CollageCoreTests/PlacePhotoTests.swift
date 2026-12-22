@@ -135,17 +135,6 @@ import Testing
         #expect(try await exportedPage()[540, 1560].isClose(to: .green))
     }
 
-    @Test func aPageWithoutEmptyFramesReportsThatThereIsNoRoom() async throws {
-        let photo = try folder.photo("a.png")
-        #expect(await editor.importMedia(from: [photo, photo, photo], onto: .page).isEmpty)
-        let full = editor.project
-
-        let failures = await editor.importMedia(from: [photo], onto: .page)
-
-        #expect(failures.map { $0.error as? ImportError } == [.noEmptyFrame])
-        #expect(editor.project == full)
-    }
-
     @Test func originalsAreNoLongerNeededAfterImport() async throws {
         let photo = try folder.photo("a.png", color: .green)
         _ = await editor.importMedia(from: [photo], onto: .page)

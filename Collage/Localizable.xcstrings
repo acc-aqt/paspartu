@@ -29,16 +29,19 @@
     "2× (2160 × 3840)" : {
 
     },
+    "2×2 grid" : {
+
+    },
     "Add from Apple Photos…" : {
 
     },
     "Add Photos" : {
 
     },
-    "Add photos from Apple Photos to the empty frames" : {
+    "Add photos from Apple Photos to the page" : {
 
     },
-    "Add photos to the empty frames" : {
+    "Add photos to the page" : {
 
     },
     "Add Photos…" : {
@@ -50,7 +53,19 @@
     "Apple Photos" : {
 
     },
+    "Arrange" : {
+
+    },
+    "Bring Forward" : {
+
+    },
+    "Bring to Front" : {
+
+    },
     "Cancel" : {
+
+    },
+    "Choose a layout. Choosing the current one again makes its frames equal." : {
 
     },
     "Collage" : {
@@ -60,6 +75,12 @@
 
     },
     "Drop a photo here" : {
+
+    },
+    "Duplicate" : {
+
+    },
+    "Empty Frame" : {
 
     },
     "Export" : {
@@ -77,16 +98,58 @@
     "Format" : {
 
     },
+    "Layers" : {
+
+    },
+    "Layout" : {
+
+    },
     "OK" : {
+
+    },
+    "Photo" : {
+
+    },
+    "One wide frame above two" : {
+
+    },
+    "Redo" : {
+
+    },
+    "Remove" : {
+
+    },
+    "Remove media from the page?" : {
 
     },
     "Replace from Apple Photos…" : {
 
     },
+    "Rotate" : {
+
+    },
+    "Rotate Clockwise" : {
+
+    },
+    "Rotate Counterclockwise" : {
+
+    },
     "Safe Areas (Approximate)" : {
 
     },
+    "Send Backward" : {
+
+    },
+    "Send to Back" : {
+
+    },
     "Show roughly where Instagram covers a story. Never exported." : {
+
+    },
+    "Show the list of layers" : {
+
+    },
+    "Side Panel" : {
 
     },
     "Size" : {
@@ -95,13 +158,83 @@
     "Some files couldn’t be added" : {
 
     },
+    "Stack of 2" : {
+
+    },
+    "Stack of 3" : {
+
+    },
+    "Stack of 4" : {
+
+    },
     "The image couldn’t be exported" : {
 
     },
-    "There is no empty frame for “%@”. Drop it on a photo to replace that photo." : {
+    "This layout has fewer frames. The last %lld photos or clips on the page will be removed." : {
+
+    },
+    "This layout has fewer frames. The last photo or clip on the page will be removed." : {
+
+    },
+    "Two frames above a wide one" : {
+
+    },
+    "Turn the selected media 90° clockwise" : {
+
+    },
+    "Undo" : {
 
     },
     "Unnamed photo" : {
+
+    },
+    "Clear Menu" : {
+
+    },
+    "Close" : {
+
+    },
+    "It uses format version %lld, and this app supports version %lld. Try a newer version of the app. The project was not changed." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "It uses format version %1$lld, and this app supports version %2$lld. Try a newer version of the app. The project was not changed."
+          }
+        }
+      }
+    },
+    "Its project file is missing or can’t be read. If you have a backup, open that instead." : {
+
+    },
+    "Missing files: %lld. Their frames are empty now, and everything else was opened." : {
+
+    },
+    "Move To…" : {
+
+    },
+    "New" : {
+
+    },
+    "Open Recent" : {
+
+    },
+    "Open…" : {
+
+    },
+    "Rename…" : {
+
+    },
+    "Save…" : {
+
+    },
+    "Some media is missing" : {
+
+    },
+    "This project can’t be opened because it is damaged." : {
+
+    },
+    "This project was saved in a format that this version of the app can’t open." : {
 
     }
   },

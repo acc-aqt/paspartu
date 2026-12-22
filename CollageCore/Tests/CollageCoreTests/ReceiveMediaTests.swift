@@ -83,7 +83,7 @@ import UniformTypeIdentifiers
 
         #expect(await editor.importMedia(from: transfer, onto: .page).isEmpty)
 
-        #expect(editor.project.frames.map { $0.media.map { $0.clip != nil } } == [false, true, nil])
+        #expect(editor.project.frames.map { $0.media.map { $0.clip != nil } } == [false, true])
     }
 
     @Test(arguments: [true, false])
@@ -128,8 +128,8 @@ import UniformTypeIdentifiers
 
         #expect(await failures.isEmpty)
         let page = try await exportedPage()
-        #expect(page[540, 360].isClose(to: .green))
-        #expect(page[540, 960].isClose(to: .blue))
+        #expect(page[540, 510].isClose(to: .green))
+        #expect(page[540, 1410].isClose(to: .blue))
     }
 
     @Test func aFailedDownloadIsReportedAndTheOtherPhotosAreAdded() async throws {

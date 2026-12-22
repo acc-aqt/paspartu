@@ -10,6 +10,7 @@ struct Workspace: View {
 
     @AppStorage(SafeAreas.visibilityKey) private var showsSafeAreas = false
     @State private var dropTarget: ImportTarget?
+    @FocusState private var isFocused: Bool
 
     private static let padding: CGFloat = 32
 
@@ -25,12 +26,21 @@ struct Workspace: View {
                 if showsSafeAreas {
                     SafeAreasOverlay(page: page.rect)
                 }
+                CropOverlay(editor: editor, placement: page, size: geometry.size)
+                SelectionOverlay(editor: editor, placement: page)
+                SnapGuidesOverlay(guides: editor.snapGuides, placement: page)
                 DropHighlight(project: editor.project, target: dropTarget, placement: page)
             }
+            .arrangesFrames(of: editor, placement: page) { isFocused = true }
             .onDrop(of: MediaDrop.acceptedTypes, delegate: MediaDrop(
-                target: $dropTarget, targetAt: { editor.project.importTarget(at: page.pagePoint($0)) },
+                target: $dropTarget, targetAt: { editor.project.importTarget(at: page.pagePoint($0), fileCount: $1) },
                 importMedia: importMedia, receiveMedia: receiveMedia))
         }
+        .focusable()
+        .focusEffectDisabled()
+        .focused($isFocused)
+        .nudgesFrames(of: editor)
+        .defaultFocus($isFocused, true)
     }
 }
 

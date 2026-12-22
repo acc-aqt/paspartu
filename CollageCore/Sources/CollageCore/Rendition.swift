@@ -15,7 +15,8 @@ public struct Rendition: @unchecked Sendable {
     public let composition: AVComposition
     public let videoComposition: AVVideoComposition
     public let audioMix: AVAudioMix
-    let clipTracks: ClipTracks
+    private let clipTracks: ClipTracks
+    private let project: Project
 
     /// `photos` has an image for every frame with a photo. `previous` saves work: as long as the clips are the same,
     /// its composition is used again, and only the drawing and the sound settings are new.
@@ -24,14 +25,24 @@ public struct Rendition: @unchecked Sendable {
         reusing previous: Rendition? = nil
     ) async throws -> Rendition {
         if let previous, previous.clipTracks.key == ClipTracks.Key(project) {
-            return Rendition(project, photos: photos, clipTracks: previous.clipTracks, purpose: purpose)
+            let hasSameSound = previous.project.clips == project.clips
+            return Rendition(
+                project, photos: photos, clipTracks: previous.clipTracks,
+                audioMix: hasSameSound ? previous.audioMix : previous.clipTracks.audioMix(for: project),
+                purpose: purpose)
         }
         let clipTracks = try await ClipTracks.load(project, mediaStore: mediaStore, skipsUnreadable: purpose == .preview)
-        return Rendition(project, photos: photos, clipTracks: clipTracks, purpose: purpose)
+        return Rendition(
+            project, photos: photos, clipTracks: clipTracks, audioMix: clipTracks.audioMix(for: project),
+            purpose: purpose)
     }
 
-    private init(_ project: Project, photos: [Frame.ID: CIImage], clipTracks: ClipTracks, purpose: Purpose) {
+    private init(
+        _ project: Project, photos: [Frame.ID: CIImage], clipTracks: ClipTracks, audioMix: AVAudioMix, purpose: Purpose
+    ) {
         self.clipTracks = clipTracks
+        self.project = project
+        self.audioMix = audioMix
         composition = clipTracks.composition
         let instruction = PageInstruction(
             timeRange: CMTimeRange(start: .zero, duration: project.videoDuration), project: project, photos: photos,
@@ -44,7 +55,10 @@ public struct Rendition: @unchecked Sendable {
             frameDuration: Project.videoFrameDuration,
             instructions: [instruction],
             renderSize: project.pageSize))
-        audioMix = clipTracks.audioMix(for: project)
+    }
+
+    func videoFrameTime(at seconds: TimeInterval) -> CMTime {
+        project.videoFrameTime(at: seconds)
     }
 }
 
@@ -53,6 +67,13 @@ extension Project {
 
     var videoDuration: CMTime {
         CMTime(value: CMTimeValue(frameCount), timescale: CMTimeScale(Self.framesPerSecond))
+    }
+
+    /// The start of the video frame shown at this time. There is no picture at the very end, so the end gives the last one.
+    func videoFrameTime(at seconds: TimeInterval) -> CMTime {
+        let frame = Int((seconds * Double(Self.framesPerSecond) + 0.001).rounded(.down))
+        return CMTime(
+            value: CMTimeValue(min(max(frame, 0), frameCount - 1)), timescale: CMTimeScale(Self.framesPerSecond))
     }
 }
 

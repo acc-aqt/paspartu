@@ -5,19 +5,23 @@ import UniformTypeIdentifiers
 
 /// Accepts files from Finder, and media that other apps deliver after the drop, as Apple Photos does.
 struct MediaDrop: DropDelegate {
-    static let acceptedTypes: [UTType] = [.fileURL, .image, .livePhoto]
+    static let acceptedTypes: [UTType] = [.fileURL, .image, .livePhoto, .movie]
 
     @Binding var target: ImportTarget?
-    let targetAt: (CGPoint) -> ImportTarget
+    let targetAt: (_ point: CGPoint, _ fileCount: Int) -> ImportTarget
     let importMedia: ([URL], ImportTarget) -> Void
     let receiveMedia: (MediaTransfer, ImportTarget) -> Void
 
+    private func target(of info: DropInfo) -> ImportTarget {
+        targetAt(info.location, info.itemProviders(for: Self.acceptedTypes).count)
+    }
+
     func dropEntered(info: DropInfo) {
-        target = targetAt(info.location)
+        target = target(of: info)
     }
 
     func dropUpdated(info: DropInfo) -> DropProposal? {
-        target = targetAt(info.location)
+        target = target(of: info)
         return DropProposal(operation: .copy)
     }
 
@@ -27,7 +31,7 @@ struct MediaDrop: DropDelegate {
 
     func performDrop(info: DropInfo) -> Bool {
         target = nil
-        let destination = targetAt(info.location)
+        let destination = target(of: info)
         // SwiftUI's item providers don't report failed file promises, so promises are read from the pasteboard.
         let items = NSPasteboard(name: .drag).readObjects(
             forClasses: [NSFilePromiseReceiver.self, NSURL.self], options: [.urlReadingFileURLsOnly: true]) ?? []
@@ -39,7 +43,7 @@ struct MediaDrop: DropDelegate {
 
         let transfer = MediaTransfer()
         if items.isEmpty {
-            let providers = info.itemProviders(for: [.image])
+            let providers = info.itemProviders(for: [.image, .movie])
             guard !providers.isEmpty else { return false }
             providers.forEach(transfer.receive)
         }

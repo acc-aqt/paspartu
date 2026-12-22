@@ -60,6 +60,7 @@ struct ViewCommands: Commands {
     var body: some Commands {
         CommandGroup(before: .toolbar) {
             SafeAreasToggle()
+            SidePanelToggle()
             Divider()
         }
     }

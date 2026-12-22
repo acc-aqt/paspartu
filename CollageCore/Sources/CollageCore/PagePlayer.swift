@@ -22,7 +22,7 @@ import Observation
 
     public func play() {
         guard let player, !isPlaying else { return }
-        if time > lastFrameTime - 0.001 { seek(to: 0) }
+        if let rendition, rendition.videoFrameTime(at: time) >= rendition.videoFrameTime(at: duration) { seek(to: 0) }
         isPlaying = true
         if !isScrubbing { player.play() }
     }
@@ -54,9 +54,9 @@ import Observation
         guard !isSeeking else { return }
         isSeeking = true
         Task {
-            while let next = nextSeek {
+            while let next = nextSeek, let player, let rendition {
                 nextSeek = nil
-                await player?.seekExactly(to: frameTime(at: next))
+                await player.seekExactly(to: rendition.videoFrameTime(at: next))
             }
             isSeeking = false
         }
@@ -64,14 +64,13 @@ import Observation
 
     /// Returns when the page is ready to be shown.
     func show(_ new: Rendition) async {
-        let current = rendition
-        rendition = new
-        duration = new.composition.duration.seconds
-        if let item = player?.currentItem, current?.composition === new.composition {
+        if let item = player?.currentItem, let rendition, rendition.composition === new.composition {
             item.videoComposition = new.videoComposition
-            if current?.audioMix != new.audioMix { item.audioMix = new.audioMix }
+            if rendition.audioMix !== new.audioMix { item.audioMix = new.audioMix }
+            self.rendition = new
         } else {
-            await replacePlayer(with: new)
+            let next = await preparePlayer(for: new)
+            takeOver(next, showing: new)
         }
     }
 
@@ -86,34 +85,41 @@ import Observation
         duration = 0
     }
 
-    private func replacePlayer(with new: Rendition) async {
+    /// The old player stays in use until the new one has its picture and sound ready at the playhead.
+    private func preparePlayer(for new: Rendition) async -> AVPlayer {
         let item = AVPlayerItem(asset: new.composition)
         item.videoComposition = new.videoComposition
         item.audioMix = new.audioMix
         let next = AVPlayer(playerItem: item)
         next.automaticallyWaitsToMinimizeStalling = false
         await item.waitUntilReady()
-        await next.seekExactly(to: frameTime(at: time))
-        // Playback starts without a pause this way.
-        _ = await next.preroll(atRate: 1)
+        guard item.status == .readyToPlay, next.status == .readyToPlay else { return next }
+        // The playhead can move meanwhile. During playback it never stands still, so don't chase it forever.
+        var prepared: CMTime?
+        for _ in 0..<3 where prepared != new.videoFrameTime(at: time) {
+            let target = new.videoFrameTime(at: time)
+            await next.seekExactly(to: target)
+            _ = await next.preroll(atRate: 1)
+            prepared = target
+        }
+        return next
+    }
+
+    private func takeOver(_ next: AVPlayer, showing new: Rendition) {
         player?.pause()
-        player = next
-        time = min(time, duration)
         observation?.stop()
+        player = next
+        rendition = new
+        duration = new.composition.duration.seconds
+        time = min(time, duration)
         observation = PlaybackObservation(
             of: next, playheadMoved: { [weak self] in self?.playheadMoved(to: $0) },
             reachedEnd: { [weak self] in self?.reachedEnd() })
-        if isPlaying && !isScrubbing { next.play() }
-    }
-
-    private var lastFrameTime: TimeInterval {
-        max(duration - Project.videoFrameDuration.seconds, 0)
-    }
-
-    /// There is no picture at the very end, so the end shows the last frame.
-    private func frameTime(at seconds: TimeInterval) -> CMTime {
-        let frame = (min(seconds, lastFrameTime) * Double(Project.framesPerSecond) + 0.001).rounded(.down)
-        return CMTime(value: CMTimeValue(frame), timescale: CMTimeScale(Project.framesPerSecond))
+        if isPlaying && !isScrubbing {
+            next.play()
+        } else if next.currentTime() != new.videoFrameTime(at: time) {
+            seek(to: time)
+        }
     }
 
     private func playheadMoved(to seconds: TimeInterval) {

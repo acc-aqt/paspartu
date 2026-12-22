@@ -2,7 +2,7 @@ import CollageCore
 import SwiftUI
 
 extension View {
-    /// The open dialog for photos, and the message about files that could not be added.
+    /// The open dialog for photos and clips, and the message about files that could not be added.
     func photoImport(window: WindowState, importMedia: @escaping ([URL], ImportTarget) -> Void) -> some View {
         modifier(PhotoImport(window: window, importMedia: importMedia))
     }
@@ -15,7 +15,7 @@ private struct PhotoImport: ViewModifier {
     func body(content: Content) -> some View {
         content
             .fileImporter(
-                isPresented: $window.isChoosingPhotos, allowedContentTypes: PhotoFile.supportedTypes,
+                isPresented: $window.isChoosingPhotos, allowedContentTypes: PhotoFile.supportedTypes + ClipFile.supportedTypes,
                 allowsMultipleSelection: true
             ) { result in
                 if case .success(let urls) = result { importMedia(urls, .page) }
@@ -33,14 +33,14 @@ private struct PhotoImport: ViewModifier {
 
 private extension ImportFailure {
     var message: String {
-        let fileName = fileName.isEmpty ? String(localized: "Unnamed photo") : fileName
+        let fileName = fileName.isEmpty ? String(localized: "Unnamed file") : fileName
         return switch error as? ImportError {
         case .unsupportedFormat:
-            String(localized: "“\(fileName)” isn’t a supported photo. Use JPG, PNG, WebP or HEIC.")
+            String(localized: "“\(fileName)” isn’t a supported photo or clip. Use JPG, PNG, WebP, HEIC, MP4 or MOV.")
+        case .unsupportedCodec:
+            String(localized: "“\(fileName)” uses a video codec that isn’t supported. Convert the clip to H.264 or HEVC first.")
         case .unreadableFile:
             String(localized: "“\(fileName)” can’t be read. It may be damaged or missing.")
-        case .noEmptyFrame:
-            String(localized: "There is no empty frame for “\(fileName)”. Drop it on a photo to replace that photo.")
         case .downloadFailed:
             String(localized: "“\(fileName)” couldn’t be received. If it is in iCloud, check your internet connection and try again.")
         case .downloadCancelled:

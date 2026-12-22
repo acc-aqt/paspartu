@@ -55,7 +55,8 @@ import Testing
             let clip = try await folder.clip(
                 "\(UUID().uuidString).mov", TestClip(pictures: [.plain(color)], secondsPerPicture: 0.1))
             let photo = try folder.photo("\(UUID().uuidString).png", color: color)
-            _ = await editor.importMedia(from: [clip, photo], onto: .page)
+            _ = await editor.importMedia(from: [clip], onto: .page)
+            _ = await editor.importMedia(from: [photo], onto: .page)
 
             let page = try await editor.makeRendition().page(at: 0)
 
@@ -141,16 +142,20 @@ import Testing
     }
 
     @Test func aFrameInFrontOfAClipCoversIt() async throws {
-        // Frames don't overlap yet, so this checks the renderer's inputs with a photo between two clips.
         try await add(TestClip(pictures: [.plain(.red)], secondsPerPicture: 0.1))
         _ = await editor.importMedia(from: [try folder.photo("a.png", color: .grey)], onto: .page)
         try await add(TestClip(pictures: [.plain(.blue)], secondsPerPicture: 0.1))
+        let frames = editor.project.frames
+        editor.perform(.setFrameRects([
+            frames[1].id: CGRect(x: 300, y: 300, width: 400, height: 400),
+            frames[2].id: CGRect(x: 600, y: 600, width: 400, height: 400),
+        ]))
 
         let page = try await editor.makeRendition().page(at: 0)
 
-        #expect(page[540, 360].isClose(to: .red))
-        #expect(page[540, 960].isClose(to: .grey))
-        #expect(page[540, 1560].isClose(to: .blue))
+        #expect(page[200, 200].isClose(to: .red))
+        #expect(page[400, 400].isClose(to: .grey))
+        #expect(page[650, 650].isClose(to: .blue))
     }
 }
 

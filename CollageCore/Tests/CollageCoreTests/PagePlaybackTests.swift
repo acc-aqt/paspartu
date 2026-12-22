@@ -182,4 +182,47 @@ import Testing
 
         try await expectPage([.red, .blue])
     }
+
+    @Test func aStillPreviewShowsClipsAtATime() async throws {
+        _ = await editor.importMedia(from: [try await clip([.red, .blue])], onto: .frame(editor.project.frames[0].id))
+
+        // The clip repeats after a second.
+        for (time, color) in [(0.0, RGB.red), (0.8, .blue), (1.2, .red)] {
+            preview.show(editor.project, scale: 0.5, clipTime: time)
+
+            try await wait("clip at \(time)") {
+                guard preview.showsAllMedia, let image = preview.image else { return false }
+                return try Pixels(image)[270, 180].isClose(to: color)
+            }
+            #expect(playback.player == nil)
+        }
+    }
+
+    @Test func movingAFrameWhilePausedShowsWithoutANewPlayer() async throws {
+        await add(try await clip([.red, .blue]), to: 0)
+        try await expectPage([.red, Self.empty])
+        playback.seek(to: 0.8)
+        let player = playback.player
+        let frames = editor.project.frames
+
+        editor.perform(.setFrameRects([frames[0].id: frames[1].rect, frames[1].id: frames[0].rect]))
+        preview.show(editor.project, scale: 0.5)
+
+        try await expectPage([Self.empty, .blue])
+        #expect(playback.player === player)
+        #expect(playback.time == 0.8)
+    }
+
+    @Test func aSeekWhileAnotherClipIsBeingAddedIsKept() async throws {
+        await add(try await clip([.red, .blue]), to: 0)
+        try await expectPage([.red])
+        let old = playback.player
+
+        await add(try await clip([.green, .grey]), to: 1)
+        playback.seek(to: 0.8)
+
+        try await expectPage([.blue, .grey])
+        #expect(playback.player !== old)
+        #expect(playback.time == 0.8)
+    }
 }

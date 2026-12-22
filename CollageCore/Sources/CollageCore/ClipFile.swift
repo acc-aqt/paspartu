@@ -22,7 +22,7 @@ public struct ClipFile: Sendable {
         return supportedTypes.contains(type)
     }
 
-    @concurrent func validatedMedia(file: String) async throws -> Media {
+    func validatedSizeAndClip() async throws -> (CGSize, Clip) {
         guard let track = try? await videoTrack(),
               let (descriptions, size, transform, timeRange) = try? await track.load(
                 .formatDescriptions, .naturalSize, .preferredTransform, .timeRange)
@@ -33,9 +33,9 @@ public struct ClipFile: Sendable {
         let upright = CGRect(origin: .zero, size: size).applying(transform)
         guard upright.width > 0, upright.height > 0, timeRange.duration > .zero, await canDecode(at: timeRange.start)
         else { throw ImportError.unreadableFile }
-        return Media(
-            file: file, pixelSize: CGSize(width: upright.width.rounded(), height: upright.height.rounded()),
-            clip: Clip(duration: timeRange.duration.seconds))
+        return (
+            CGSize(width: upright.width.rounded(), height: upright.height.rounded()),
+            Clip(duration: timeRange.duration.seconds))
     }
 
     func videoTrack() async throws -> AVAssetTrack {

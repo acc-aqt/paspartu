@@ -82,9 +82,59 @@ import Testing
         #expect(clips.map { $0?.isMuted } == [true, true, nil])
 
         // Without any clips, the next one is the first again.
-        _ = await editor.importMedia(from: [photo, photo], onto: .frame(frames[0]))
-        _ = await editor.importMedia(from: [photo], onto: .frame(frames[1]))
-        _ = await editor.importMedia(from: [clip], onto: .frame(frames[1]))
-        #expect(clips.map { $0?.isMuted } == [nil, false, nil])
+        editor.perform(.deleteFrames(Set(frames)))
+        _ = await editor.importMedia(from: [clip], onto: .page)
+        #expect(clips.map { $0?.isMuted } == [false])
+    }
+
+    @Test func aDuplicatedClipIsMuted() async throws {
+        let clip = try await folder.clip("a.mov", TestClip(secondsPerPicture: 0.1))
+        _ = await editor.importMedia(from: [clip], onto: .page)
+
+        editor.perform(.duplicateFrames([editor.project.frames[0].id]))
+
+        #expect(clips.compactMap { $0?.isMuted } == [false, true])
+    }
+
+    @Test func undoBringsARemovedClipBack() async throws {
+        let clip = try await folder.clip("a.mov", TestClip(pictures: [.plain(.blue)], secondsPerPicture: 0.1))
+        _ = await editor.importMedia(from: [clip], onto: .page)
+        try FileManager.default.removeItem(at: clip)
+        let before = editor.project
+        editor.perform(.deleteFrames([editor.project.frames[0].id]))
+        #expect(editor.project.duration == 0)
+
+        editor.undo()
+
+        #expect(editor.project == before)
+        _ = try await editor.makeRendition()
+    }
+
+    @Test func savedClipsAreClonedAndKeepTheirSettings() async throws {
+        let clip = try await folder.clip("a.mov", TestClip(pictures: [.plain(.blue)], secondsPerPicture: 0.2))
+        _ = await editor.importMedia(from: [clip, clip], onto: .page)
+        let package = folder.url.appending(path: "a.paspartu")
+
+        try ProjectPackage.save(editor.project, mediaStore: editor.mediaStore, to: package)
+        let opened = try ProjectPackage.open(package)
+
+        #expect(opened.project == editor.project)
+        #expect(opened.missingMediaCount == 0)
+        #expect(opened.project.frames.map { $0.media?.clip?.isMuted } == [false, true])
+        _ = try await Editor(project: opened.project, mediaStore: opened.mediaStore).makeRendition()
+    }
+
+    @Test func clipsHaveThumbnails() async throws {
+        let clip = try await folder.clip("a.mov", TestClip(
+            pictures: [.mixed], secondsPerPicture: 0.2, size: CGSize(width: 640, height: 360), rotation: 90))
+        _ = await editor.importMedia(from: [clip], onto: .page)
+
+        let media = try #require(editor.project.frames[0].media)
+        let thumbnail = await MediaThumbnails(mediaStore: editor.mediaStore).thumbnail(of: media)
+
+        let pixels = try Pixels(try #require(thumbnail))
+        #expect((pixels.width, pixels.height) == (160, 90))
+        #expect(pixels[40, 20].isClose(to: .red))
+        #expect(pixels[120, 70].isClose(to: .grey))
     }
 }

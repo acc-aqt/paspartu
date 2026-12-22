@@ -10,23 +10,29 @@ import SwiftUI
     var isExporting = false
     var runningImports = 0
     var importFailures: [ImportFailure] = []
+    var missingMediaCount = 0
 }
 
 struct EditorWindow: View {
-    @State private var editor = Editor()
-    @State private var window = WindowState()
+    let editor: Editor
+    @Bindable var window: WindowState
 
     var body: some View {
         Workspace(
             editor: editor, importMedia: importMedia, receiveMedia: receiveMedia,
             chooseFromApplePhotos: { window.applePhotosTarget = $0 })
+            .id(ObjectIdentifier(editor))
             .frame(minWidth: 420, minHeight: 520)
-            .toolbar { EditorToolbar(window: window) }
+            .sidePanel(for: editor)
+            .editCommands(for: editor)
+            .arrangeCommands(for: editor)
+            .toolbar { EditorToolbar(editor: editor, window: window) }
+            .layoutPicker(for: editor)
             .photoImport(window: window, importMedia: importMedia)
+            .missingMediaAlert(window: window)
             .applePhotosPicker(target: $window.applePhotosTarget, receiveMedia: receiveMedia)
             .overlay(alignment: .bottom) { TransferList(transfers: window.transfers) }
             .sheet(isPresented: $window.isExporting) { ExportSheet(editor: editor) }
-            .focusedSceneValue(window)
             .preferredColorScheme(.dark)
     }
 

@@ -1,3 +1,4 @@
+import CollageCore
 import CoreGraphics
 import CoreImage
 import Foundation
@@ -116,5 +117,21 @@ extension CGContext {
     func fill(_ rect: CGRect, with color: RGB) {
         setFillColor(color.cgColor)
         fill(rect)
+    }
+}
+
+extension Project {
+    /// The width of each frame's media in tens of pixels, from the back to the front. 0 stands for an empty frame.
+    var photoNumbers: [Int] {
+        frames.map { Int($0.media?.pixelSize.width ?? 0) / 10 }
+    }
+
+    /// The same project as if it had been saved with another margin and gap.
+    func with(margin: Double, gap: Double) throws -> Project {
+        var json = try #require(
+            JSONSerialization.jsonObject(with: JSONEncoder().encode(self)) as? [String: Any])
+        json["margin"] = margin
+        json["gap"] = gap
+        return try JSONDecoder().decode(Project.self, from: JSONSerialization.data(withJSONObject: json))
     }
 }
