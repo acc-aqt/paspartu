@@ -4,6 +4,9 @@ import SwiftUI
 /// What one window shows besides the project itself.
 @Observable final class WindowState {
     var isChoosingPhotos = false
+    /// Where media picked in Apple Photos goes. The picker is open while this is set.
+    var applePhotosTarget: ImportTarget?
+    var transfers: [MediaTransfer] = []
     var isExporting = false
     var runningImports = 0
     var importFailures: [ImportFailure] = []
@@ -14,11 +17,15 @@ struct EditorWindow: View {
     @State private var window = WindowState()
 
     var body: some View {
-        Workspace(editor: editor, importMedia: importMedia)
+        Workspace(
+            editor: editor, importMedia: importMedia, receiveMedia: receiveMedia,
+            chooseFromApplePhotos: { window.applePhotosTarget = $0 })
             .frame(minWidth: 420, minHeight: 520)
             .editCommands(for: editor)
             .toolbar { EditorToolbar(window: window) }
             .photoImport(window: window, importMedia: importMedia)
+            .applePhotosPicker(target: $window.applePhotosTarget, receiveMedia: receiveMedia)
+            .overlay(alignment: .bottom) { TransferList(transfers: window.transfers) }
             .sheet(isPresented: $window.isExporting) { ExportSheet(editor: editor) }
             .focusedSceneValue(window)
             .preferredColorScheme(.dark)
@@ -30,6 +37,15 @@ struct EditorWindow: View {
             let failures = await editor.importMedia(from: urls, onto: target)
             window.importFailures += failures
             window.runningImports -= 1
+        }
+    }
+
+    private func receiveMedia(_ transfer: MediaTransfer, onto target: ImportTarget) {
+        window.transfers.append(transfer)
+        Task {
+            let failures = await editor.importMedia(from: transfer, onto: target)
+            window.importFailures += failures
+            window.transfers.removeAll { $0 === transfer }
         }
     }
 }

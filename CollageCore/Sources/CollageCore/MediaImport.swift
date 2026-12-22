@@ -1,7 +1,7 @@
 import Foundation
 
 public enum ImportTarget: Equatable, Sendable {
-    /// Fills or replaces this frame.
+    /// Fills or replaces this frame. If it no longer exists, this is the same as `page`.
     case frame(Frame.ID)
     /// Fills the first empty frame.
     case page
@@ -11,6 +11,8 @@ public enum ImportError: Error, Equatable {
     case unsupportedFormat
     case unreadableFile
     case noEmptyFrame
+    case downloadFailed
+    case downloadCancelled
 }
 
 public struct ImportFailure: Sendable {

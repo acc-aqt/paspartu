@@ -5,7 +5,10 @@ import SwiftUI
 struct Workspace: View {
     let editor: Editor
     let importMedia: ([URL], ImportTarget) -> Void
+    let receiveMedia: (MediaTransfer, ImportTarget) -> Void
+    let chooseFromApplePhotos: (ImportTarget) -> Void
 
+    @AppStorage(SafeAreas.visibilityKey) private var showsSafeAreas = false
     @State private var dropTarget: ImportTarget?
     @FocusState private var isFocused: Bool
 
@@ -19,19 +22,17 @@ struct Workspace: View {
             ZStack(alignment: .topLeading) {
                 Color(white: 0.13)
                 PageView(editor: editor, placement: page)
+                FrameMenus(project: editor.project, placement: page, chooseFromApplePhotos: chooseFromApplePhotos)
+                if showsSafeAreas {
+                    SafeAreasOverlay(page: page.rect)
+                }
                 SelectionOverlay(editor: editor, placement: page)
                 DropHighlight(project: editor.project, target: dropTarget, placement: page)
             }
             .arrangesFrames(of: editor, placement: page) { isFocused = true }
-            .dropDestination(for: URL.self) { urls, session in
-                importMedia(urls, editor.project.importTarget(at: page.pagePoint(session.location)))
-            }
-            .onDropSessionUpdated { session in
-                dropTarget = switch session.phase {
-                case .entering, .active: editor.project.importTarget(at: page.pagePoint(session.location))
-                default: nil
-                }
-            }
+            .onDrop(of: MediaDrop.acceptedTypes, delegate: MediaDrop(
+                target: $dropTarget, targetAt: { editor.project.importTarget(at: page.pagePoint($0)) },
+                importMedia: importMedia, receiveMedia: receiveMedia))
         }
         .focusable()
         .focusEffectDisabled()

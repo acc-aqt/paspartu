@@ -9,6 +9,7 @@ import SwiftUI
         .commands {
             FileCommands()
             EditCommands()
+            ViewCommands()
         }
     }
 }

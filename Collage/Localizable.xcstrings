@@ -14,7 +14,13 @@
         }
       }
     },
+    "“%@” couldn’t be received. If it is in iCloud, check your internet connection and try again." : {
+
+    },
     "“%@” isn’t a supported photo. Use JPG, PNG, WebP or HEIC." : {
+
+    },
+    "“%@” wasn’t added because its download was cancelled." : {
 
     },
     "1× (1080 × 1920)" : {
@@ -23,7 +29,13 @@
     "2× (2160 × 3840)" : {
 
     },
+    "Add from Apple Photos…" : {
+
+    },
     "Add Photos" : {
+
+    },
+    "Add photos from Apple Photos to the empty frames" : {
 
     },
     "Add photos to the empty frames" : {
@@ -35,10 +47,16 @@
     "Adding photos" : {
 
     },
+    "Apple Photos" : {
+
+    },
     "Cancel" : {
 
     },
     "Collage" : {
+
+    },
+    "Downloading photos…" : {
 
     },
     "Drop a photo here" : {
@@ -68,6 +86,15 @@
     "Redo" : {
 
     },
+    "Replace from Apple Photos…" : {
+
+    },
+    "Safe Areas (Approximate)" : {
+
+    },
+    "Show roughly where Instagram covers a story. Never exported." : {
+
+    },
     "Size" : {
 
     },
@@ -81,6 +108,9 @@
 
     },
     "Undo" : {
+
+    },
+    "Unnamed photo" : {
 
     }
   },
