@@ -13,7 +13,8 @@ fail() { print -u2 "Not installed: $1"; exit 1 }
 identifier() { /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' $1/Contents/Info.plist 2>/dev/null || true }
 
 check_not_running() {
-    ! ps -axo comm= | grep -Fxq $target/Contents/MacOS/$name || fail "$name is running. Quit it and try again."
+    local running=(${(f)"$(ps -axo comm=)"})
+    (( ! ${running[(Ie)$target/Contents/MacOS/$name]} )) || fail "$name is running. Quit it and try again."
 }
 
 check_target() {
