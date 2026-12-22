@@ -1,0 +1,86 @@
+import AVFoundation
+import CoreImage
+
+/// Everything needed to draw the page at any time, except the current pictures of the clips.
+final class PageInstruction: NSObject, AVVideoCompositionInstructionProtocol, Sendable {
+    let timeRange: CMTimeRange
+    let project: Project
+    let photos: [Frame.ID: CIImage]
+    let pictures: [Frame.ID: ClipTracks.Picture]
+    let showsDropAreas: Bool
+
+    let enablePostProcessing = false
+    let containsTweening = true
+    let passthroughTrackID = kCMPersistentTrackID_Invalid
+    var requiredSourceTrackIDs: [NSValue]? { pictures.values.map { NSNumber(value: $0.trackID) } }
+
+    init(
+        timeRange: CMTimeRange, project: Project, photos: [Frame.ID: CIImage],
+        pictures: [Frame.ID: ClipTracks.Picture], showsDropAreas: Bool
+    ) {
+        self.timeRange = timeRange
+        self.project = project
+        self.photos = photos
+        self.pictures = pictures
+        self.showsDropAreas = showsDropAreas
+    }
+}
+
+/// Hands the clips' current pictures to `PageRenderer`. AVFoundation creates one for each player or reader.
+final class PageCompositor: NSObject, AVVideoCompositing, @unchecked Sendable {
+    private let queue = DispatchQueue(label: "page.compositor", qos: .userInteractive)
+    /// Used only on `queue`.
+    private let converter = SDRConverter()
+
+    // All three are needed to get the clips' pictures as they are. `SDRConverter` and Core Image convert them.
+    var supportsWideColorSourceFrames: Bool { true }
+    var supportsHDRSourceFrames: Bool { true }
+    var canConformColorOfSourceFrames: Bool { true }
+
+    var sourcePixelBufferAttributes: [String: any Sendable]? {
+        [kCVPixelBufferPixelFormatTypeKey as String: [
+            kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange,
+            kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange,
+            kCVPixelFormatType_420YpCbCr8BiPlanarFullRange,
+        ]]
+    }
+
+    var requiredPixelBufferAttributesForRenderContext: [String: any Sendable] {
+        [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
+    }
+
+    func renderContextChanged(_ newRenderContext: AVVideoCompositionRenderContext) {}
+
+    func startRequest(_ request: AVAsynchronousVideoCompositionRequest) {
+        queue.async { [self] in
+            guard let instruction = request.videoCompositionInstruction as? PageInstruction,
+                  let output = request.renderContext.newPixelBuffer()
+            else { return request.finish(with: ExportError.renderingFailed) }
+            var images = instruction.photos
+            for (frameID, picture) in instruction.pictures {
+                guard let source = request.sourceFrame(byTrackID: picture.trackID),
+                      let sdr = try? converter.sdr(source)
+                else { continue }
+                images[frameID] = picture.upright(sdr)
+            }
+            PageRenderer.shared.render(
+                instruction.project, images: images, showsDropAreas: instruction.showsDropAreas, into: output)
+            request.finish(withComposedVideoFrame: output)
+        }
+    }
+}
+
+private extension ClipTracks.Picture {
+    /// Live Photo movies store more than they show, and old formats have pixels that aren't square, so the visible part
+    /// is scaled to the size the track declares.
+    func upright(_ buffer: CVPixelBuffer) -> CIImage {
+        let visible = CVImageBufferGetCleanRect(buffer)
+        // Core Image's y axis points up, which reverses the direction of turns.
+        let turn = CGAffineTransform(a: transform.a, b: -transform.b, c: -transform.c, d: transform.d, tx: 0, ty: 0)
+        return CIImage(cvPixelBuffer: buffer)
+            .cropped(to: visible)
+            .transformed(by: CGAffineTransform(
+                scaleX: naturalSize.width / visible.width, y: naturalSize.height / visible.height)
+                .concatenating(turn))
+    }
+}

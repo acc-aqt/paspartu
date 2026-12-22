@@ -6,7 +6,10 @@ import Observation
 /// The page as the editor shows it. Decoding and drawing happen in the background; while one picture is being made,
 /// newer requests replace older ones, so the preview keeps up during a drag.
 @MainActor @Observable public final class PagePreview {
+    /// The page while it has no clips.
     public private(set) var image: CGImage?
+    /// Shows the page while it has clips.
+    public let playback = PagePlayer()
 
     private struct Request: Equatable {
         var project: Project
@@ -19,6 +22,7 @@ import Observation
     }
 
     @ObservationIgnored private let mediaStore: MediaStore
+    @ObservationIgnored private var rendition: Rendition?
     @ObservationIgnored private var request: Request?
     @ObservationIgnored private var photos: [String: Photo] = [:]
     @ObservationIgnored private var loadingFiles: Set<String> = []
@@ -49,10 +53,26 @@ import Observation
     private func drawUntilUpToDate() async {
         while needsDrawing, let request {
             needsDrawing = false
-            image = await PageRenderer.shared.editorImage(
-                request.project, images: images(for: request.project), scale: request.scale)
+            if !(await play(request.project)) { await draw(request) }
         }
         isDrawing = false
+    }
+
+    private func draw(_ request: Request) async {
+        image = await PageRenderer.shared.editorImage(
+            request.project, images: images(for: request.project), scale: request.scale)
+        rendition = nil
+        playback.clear()
+    }
+
+    /// Returns false if there is nothing to play.
+    private func play(_ project: Project) async -> Bool {
+        guard project.hasClips, let new = try? await Rendition.make(
+            project, photos: images(for: project), mediaStore: mediaStore, for: .preview, reusing: rendition)
+        else { return false }
+        rendition = new
+        await playback.show(new)
+        return true
     }
 
     private func images(for project: Project) -> [Frame.ID: CIImage] {
@@ -76,7 +96,7 @@ import Observation
     /// Rounded up in steps, so that resizing the window does not decode the photo again for every pixel.
     private func longestSides(for request: Request) -> [String: (media: Media, longestSide: CGFloat)] {
         request.project.frames.reduce(into: [:]) { sizes, frame in
-            guard let media = frame.media else { return }
+            guard let media = frame.media, media.clip == nil else { return }
             let step: CGFloat = 512
             let needed = (frame.longestMediaSide(of: media, scale: request.scale) / step).rounded(.up) * step
             let available = max(media.pixelSize.width, media.pixelSize.height)

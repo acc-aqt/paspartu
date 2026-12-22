@@ -8,7 +8,10 @@ extension Project {
     mutating func apply(_ action: EditAction) {
         switch action {
         case .placeMedia(let media, let frameID):
+            let startsMuted = frames.first { $0.id == frameID }.map(startsMuted) ?? false
             updateFrame(frameID) { frame in
+                var media = media
+                media.clip?.isMuted = startsMuted
                 frame.media = media
                 frame.crop = Crop()
             }

@@ -1,0 +1,185 @@
+import AVFoundation
+import CollageCore
+import Testing
+
+/// Reads the pages that the preview's player shows.
+@MainActor @Suite(.serialized) struct PagePlaybackTests {
+    let folder: TestFolder
+    let editor = Editor()
+    let preview: PagePreview
+    var playback: PagePlayer { preview.playback }
+
+    init() throws {
+        folder = try TestFolder()
+        preview = PagePreview(mediaStore: editor.mediaStore)
+    }
+
+    private func add(_ file: URL, to frame: Int) async {
+        #expect(await editor.importMedia(from: [file], onto: .frame(editor.project.frames[frame].id)).isEmpty)
+        preview.show(editor.project, scale: 0.5)
+    }
+
+    private func clip(_ colors: [RGB], secondsPerPicture: Double = 0.5) async throws -> URL {
+        try await folder.clip("\(UUID().uuidString).mov", TestClip(
+            pictures: colors.map(Quarters.plain), secondsPerPicture: secondsPerPicture))
+    }
+
+    private func wait(_ description: Comment, until condition: () async throws -> Bool) async throws {
+        for _ in 0..<1000 {
+            if try await condition() { return }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        Issue.record(description)
+    }
+
+    /// Waits until the frames show these colors.
+    private func expectPage(_ colors: [RGB], _ sourceLocation: SourceLocation = #_sourceLocation) async throws {
+        var shown: [RGB] = []
+        let output = AVPlayerItemVideoOutput(pixelBufferAttributes: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+        ])
+        var item: AVPlayerItem?
+        var lastPage: CVPixelBuffer?
+        for _ in 0..<1000 {
+            if item !== playback.player?.currentItem {
+                item?.remove(output)
+                item = playback.player?.currentItem
+                item?.add(output)
+            }
+            if let item, let page = output.copyPixelBuffer(forItemTime: item.currentTime(), itemTimeForDisplay: nil),
+               page !== lastPage {
+                lastPage = page
+                let pixels = try Pixels(page)
+                shown = [360, 960, 1560].map { pixels[540, $0] }
+                if zip(shown, colors).allSatisfy({ $0.isClose(to: $1) }) { break }
+            }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        item?.remove(output)
+        #expect(zip(shown, colors).allSatisfy { $0.isClose(to: $1) }, "\(shown)", sourceLocation: sourceLocation)
+    }
+
+    private static let empty = RGB(red: 230, green: 230, blue: 230)
+
+    @Test func aPageWithAClipIsShownPausedAtItsStart() async throws {
+        await add(try folder.photo("a.png", color: .grey), to: 0)
+        await add(try await clip([.red, .blue]), to: 1)
+
+        try await expectPage([.grey, .red, Self.empty])
+
+        #expect(playback.duration == 1)
+        #expect(playback.time == 0)
+        #expect(!playback.isPlaying)
+    }
+
+    @Test func scrubbingShowsTheExactFrameOfAllClips() async throws {
+        await add(try await clip([.red, .blue, .green, .grey]), to: 0)
+        await add(try await clip([.green, .grey], secondsPerPicture: 0.25), to: 1)
+        try await expectPage([.red, .green])
+
+        playback.startScrubbing()
+        for step in 0...20 { playback.seek(to: Double(step) / 20 * 1.2) }
+        playback.endScrubbing()
+
+        try await expectPage([.green, .green])
+        #expect(playback.time == 1.2)
+        playback.seek(to: 5)
+        #expect(playback.time == 2)
+        try await expectPage([.grey, .grey])
+    }
+
+    @Test func editingWhilePausedKeepsThePositionAndThePlayer() async throws {
+        await add(try await clip([.red, .blue]), to: 0)
+        try await expectPage([.red])
+        playback.seek(to: 0.8)
+        try await expectPage([.blue])
+        let player = playback.player
+
+        await add(try folder.photo("a.png", color: .green), to: 1)
+
+        try await expectPage([.blue, .green])
+        #expect(playback.time == 0.8)
+        #expect(playback.player === player)
+    }
+
+    @Test func editingAtTheEndStillShows() async throws {
+        await add(try await clip([.red, .blue]), to: 0)
+        try await expectPage([.red])
+        playback.seek(to: 1)
+        try await expectPage([.blue])
+
+        await add(try folder.photo("a.png", color: .green), to: 1)
+
+        try await expectPage([.blue, .green])
+    }
+
+    @Test func anotherClipKeepsThePositionUnlessThePageBecomesShorter() async throws {
+        await add(try await clip([.red, .blue]), to: 0)
+        try await expectPage([.red])
+        playback.seek(to: 0.8)
+
+        await add(try await clip([.green, .grey]), to: 1)
+        try await expectPage([.blue, .grey])
+        #expect(playback.time == 0.8)
+
+        await add(try await clip([.green], secondsPerPicture: 0.3), to: 0)
+        await add(try await clip([.red], secondsPerPicture: 0.3), to: 1)
+        try await expectPage([.green, .red])
+        #expect(abs(playback.time - 0.3) < 0.001)
+        #expect(abs(playback.duration - 0.3) < 0.001)
+    }
+
+    @Test func editingWhilePlayingDoesNotStopIt() async throws {
+        await add(try await clip([.red, .blue, .red, .blue]), to: 0)
+        try await expectPage([.red])
+        playback.play()
+        try await wait("starts") { playback.time > 0.2 }
+
+        await add(try folder.photo("a.png", color: .green), to: 1)
+        await add(try await clip([.grey]), to: 2)
+        try await expectPage([.blue, .green, .grey])
+
+        #expect(playback.isPlaying)
+        #expect(playback.time > 0.2)
+        try await wait("plays on") { playback.time > 1.2 }
+    }
+
+    @Test func playbackStopsAtTheEndAndStartsAgainFromTheBeginning() async throws {
+        await add(try await clip([.red, .blue], secondsPerPicture: 0.2), to: 0)
+        try await expectPage([.red])
+
+        playback.play()
+        #expect(playback.isPlaying)
+        try await wait("stops") { !playback.isPlaying }
+        #expect(playback.time == playback.duration)
+        try await expectPage([.blue])
+
+        playback.togglePlayback()
+        #expect(playback.time == 0)
+        try await wait("plays again") { playback.time > 0.1 }
+        playback.pause()
+        #expect(!playback.isPlaying)
+    }
+
+    @Test func removingTheLastClipShowsTheStillPageAgain() async throws {
+        await add(try await clip([.red]), to: 0)
+        try await expectPage([.red])
+
+        await add(try folder.photo("a.png", color: .green), to: 0)
+
+        try await wait("still page") { playback.player == nil }
+        #expect(try Pixels(try #require(preview.image))[270, 180].isClose(to: .green))
+        #expect(playback.duration == 0)
+    }
+
+    @Test func theLastOfManyQuickChangesIsShown() async throws {
+        await add(try await clip([.red]), to: 0)
+        try await expectPage([.red])
+        let green = try folder.photo("a.png", color: .green)
+        let blue = try folder.photo("b.png", color: .blue)
+
+        for step in 0..<30 { await add(step.isMultiple(of: 2) ? green : blue, to: 1) }
+
+        try await expectPage([.red, .blue])
+    }
+}

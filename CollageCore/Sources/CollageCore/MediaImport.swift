@@ -9,6 +9,8 @@ public enum ImportTarget: Equatable, Sendable {
 
 public enum ImportError: Error, Equatable {
     case unsupportedFormat
+    /// A clip that is neither H.264 nor HEVC.
+    case unsupportedCodec
     case unreadableFile
     case noEmptyFrame
     case downloadFailed
@@ -21,11 +23,12 @@ public struct ImportFailure: Sendable {
 }
 
 extension Editor {
-    /// The first file goes to the target and any others to the next empty frames. Returns the files that failed.
+    /// The first file goes to the target and any others to the next empty frames. Of a Live Photo's two files, only the
+    /// still is used. Returns the files that failed.
     public func importMedia(from urls: [URL], onto target: ImportTarget) async -> [ImportFailure] {
         var failures: [ImportFailure] = []
         var target = target
-        for url in urls {
+        for url in await LivePhoto.withoutMovies(urls) {
             do {
                 try await importMedia(from: url, onto: target)
                 target = .page
@@ -37,7 +40,7 @@ extension Editor {
     }
 
     private func importMedia(from url: URL, onto target: ImportTarget) async throws {
-        let media = try await mediaStore.addPhoto(from: url)
+        let media = try await mediaStore.addMedia(from: url)
         guard let frame = frameID(for: target) else { throw ImportError.noEmptyFrame }
         perform(.placeMedia(media, in: frame))
     }

@@ -18,4 +18,6 @@ public struct Media: Codable, Equatable, Sendable {
     public let file: String
     /// Size after the file's orientation is applied.
     public let pixelSize: CGSize
+    /// Only for clips.
+    public internal(set) var clip: Clip?
 }
