@@ -1,8 +1,9 @@
+import AppKit
 import CollageCore
 import SwiftUI
 
 extension View {
-    /// Selects, moves and resizes frames with the pointer.
+    /// Selects, moves and resizes frames with the pointer. Holding Command turns snapping off, as in Keynote.
     func arrangesFrames(
         of editor: Editor, placement: PagePlacement, onPress: @escaping () -> Void
     ) -> some View {
@@ -19,6 +20,8 @@ private struct ArrangeGesture: ViewModifier {
         /// Nil after pressing empty space.
         var drag: FrameDrag?
         var isDragging = false
+        /// The whole distance since the press, in view points.
+        var translation = CGSize.zero
     }
 
     @State private var press: Press?
@@ -27,6 +30,8 @@ private struct ArrangeGesture: ViewModifier {
 
     /// In view points, so that a click with a shaky hand moves nothing.
     private static let dragThreshold: CGFloat = 3
+    /// In view points, so that snapping feels the same at any window size.
+    private static let snapDistance: CGFloat = 5
 
     func body(content: Content) -> some View {
         content
@@ -38,6 +43,9 @@ private struct ArrangeGesture: ViewModifier {
                         update(value)
                         finish()
                     })
+            .onModifierKeysChanged(mask: .command) { _, modifiers in
+                if let press { drag(press, snaps: !modifiers.contains(.command)) }
+            }
             .onChange(of: isPressed) { _, isPressed in
                 if !isPressed { finish() }
             }
@@ -45,15 +53,21 @@ private struct ArrangeGesture: ViewModifier {
 
     private func update(_ value: DragGesture.Value) {
         var press = press ?? startPress(at: value.startLocation)
-        if let drag = press.drag {
-            let distance = value.translation
-            if !press.isDragging, hypot(distance.width, distance.height) >= Self.dragThreshold {
-                press.isDragging = true
-                editor.beginDrag(drag)
-            }
-            if press.isDragging { editor.drag(by: placement.pageDistance(distance)) }
+        press.translation = value.translation
+        if let drag = press.drag, !press.isDragging,
+           hypot(value.translation.width, value.translation.height) >= Self.dragThreshold {
+            press.isDragging = true
+            editor.beginDrag(drag)
         }
+        drag(press, snaps: !NSEvent.modifierFlags.contains(.command))
         self.press = press
+    }
+
+    private func drag(_ press: Press, snaps: Bool) {
+        guard press.isDragging else { return }
+        editor.drag(
+            by: placement.pageDistance(press.translation),
+            snapDistance: snaps ? placement.pageLength(Self.snapDistance) : nil)
     }
 
     private func finish() {
