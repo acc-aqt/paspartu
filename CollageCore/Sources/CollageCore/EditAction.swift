@@ -7,6 +7,11 @@ public enum EditAction: Sendable {
     /// Arranges the frames once and centers their crops. `Project.mediaLost(by:)` tells what this removes.
     case applyLayout(Layout)
     case setFrameRects([Frame.ID: CGRect])
+    /// Fits the rows to the margin and gap. Changes nothing unless `Project.canTidy`.
+    case tidy
+    /// Also arranges the frames like `tidy`, unless the page can't be read as rows.
+    case setSpacing(PageSpacing, to: CGFloat)
+    case setBackground(PageColor)
     /// Adds copies in front of all frames, slightly offset.
     case duplicateFrames(Set<Frame.ID>)
     case deleteFrames(Set<Frame.ID>)
@@ -22,15 +27,25 @@ extension Project {
         case .applyLayout(let layout):
             apply(layout)
         case .setFrameRects(let rects):
-            for (id, rect) in rects {
-                updateFrame(id) { $0.rect = rect }
-            }
+            setFrameRects(rects)
+        case .tidy:
+            if let tidiedRects { setFrameRects(tidiedRects) }
+        case .setSpacing(let spacing, let value):
+            setSpacing(spacing, to: value)
+        case .setBackground(let color):
+            background = color
         case .duplicateFrames(let ids):
             frames += frames.filter { ids.contains($0.id) }.map { $0.duplicate() }
         case .deleteFrames(let ids):
             frames.removeAll { ids.contains($0.id) }
         case .restackFrames(let ids, let move):
             frames = move.applied(to: frames, moving: ids)
+        }
+    }
+
+    mutating func setFrameRects(_ rects: [Frame.ID: CGRect]) {
+        for (id, rect) in rects {
+            updateFrame(id) { $0.rect = rect }
         }
     }
 

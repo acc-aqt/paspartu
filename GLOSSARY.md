@@ -10,7 +10,8 @@
 - **Layout**: a predefined arrangement of frames in rows. Picking one sets the frames once; it does not link them.
 - **Margin**: the space between the page edge and the outer frames.
 - **Gap**: the space between neighboring frames.
-- **Tidy**: makes margins, gaps and edges even again while keeping the proportions the user changed.
+- **Row**: one frame, or two side by side. Two frames are side by side when they share more than half of the lower one's height.
+- **Tidy**: makes margins, gaps and edges even again while keeping the proportions the user changed. Needs a page that can be read as rows: no three frames side by side, and no two that cover each other by more than half in both directions.
 - **End behavior**: what a clip does when it is shorter than the project: loop, or hold its last frame.
 - **Project duration**: the length of the longest trimmed clip, unless the user overrides it.
 - **Safe areas**: an optional overlay showing roughly where Instagram covers a story. Never exported.

@@ -75,9 +75,11 @@ extension Editor {
         snapGuides = snapping.map { activeDrag.guides(for: rects, snapping: $0) } ?? []
     }
 
+    /// Ends dragging frames or a slider.
     public func endDrag() {
-        guard activeDrag != nil else { return }
+        guard activeDrag != nil || spacingDrag != nil else { return }
         activeDrag = nil
+        spacingDrag = nil
         snapGuides = []
         endStep()
     }
