@@ -13,7 +13,7 @@ final class PageInstruction: NSObject, AVVideoCompositionInstructionProtocol, Se
     let timeRange: CMTimeRange
     let content: Mutex<PageContent>
     let pictures: [Frame.ID: ClipTracks.Picture]
-    let showsDropAreas: Bool
+    let purpose: Rendition.Purpose
 
     let enablePostProcessing = false
     let containsTweening = true
@@ -21,12 +21,13 @@ final class PageInstruction: NSObject, AVVideoCompositionInstructionProtocol, Se
     var requiredSourceTrackIDs: [NSValue]? { pictures.values.map { NSNumber(value: $0.trackID) } }
 
     init(
-        timeRange: CMTimeRange, content: PageContent, pictures: [Frame.ID: ClipTracks.Picture], showsDropAreas: Bool
+        timeRange: CMTimeRange, content: PageContent, pictures: [Frame.ID: ClipTracks.Picture],
+        purpose: Rendition.Purpose
     ) {
         self.timeRange = timeRange
         self.content = Mutex(content)
         self.pictures = pictures
-        self.showsDropAreas = showsDropAreas
+        self.purpose = purpose
     }
 }
 
@@ -63,15 +64,28 @@ final class PageCompositor: NSObject, AVVideoCompositing, @unchecked Sendable {
             let content = instruction.content.withLock { $0 }
             var images = content.photos
             for (frameID, picture) in instruction.pictures {
-                guard let source = request.sourceFrame(byTrackID: picture.trackID),
-                      let sdr = try? converter.sdr(source)
-                else { continue }
-                images[frameID] = picture.upright(sdr)
+                do {
+                    images[frameID] = picture.upright(try sdrPicture(of: frameID, from: picture.trackID, for: request, content))
+                } catch where instruction.purpose == .preview {
+                    continue
+                } catch {
+                    return request.finish(with: error)
+                }
             }
             PageRenderer.shared.render(
-                content.project, images: images, showsDropAreas: instruction.showsDropAreas, into: output)
+                content.project, images: images, showsDropAreas: instruction.purpose == .preview, into: output)
             request.finish(withComposedVideoFrame: output)
         }
+    }
+
+    private func sdrPicture(
+        of frameID: Frame.ID, from trackID: CMPersistentTrackID, for request: AVAsynchronousVideoCompositionRequest,
+        _ content: PageContent
+    ) throws -> CVPixelBuffer {
+        guard let source = request.sourceFrame(byTrackID: trackID) else {
+            throw ExportError.unreadableMedia(name: content.project.frames.first { $0.id == frameID }?.media?.name)
+        }
+        return try converter.sdr(source)
     }
 }
 

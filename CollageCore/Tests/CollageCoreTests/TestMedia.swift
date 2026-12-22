@@ -85,6 +85,37 @@ final class TestFolder: Sendable {
     }
 }
 
+/// A disk with no more than `freeBytes` left, that lasts as long as the test that owns it.
+final class FullDisk: Sendable {
+    let url: URL
+    private let folder: TestFolder
+
+    init(freeBytes: Int) throws {
+        folder = try TestFolder()
+        url = folder.url.appending(path: "disk", directoryHint: .isDirectory)
+        let image = folder.url.appending(path: "disk.dmg")
+        try Self.hdiutil("create", "-size", "8m", "-fs", "HFS+", "-volname", "CollageTest", image.path)
+        try Self.hdiutil("attach", "-nobrowse", "-mountpoint", url.path, image.path)
+        let attributes = try FileManager.default.attributesOfFileSystem(forPath: url.path)
+        let free = try #require(attributes[.systemFreeSize] as? Int)
+        try Data(count: free - freeBytes).write(to: url.appending(path: "filler"))
+    }
+
+    deinit {
+        try? Self.hdiutil("detach", "-force", url.path)
+    }
+
+    private static func hdiutil(_ arguments: String...) throws {
+        let process = Process()
+        process.executableURL = URL(filePath: "/usr/bin/hdiutil")
+        process.arguments = arguments + ["-quiet"]
+        process.standardError = FileHandle.nullDevice
+        try process.run()
+        process.waitUntilExit()
+        try #require(process.terminationStatus == 0)
+    }
+}
+
 /// Reads sRGB pixels, addressed from the top left.
 struct Pixels {
     let width: Int

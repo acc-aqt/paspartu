@@ -42,8 +42,13 @@ struct ImageExport: Sendable {
     }
 }
 
-public enum ExportError: Error {
+public enum ExportError: Error, Equatable {
     case renderingFailed
+    /// A photo or clip is damaged or missing. Not every failure tells which one, and old projects have no names.
+    case unreadableMedia(name: String?)
+    case diskFull
+    /// The folder is missing or protected, or an existing file is.
+    case destinationNotWritable
     /// Only pages without clips can be exported as an image.
     case containsClips
 }
@@ -55,8 +60,12 @@ extension Project {
         for frame in frames {
             guard let media = frame.media, media.clip == nil else { continue }
             let photo = PhotoFile(url: mediaStore.url(for: media))
-            photos[frame.id] = CIImage(cgImage: try await photo.decode(
-                longestSide: frame.longestMediaSide(of: media, scale: scale)))
+            do {
+                photos[frame.id] = CIImage(cgImage: try await photo.decode(
+                    longestSide: frame.longestMediaSide(of: media, scale: scale)))
+            } catch {
+                throw ExportError.unreadableMedia(name: media.name)
+            }
         }
         return photos
     }

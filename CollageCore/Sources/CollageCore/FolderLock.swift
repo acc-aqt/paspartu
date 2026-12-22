@@ -27,6 +27,18 @@ final class FolderLock: Sendable {
         self.descriptor = descriptor
     }
 
+    /// Creates a temporary folder that `MediaStore.removeLeftovers` keeps. If another copy of the app cleans it up
+    /// before it is locked, this tries again.
+    static func creating(_ folder: URL) throws -> FolderLock {
+        for _ in 0..<5 {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            if let lock = FolderLock(folder, .shared), FileManager.default.fileExists(atPath: folder.path) {
+                return lock
+            }
+        }
+        throw CocoaError(.fileWriteUnknown)
+    }
+
     deinit {
         close(descriptor)
     }

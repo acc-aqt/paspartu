@@ -33,7 +33,10 @@ import Testing
     }
 
     /// Waits until the frames show these colors.
-    private func expectPage(_ colors: [RGB], _ sourceLocation: SourceLocation = #_sourceLocation) async throws {
+    private func expectPage(
+        _ colors: [RGB], in otherPreview: PagePreview? = nil, _ sourceLocation: SourceLocation = #_sourceLocation
+    ) async throws {
+        let playback = (otherPreview ?? preview).playback
         var shown: [RGB] = []
         func makeOutput() -> AVPlayerItemVideoOutput {
             AVPlayerItemVideoOutput(pixelBufferAttributes: [
@@ -265,5 +268,34 @@ import Testing
         closing = nil
 
         try await wait("player is gone") { player == nil }
+    }
+
+    @Test func theClipsStillPlayAfterTheProjectIsMoved() async throws {
+        for (frame, colors) in [[RGB.red, .blue, .green, .grey], [.green, .grey]].enumerated() {
+            #expect(await editor.importMedia(
+                from: [try await clip(colors)], onto: .frame(editor.project.frames[frame].id)).isEmpty)
+        }
+        let package = folder.url.appending(path: "Story.paspartu")
+        try ProjectPackage.save(editor.project, mediaStore: editor.mediaStore, to: package)
+        let opened = try ProjectPackage.open(package)
+        let reopened = Editor(project: opened.project, mediaStore: opened.mediaStore)
+        let preview = PagePreview(mediaStore: reopened.mediaStore)
+        preview.show(reopened.project, scale: 0.5)
+        try await expectPage([.red, .green], in: preview)
+
+        let moved = folder.url.appending(path: "Moved.paspartu")
+        try FileManager.default.moveItem(at: package, to: moved)
+        reopened.mediaStore.use(package: moved)
+        preview.playback.seek(to: 1.8)
+        try await expectPage([.grey, .grey], in: preview)
+        let photo = try folder.photo("a.png", color: .blue)
+        _ = await reopened.importMedia(from: [photo], onto: .frame(reopened.project.frames[2].id))
+        preview.show(reopened.project, scale: 0.5)
+        try await expectPage([.grey, .grey, .blue], in: preview)
+
+        preview.playback.seek(to: 0)
+        preview.playback.play()
+        try await wait("plays") { preview.playback.time > 0.6 }
+        try await expectPage([.blue, .green, .blue], in: preview)
     }
 }

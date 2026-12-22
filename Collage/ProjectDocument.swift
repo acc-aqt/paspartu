@@ -50,6 +50,12 @@ import Synchronization
         addWindowController(NSWindowController(window: window))
     }
 
+    /// The export window blocks closing and quitting, but AppKit also closes a project whose file was deleted.
+    override func close() {
+        window.exportTask?.cancel()
+        super.close()
+    }
+
     // MARK: - Reading
 
     nonisolated override func read(from url: URL, ofType typeName: String) throws {

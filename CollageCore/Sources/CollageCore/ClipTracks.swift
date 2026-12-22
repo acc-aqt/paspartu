@@ -37,8 +37,9 @@ struct ClipTracks: @unchecked Sendable {
             let source: Source
             do {
                 source = try await Source(ClipFile(url: mediaStore.url(for: media)))
-            } catch where skipsUnreadable {
-                continue
+            } catch {
+                if skipsUnreadable { continue }
+                throw ExportError.unreadableMedia(name: media.name)
             }
             let trackID = try composition.insertLooping(
                 source.video, range: source.range, every: source.range, until: project.videoDuration)

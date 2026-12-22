@@ -41,6 +41,9 @@ The spike let AVFoundation convert before the compositor got the frames. #13 fou
 - Keep a strong reference to each `AVAsset`. Its tracks don't, and `insertTimeRange` then fails with -12780.
 - Export into a temporary folder of its own, move the MP4 out, then delete the folder. With `shouldOptimizeForNetworkUse`, `AVAssetWriter` keeps a full-size `<name>.mp4.sb-...` file next to the export until shortly after it finishes, and it stays there if the app quits right away.
 - Decode photos at the size their frame needs, once, before playback.
+- Export with the reader's `outputProvider` and the writer's `inputReceiver` (macOS 26). Append with `appendImmediately` and wait in between: the receiver's own `append` keeps waiting after its task is cancelled or the other track has failed (#14).
+- AVFoundation keeps the files of a composition open, so a player or an export goes on after the project is moved or renamed (#14).
+- Damaged data inside a clip gives no error: AVFoundation repeats the last good picture, in the preview and in the export. Only a clip without any picture yet, or with a missing end, makes an export fail (#14).
 
 ### Avoid
 - Giving a playing `AVPlayerItem` a new `videoComposition` for every step of a drag. It stops showing pictures. `PagePlayer` spaces them out; a paused player shows each one within about 10 ms (#13).

@@ -17,6 +17,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 Run from the repo root, with `export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` (`xcode-select` points at the Command Line Tools).
 
 - **Test** the core module: `swift test --package-path CollageCore`
+- **Test sound sync of a 60 s export**, about 30 s and not part of the normal run: `SLOW_TESTS=1 swift test --package-path CollageCore --filter ExportSync`
 - **Build** the app: `scripts/build-app.sh`, which writes `build/Paspartu.app` and adds new interface texts to `Collage/Localizable.xcstrings`. Commit that file with your change.
 - **Build with Xcode**: `xcodebuild -project Collage.xcodeproj -scheme Collage -derivedDataPath build/xcode build`.
 

@@ -8,6 +8,7 @@ import SwiftUI
     var applePhotosTarget: ImportTarget?
     var transfers: [MediaTransfer] = []
     var isExporting = false
+    var exportTask: Task<Void, Never>?
     var runningImports = 0
     var importFailures: [ImportFailure] = []
     var missingMediaCount = 0
@@ -32,7 +33,7 @@ struct EditorWindow: View {
             .photoImport(window: window, importMedia: importMedia)
             .missingMediaAlert(window: window)
             .applePhotosPicker(target: $window.applePhotosTarget, receiveMedia: receiveMedia)
-            .sheet(isPresented: $window.isExporting) { ExportSheet(editor: editor) }
+            .sheet(isPresented: $window.isExporting) { ExportSheet(editor: editor, window: window) }
             .preferredColorScheme(.dark)
     }
 

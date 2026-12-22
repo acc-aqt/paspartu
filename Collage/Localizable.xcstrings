@@ -44,6 +44,9 @@
     "2×2 grid" : {
 
     },
+    "A photo or clip can’t be read. It may be damaged or missing." : {
+
+    },
     "Add from Apple Photos…" : {
 
     },
@@ -131,10 +134,16 @@
     "Export Image" : {
 
     },
-    "Export the page as an image" : {
+    "Export the page as an image or video" : {
+
+    },
+    "Export Video" : {
 
     },
     "Export…" : {
+
+    },
+    "Exporting…" : {
 
     },
     "Format" : {
@@ -177,6 +186,9 @@
     "Move To…" : {
 
     },
+    "MP4, 1080 × 1920, %@" : {
+
+    },
     "New" : {
 
     },
@@ -190,9 +202,6 @@
 
     },
     "Open…" : {
-
-    },
-    "Pages with clips can’t be exported yet." : {
 
     },
     "Pause" : {
@@ -279,7 +288,19 @@
     "Stack of 4" : {
 
     },
+    "The file can’t be saved there. Choose another folder or name." : {
+
+    },
     "The image couldn’t be exported" : {
+
+    },
+    "The page couldn’t be drawn. Try again." : {
+
+    },
+    "The video couldn’t be exported" : {
+
+    },
+    "There isn’t enough free space on the disk. Make room and try again." : {
 
     },
     "This layout has fewer frames. The last %lld photos or clips on the page will be removed." : {
