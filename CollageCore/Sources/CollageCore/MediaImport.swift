@@ -24,7 +24,7 @@ public struct ImportFailure: Sendable {
 
 extension Editor {
     /// Adds the files as one undo step, by the drop rules of `Project.add`. Of a Live Photo's two files, only the
-    /// still is used. Returns the files that failed.
+    /// still is used. Returns the files that failed. Cancelling the task adds nothing.
     public func importMedia(from urls: [URL], onto target: ImportTarget) async -> [ImportFailure] {
         await importMedia(from: urls, arrivedWith: [], onto: target)
     }
@@ -35,8 +35,10 @@ extension Editor {
     ) async -> [ImportFailure] {
         var files = failures.map { ImportedFile(name: $0.fileName, media: .failure($0.error)) }
         for url in await LivePhoto.withoutMovies(urls) {
+            if Task.isCancelled { return [] }
             files.append(ImportedFile(name: url.lastPathComponent, media: await addToStore(url)))
         }
+        if Task.isCancelled { return [] }
         return place(files, onto: target)
     }
 

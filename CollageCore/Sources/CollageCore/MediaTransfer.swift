@@ -154,10 +154,12 @@ private extension URL {
 }
 
 extension Editor {
-    /// Waits for the files and imports them together. Returns what failed, and deletes the temporary files.
+    /// Waits for the files and imports them together. Returns what failed, and deletes the temporary files. Cancelling
+    /// the task also stops the downloads and adds nothing, unlike `MediaTransfer.cancel`.
     public func importMedia(from transfer: MediaTransfer, onto target: ImportTarget) async -> [ImportFailure] {
         defer { try? FileManager.default.removeItem(at: transfer.folder) }
         await transfer.waitUntilFinished()
+        if Task.isCancelled { transfer.cancel() }
         return await importMedia(from: transfer.files, arrivedWith: transfer.failures, onto: target)
     }
 }

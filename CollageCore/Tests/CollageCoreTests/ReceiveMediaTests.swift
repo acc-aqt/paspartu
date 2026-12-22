@@ -167,6 +167,33 @@ import UniformTypeIdentifiers
         #expect(!FileManager.default.fileExists(atPath: transfer.folder.path))
     }
 
+    @Test func stoppingTheImportAddsNothingAndStopsTheDownload() async throws {
+        let stuck = SlowDownload(of: try folder.photo("a.png"), name: "IMG_1")
+        transfer.receive(stuck.provider)
+        transfer.addDelivery(name: "IMG_2", fileCount: 1).receive(.success(try folder.photo("IMG_2.png")))
+        let before = editor.project
+        let task = Task { await editor.importMedia(from: transfer, onto: .page) }
+        _ = await stuck.started()
+
+        task.cancel()
+
+        #expect(await task.value.isEmpty)
+        #expect(stuck.progress.isCancelled)
+        #expect(editor.project == before)
+        #expect(!FileManager.default.fileExists(atPath: transfer.folder.path))
+    }
+
+    @Test func stoppingTheImportOfFilesAddsNothing() async throws {
+        let photo = try folder.photo("a.png")
+        let before = editor.project
+        let task = Task { await editor.importMedia(from: [photo, photo], onto: .page) }
+
+        task.cancel()
+
+        #expect(await task.value.isEmpty)
+        #expect(editor.project == before)
+    }
+
     @Test func progressFollowsTheDownload() async throws {
         let download = SlowDownload(of: try folder.photo("a.png"), name: "IMG_1")
         transfer.receive(download.provider)

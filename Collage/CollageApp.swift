@@ -53,6 +53,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if documents.documents.isEmpty, !documents.isOpeningFile { documents.newDocument(nil) }
     }
 
+    /// Without unsaved changes, AppKit quits without reviewing the projects.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard documents.isImporting else { return .terminateNow }
+        guard documents.stopImportsForQuitting() else { return .terminateCancel }
+        guard documents.hasEditedDocuments else { return .terminateNow }
+        // Some media arrived while the user was asked. Quitting again reviews and saves it.
+        DispatchQueue.main.async { sender.terminate(nil) }
+        return .terminateCancel
+    }
+
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
         // AppKit brings back a minimized window itself.
         if !hasVisibleWindows, documents.documents.isEmpty { documents.newDocument(nil) }

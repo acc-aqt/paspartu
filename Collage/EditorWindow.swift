@@ -9,9 +9,29 @@ import SwiftUI
     var transfers: [MediaTransfer] = []
     var isExporting = false
     var exportTask: Task<Void, Never>?
-    var runningImports = 0
+    private var imports: [UUID: Task<Void, Never>] = [:]
     var importFailures: [ImportFailure] = []
     var missingMediaCount = 0
+
+    var isImporting: Bool { !imports.isEmpty }
+    /// Downloads don't count, because they are listed below the page.
+    var isImportingFiles: Bool { imports.count > transfers.count }
+
+    /// Runs an import that returns what failed.
+    func runImport(_ work: @escaping () async -> [ImportFailure]) {
+        let id = UUID()
+        imports[id] = Task {
+            importFailures += await work()
+            imports[id] = nil
+        }
+    }
+
+    /// Nothing more is added to the project.
+    func stopImports() {
+        for task in imports.values { task.cancel() }
+        imports = [:]
+        transfers = []
+    }
 }
 
 struct EditorWindow: View {
@@ -37,20 +57,14 @@ struct EditorWindow: View {
     }
 
     private func importMedia(_ urls: [URL], onto target: ImportTarget) {
-        Task {
-            window.runningImports += 1
-            let failures = await editor.importMedia(from: urls, onto: target)
-            window.importFailures += failures
-            window.runningImports -= 1
-        }
+        window.runImport { await editor.importMedia(from: urls, onto: target) }
     }
 
     private func receiveMedia(_ transfer: MediaTransfer, onto target: ImportTarget) {
         window.transfers.append(transfer)
-        Task {
-            let failures = await editor.importMedia(from: transfer, onto: target)
-            window.importFailures += failures
-            window.transfers.removeAll { $0 === transfer }
+        window.runImport {
+            defer { window.transfers.removeAll { $0 === transfer } }
+            return await editor.importMedia(from: transfer, onto: target)
         }
     }
 }

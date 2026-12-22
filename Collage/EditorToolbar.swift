@@ -7,7 +7,7 @@ struct EditorToolbar: ToolbarContent {
 
     var body: some ToolbarContent {
         ToolbarItemGroup(placement: .primaryAction) {
-            if window.runningImports > 0 {
+            if window.isImportingFiles {
                 ProgressView()
                     .controlSize(.small)
                     .accessibilityLabel("Adding media")

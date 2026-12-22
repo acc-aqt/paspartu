@@ -60,6 +60,33 @@ import Observation
         updateRecent()
     }
 
+    /// AppKit calls this first when the user quits with unsaved changes. It saves and closes projects that have a file
+    /// without asking them.
+    override func reviewUnsavedDocuments(
+        withAlertTitle title: String?, cancellable: Bool, delegate: Any?, didReviewAllSelector: Selector?,
+        contextInfo: UnsafeMutableRawPointer?
+    ) {
+        guard stopImportsForQuitting() else {
+            return StopImportAlert.refuse(
+                self, delegate: delegate, selector: didReviewAllSelector, contextInfo: contextInfo)
+        }
+        super.reviewUnsavedDocuments(
+            withAlertTitle: title, cancellable: cancellable, delegate: delegate,
+            didReviewAllSelector: didReviewAllSelector, contextInfo: contextInfo)
+    }
+
+    /// Asks first if media is still being added. Returns false if the user wants to wait for it.
+    func stopImportsForQuitting() -> Bool {
+        guard isImporting else { return true }
+        if StopImportAlert.forQuitting().runModal() == .alertFirstButtonReturn { return false }
+        for window in projectWindows { window.stopImports() }
+        return true
+    }
+
+    var isImporting: Bool { projectWindows.contains(where: \.isImporting) }
+
+    private var projectWindows: [WindowState] { documents.compactMap { ($0 as? ProjectDocument)?.window } }
+
     /// Every way of opening a file ends up here, including Finder and the Dock.
     override func openDocument(
         withContentsOf url: URL, display displayDocument: Bool,
