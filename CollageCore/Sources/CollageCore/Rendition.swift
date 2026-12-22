@@ -8,7 +8,7 @@ public struct Rendition: @unchecked Sendable {
     public enum Purpose: Sendable {
         /// Shows empty frames, and media that can't be read, as drop areas.
         case preview
-        /// Leaves empty frames out, and fails if media can't be read.
+        /// Leaves empty frames out, and fails if media can't be read, also in the middle of a clip.
         case export
     }
 
@@ -47,7 +47,7 @@ public struct Rendition: @unchecked Sendable {
         composition = clipTracks.composition
         instruction = PageInstruction(
             timeRange: CMTimeRange(start: .zero, duration: project.videoDuration), content: content,
-            pictures: clipTracks.pictures, showsDropAreas: purpose == .preview)
+            pictures: clipTracks.pictures, purpose: purpose)
         videoComposition = AVVideoComposition(configuration: .init(
             colorPrimaries: AVVideoColorPrimaries_ITU_R_709_2,
             colorTransferFunction: AVVideoTransferFunction_ITU_R_709_2,
@@ -86,6 +86,8 @@ extension Project {
 extension Editor {
     /// The preview builds its own with `PagePreview`, from the photos it has already decoded.
     public func makeRendition(for purpose: Rendition.Purpose = .export) async throws -> Rendition {
+        // The project can change while the photos are decoded.
+        let project = project
         let photos = try await project.decodePhotos(from: mediaStore, scale: 1)
         return try await Rendition.make(project, photos: photos, mediaStore: mediaStore, for: purpose)
     }

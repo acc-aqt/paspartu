@@ -4,73 +4,124 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ExportSheet: View {
+    private enum Kind {
+        case image
+        case video
+    }
+
+    private struct RunningExport {
+        let kind: Kind
+        let progress: Progress
+    }
+
     let editor: Editor
+    let window: WindowState
 
     @Environment(\.dismiss) private var dismiss
     @State private var format = ImageFormat.jpg
     @State private var scale = ImageScale.x2
-    @State private var isWriting = false
-    @State private var errorMessage: String?
+    @State private var running: RunningExport?
+    @State private var failure: ExportFailure?
+
+    private var kind: Kind {
+        running?.kind ?? (editor.project.hasClips ? .video : .image)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text("Export Image")
-                .font(.headline)
-            Form {
-                Picker("Format", selection: $format) {
-                    Text(verbatim: "JPG").tag(ImageFormat.jpg)
-                    Text(verbatim: "PNG").tag(ImageFormat.png)
-                }
-                Picker("Size", selection: $scale) {
-                    Text("1× (1080 × 1920)").tag(ImageScale.x1)
-                    Text("2× (2160 × 3840)").tag(ImageScale.x2)
-                }
+            switch kind {
+            case .image:
+                Text("Export Image").font(.headline)
+                ImageOptions(format: $format, scale: $scale)
+                    .disabled(running != nil)
+            case .video:
+                Text("Export Video").font(.headline)
+                VideoSummary(duration: editor.project.duration)
             }
-            .pickerStyle(.segmented)
-            if editor.project.hasClips {
-                Text("Pages with clips can’t be exported yet.")
-                    .foregroundStyle(.secondary)
+            if let running {
+                ProgressView(running.progress)
+                    .labelsHidden()
+                    .accessibilityLabel("Exporting…")
             }
             HStack {
-                if isWriting { ProgressView().controlSize(.small) }
                 Spacer()
-                Button("Cancel", role: .cancel) { dismiss() }
+                Button("Cancel", role: .cancel) { cancel() }
                     .keyboardShortcut(.cancelAction)
                 Button("Export…") { chooseDestination() }
                     .keyboardShortcut(.defaultAction)
-                    .disabled(editor.project.hasClips)
+                    .disabled(running != nil)
             }
         }
-        .disabled(isWriting)
         .padding(20)
         .frame(width: 380)
-        .alert("The image couldn’t be exported", isPresented: hasError) {
-            Button("OK") {}
-        } message: {
-            Text(verbatim: errorMessage ?? "")
-        }
+        .exportFailureAlert($failure)
     }
 
-    private var hasError: Binding<Bool> {
-        Binding { errorMessage != nil } set: { if !$0 { errorMessage = nil } }
+    /// The first click stops the export, the next one closes the window.
+    private func cancel() {
+        if running != nil { window.exportTask?.cancel() } else { dismiss() }
     }
 
     private func chooseDestination() {
+        let kind = kind
         let panel = NSSavePanel()
-        panel.allowedContentTypes = [format == .jpg ? .jpeg : .png]
+        panel.allowedContentTypes = [contentType(of: kind)]
         panel.nameFieldStringValue = String(localized: "Collage")
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        Task { await export(to: url) }
+        let progress = Progress()
+        running = RunningExport(kind: kind, progress: progress)
+        window.exportTask = Task {
+            await export(kind, to: url, progress: progress)
+            running = nil
+        }
     }
 
-    private func export(to url: URL) async {
-        isWriting = true
-        defer { isWriting = false }
-        do {
-            try await editor.exportImage(format: format, scale: scale, to: url)
-            dismiss()
-        } catch {
-            errorMessage = error.localizedDescription
+    private func contentType(of kind: Kind) -> UTType {
+        switch kind {
+        case .image: format == .jpg ? .jpeg : .png
+        case .video: .mpeg4Movie
         }
+    }
+
+    private func export(_ kind: Kind, to url: URL, progress: Progress) async {
+        do {
+            switch kind {
+            case .image: try await editor.exportImage(format: format, scale: scale, to: url)
+            case .video: try await editor.exportVideo(to: url, progress: progress)
+            }
+            dismiss()
+        } catch is CancellationError {
+            return
+        } catch {
+            failure = ExportFailure(isVideo: kind == .video, error: error)
+        }
+    }
+}
+
+private struct ImageOptions: View {
+    @Binding var format: ImageFormat
+    @Binding var scale: ImageScale
+
+    var body: some View {
+        Form {
+            Picker("Format", selection: $format) {
+                Text(verbatim: "JPG").tag(ImageFormat.jpg)
+                Text(verbatim: "PNG").tag(ImageFormat.png)
+            }
+            Picker("Size", selection: $scale) {
+                Text("1× (1080 × 1920)").tag(ImageScale.x1)
+                Text("2× (2160 × 3840)").tag(ImageScale.x2)
+            }
+        }
+        .pickerStyle(.segmented)
+    }
+}
+
+private struct VideoSummary: View {
+    let duration: TimeInterval
+
+    var body: some View {
+        Text("MP4, 1080 × 1920, \(Duration.seconds(duration), format: .time(pattern: .minuteSecond))")
+            .foregroundStyle(.secondary)
     }
 }

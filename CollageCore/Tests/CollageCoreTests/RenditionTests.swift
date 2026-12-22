@@ -159,7 +159,7 @@ import Testing
     }
 }
 
-private extension Rendition {
+extension Rendition {
     /// The page as sRGB pixels, converted by the system from the color space of the video frame.
     func page(at seconds: Double) async throws -> Pixels {
         let generator = AVAssetImageGenerator(asset: composition)

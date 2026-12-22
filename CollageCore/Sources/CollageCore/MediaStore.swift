@@ -78,15 +78,9 @@ public final class MediaStore: Sendable {
         return Set(Self.ownFiles(in: folder).filter { !$0.hasPrefix(".") })
     }
 
-    /// The folder is locked right after it is created. If another copy of the app cleans it up in between, try again.
     private func createTemporaryFolder() throws {
         try temporaryLock.withLock { lock in
-            for _ in 0..<5 where lock == nil {
-                try FileManager.default.createDirectory(at: temporaryFolder, withIntermediateDirectories: true)
-                let newLock = FolderLock(temporaryFolder, .shared)
-                if FileManager.default.fileExists(atPath: temporaryFolder.path) { lock = newLock }
-            }
-            if lock == nil { throw CocoaError(.fileWriteUnknown) }
+            if lock == nil { lock = try FolderLock.creating(temporaryFolder) }
         }
     }
 }

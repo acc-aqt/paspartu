@@ -21,7 +21,7 @@ struct EditorToolbar: ToolbarContent {
             Button("Apple Photos", systemImage: "photo.on.rectangle.angled") { window.applePhotosTarget = .page }
                 .help("Add photos and clips from Apple Photos to the page")
             Button("Export", systemImage: "square.and.arrow.up") { window.isExporting = true }
-                .help("Export the page as an image")
+                .help("Export the page as an image or video")
             SidePanelToggle()
         }
     }
