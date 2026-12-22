@@ -23,6 +23,12 @@
     "“%@” wasn’t added because its download was cancelled." : {
 
     },
+    "%@. A single frame lines up with the page margins or center." : {
+
+    },
+    "%@. Needs three or more selected frames. The outer ones stay." : {
+
+    },
     "1× (1080 × 1920)" : {
 
     },
@@ -50,22 +56,37 @@
     "Adding photos" : {
 
     },
+    "Align Bottom" : {
+
+    },
+    "Align Center" : {
+
+    },
+    "Align Left" : {
+
+    },
+    "Align Middle" : {
+
+    },
+    "Align Right" : {
+
+    },
+    "Align Top" : {
+
+    },
     "Apple Photos" : {
-
-    },
-    "Arrange" : {
-
-    },
-    "Bring Forward" : {
-
-    },
-    "Bring to Front" : {
 
     },
     "Cancel" : {
 
     },
     "Choose a layout. Choosing the current one again makes its frames equal." : {
+
+    },
+    "Clear Menu" : {
+
+    },
+    "Close" : {
 
     },
     "Collage" : {
@@ -78,9 +99,6 @@
 
     },
     "Duplicate" : {
-
-    },
-    "Empty Frame" : {
 
     },
     "Export" : {
@@ -98,19 +116,41 @@
     "Format" : {
 
     },
-    "Layers" : {
+    "It uses format version %lld, and this app supports version %lld. Try a newer version of the app. The project was not changed." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "It uses format version %1$lld, and this app supports version %2$lld. Try a newer version of the app. The project was not changed."
+          }
+        }
+      }
+    },
+    "Its project file is missing or can’t be read. If you have a backup, open that instead." : {
 
     },
     "Layout" : {
 
     },
+    "Missing files: %lld. Their frames are empty now, and everything else was opened." : {
+
+    },
+    "Move To…" : {
+
+    },
+    "New" : {
+
+    },
     "OK" : {
 
     },
-    "Photo" : {
+    "One wide frame above two" : {
 
     },
-    "One wide frame above two" : {
+    "Open Recent" : {
+
+    },
+    "Open…" : {
 
     },
     "Redo" : {
@@ -122,40 +162,34 @@
     "Remove media from the page?" : {
 
     },
+    "Rename…" : {
+
+    },
     "Replace from Apple Photos…" : {
-
-    },
-    "Rotate" : {
-
-    },
-    "Rotate Clockwise" : {
-
-    },
-    "Rotate Counterclockwise" : {
 
     },
     "Safe Areas (Approximate)" : {
 
     },
-    "Send Backward" : {
-
-    },
-    "Send to Back" : {
+    "Save…" : {
 
     },
     "Show roughly where Instagram covers a story. Never exported." : {
-
-    },
-    "Show the list of layers" : {
-
-    },
-    "Side Panel" : {
 
     },
     "Size" : {
 
     },
     "Some files couldn’t be added" : {
+
+    },
+    "Some media is missing" : {
+
+    },
+    "Space Equally Side by Side" : {
+
+    },
+    "Space Equally Top to Bottom" : {
 
     },
     "Stack of 2" : {
@@ -176,10 +210,13 @@
     "This layout has fewer frames. The last photo or clip on the page will be removed." : {
 
     },
-    "Two frames above a wide one" : {
+    "This project can’t be opened because it is damaged." : {
 
     },
-    "Turn the selected media 90° clockwise" : {
+    "This project was saved in a format that this version of the app can’t open." : {
+
+    },
+    "Two frames above a wide one" : {
 
     },
     "Undo" : {
@@ -188,53 +225,67 @@
     "Unnamed photo" : {
 
     },
-    "Clear Menu" : {
+    "%lld px" : {
 
     },
-    "Close" : {
+    "Arrange" : {
 
     },
-    "It uses format version %lld, and this app supports version %lld. Try a newer version of the app. The project was not changed." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "It uses format version %1$lld, and this app supports version %2$lld. Try a newer version of the app. The project was not changed."
-          }
-        }
-      }
-    },
-    "Its project file is missing or can’t be read. If you have a backup, open that instead." : {
+    "Background" : {
 
     },
-    "Missing files: %lld. Their frames are empty now, and everything else was opened." : {
+    "Bring Forward" : {
 
     },
-    "Move To…" : {
+    "Bring to Front" : {
 
     },
-    "New" : {
+    "Empty Frame" : {
 
     },
-    "Open Recent" : {
+    "Frames move with Tidy, Margin and Gap only when they form rows of one or two." : {
 
     },
-    "Open…" : {
+    "Gap" : {
 
     },
-    "Rename…" : {
+    "Layers" : {
 
     },
-    "Save…" : {
+    "Make margins, gaps and edges even, and keep the proportions of the frames" : {
 
     },
-    "Some media is missing" : {
+    "Margin" : {
 
     },
-    "This project can’t be opened because it is damaged." : {
+    "Photo" : {
 
     },
-    "This project was saved in a format that this version of the app can’t open." : {
+    "Rotate" : {
+
+    },
+    "Rotate Clockwise" : {
+
+    },
+    "Rotate Counterclockwise" : {
+
+    },
+    "Send Backward" : {
+
+    },
+    "Send to Back" : {
+
+    },
+    "Show the page settings and the list of layers" : {
+
+    },
+    "Side Panel" : {
+
+    },
+    "Tidy" : {
+
+    },
+    "Turn the selected media 90° clockwise" : {
 
     }
   },

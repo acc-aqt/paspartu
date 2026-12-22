@@ -6,13 +6,19 @@ struct SidePanel: View {
     /// The view setting that shows the panel. It is not part of a project.
     static let visibilityKey = "showsSidePanel"
 
+    private static let minimumWidth: CGFloat = 200
+
     let editor: Editor
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            // Without a width, its texts wrap at every word and force the window to be as high as the screen.
+            PageControls(editor: editor)
+                .frame(minWidth: Self.minimumWidth)
+            Divider()
             LayerList(editor: editor)
         }
-        .inspectorColumnWidth(min: 200, ideal: 240, max: 360)
+        .inspectorColumnWidth(min: Self.minimumWidth, ideal: 240, max: 360)
     }
 }
 
@@ -39,6 +45,6 @@ struct SidePanelToggle: View {
 
     var body: some View {
         Toggle("Side Panel", systemImage: "sidebar.trailing", isOn: $isOn)
-            .help("Show the list of layers")
+            .help("Show the page settings and the list of layers")
     }
 }

@@ -57,9 +57,8 @@ extension Editor {
     public func beginDrag(_ kind: FrameDrag) {
         endGestures()
         if case .resize = kind, selection.count != 1 { return }
-        let selected = project.frames.filter { selection.contains($0.id) }
         activeDrag = ActiveDrag(
-            kind: kind, startRects: Dictionary(uniqueKeysWithValues: selected.map { ($0.id, $0.rect) }))
+            kind: kind, startRects: Dictionary(uniqueKeysWithValues: selectedFrames.map { ($0.id, $0.rect) }))
         beginStep()
     }
 
@@ -75,9 +74,11 @@ extension Editor {
         snapGuides = snapping.map { activeDrag.guides(for: rects, snapping: $0) } ?? []
     }
 
+    /// Ends dragging frames or a slider.
     public func endDrag() {
-        guard activeDrag != nil else { return }
+        guard activeDrag != nil || spacingDrag != nil else { return }
         activeDrag = nil
+        spacingDrag = nil
         snapGuides = []
         endStep()
     }

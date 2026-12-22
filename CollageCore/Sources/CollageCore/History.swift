@@ -24,6 +24,12 @@ struct History {
         future = []
     }
 
+    mutating func dropLastStepIfEmpty(at project: Project) -> Bool {
+        guard !isStepOpen, past.last == project else { return false }
+        past.removeLast()
+        return true
+    }
+
     mutating func undo(from project: Project) -> Project? {
         guard let previous = past.popLast() else { return nil }
         future.append(project)
