@@ -35,8 +35,10 @@ import Observation
     }
 
     public func pause() {
-        isPlaying = false
         player?.pause()
+        // The playhead can be a few frames behind the picture while the interface is busy.
+        if let player, isPlaying, !isScrubbing, !isSeeking { seek(to: player.currentTime().seconds) }
+        isPlaying = false
         redraw()
     }
 

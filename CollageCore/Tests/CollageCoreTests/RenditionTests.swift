@@ -192,7 +192,7 @@ extension Rendition {
             end: end.map { CMTime(seconds: $0, preferredTimescale: 48_000) } ?? composition.duration)
         try #require(reader.startReading())
         var samples: [Float] = []
-        while let sample = output.copyNextSampleBuffer(), let block = sample.dataBuffer {
+        while let sample = await output.nextSample(), let block = sample.dataBuffer {
             samples += try block.dataBytes().withUnsafeBytes { Array($0.bindMemory(to: Float.self)) }
         }
         if reader.status == .failed, let error = reader.error { throw error }

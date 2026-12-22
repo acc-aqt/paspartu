@@ -356,6 +356,42 @@
     },
     "Volume" : {
 
+    },
+    "%lld frames are still empty. They will be left out." : {
+
+    },
+    "Add a photo or clip to the page first." : {
+
+    },
+    "Current Frame" : {
+
+    },
+    "Done" : {
+
+    },
+    "Image exported" : {
+
+    },
+    "One frame is still empty. It will be left out." : {
+
+    },
+    "Share…" : {
+
+    },
+    "Show in Finder" : {
+
+    },
+    "There is nothing to export yet" : {
+
+    },
+    "Video" : {
+
+    },
+    "Video exported" : {
+
+    },
+    "Warning" : {
+
     }
   },
   "version" : "1.0"

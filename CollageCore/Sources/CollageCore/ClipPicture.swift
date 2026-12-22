@@ -12,13 +12,8 @@ extension MediaStore {
         guard let clip = media.clip else { throw ImportError.unsupportedFormat }
         let project = Project(showingOnly: media, longestSide: longestSide)
         let rendition = try await Rendition.make(project, photos: [:], mediaStore: self, for: .export)
-        let generator = AVAssetImageGenerator(asset: rendition.composition)
-        generator.videoComposition = rendition.videoComposition
-        generator.requestedTimeToleranceBefore = .zero
-        generator.requestedTimeToleranceAfter = .zero
-        return try await generator.image(
-            // The clip may be repeating on the page.
-            at: project.videoFrameTime(at: time.truncatingRemainder(dividingBy: clip.duration))).image
+        // The clip may be repeating on the page.
+        return try await rendition.still(at: time.truncatingRemainder(dividingBy: clip.duration))
     }
 }
 

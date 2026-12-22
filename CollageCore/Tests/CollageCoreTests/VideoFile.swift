@@ -50,7 +50,7 @@ struct VideoFile {
         reader.add(output)
         try #require(reader.startReading())
         var times: [Double] = []
-        while let sample = output.copyNextSampleBuffer() {
+        while let sample = await output.nextSample() {
             if sample.numSamples > 0 { times.append(sample.presentationTimeStamp.seconds * 30) }
         }
         return times.sorted()
@@ -91,7 +91,7 @@ struct VideoFile {
         reader.add(output)
         try #require(reader.startReading())
         var samples: [Float] = []
-        while let sample = output.copyNextSampleBuffer() {
+        while let sample = await output.nextSample() {
             guard let block = sample.dataBuffer else { continue }
             samples += try block.dataBytes().withUnsafeBytes { Array($0.bindMemory(to: Float.self)) }
         }
@@ -125,12 +125,26 @@ struct VideoFile {
         try #require(reader.startReading())
         var start: Int?
         var wasShown = true
-        while let sample = output.copyNextSampleBuffer() {
+        while let sample = await output.nextSample() {
             guard let picture = sample.imageBuffer else { continue }
             let isShown = try Pixels(picture)[x, y].isClose(to: color, tolerance: 25)
             if isShown, !wasShown { start = Int((sample.presentationTimeStamp.seconds * 30).rounded()) }
             wasShown = isShown
         }
         return try #require(start)
+    }
+}
+
+extension AVAssetReaderOutput {
+    /// `copyNextSampleBuffer` blocks its thread. In an async function that would be one of the few that Swift shares
+    /// between all tasks. Once parallel tests block them all, AVFoundation can't read files anymore and everything hangs.
+    func nextSample() async -> CMSampleBuffer? {
+        nonisolated(unsafe) let output = self
+        return await withCheckedContinuation { continuation in
+            DispatchQueue(label: "Reading samples").async {
+                nonisolated(unsafe) let sample = output.copyNextSampleBuffer()
+                continuation.resume(returning: sample)
+            }
+        }
     }
 }

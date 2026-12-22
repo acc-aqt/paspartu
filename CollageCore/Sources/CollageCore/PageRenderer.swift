@@ -47,6 +47,13 @@ public struct PageRenderer: Sendable {
         CVBufferSetAttachment(buffer, kCVImageBufferCGColorSpaceKey, Self.videoColorSpace, .shouldPropagate)
     }
 
+    /// A copy of a video frame drawn by `render`, in the colors of still images.
+    func still(from buffer: CVPixelBuffer) -> CGImage? {
+        let page = CIImage(cvPixelBuffer: buffer)
+        return context.createCGImage(
+            page, from: page.extent, format: .RGBA8, colorSpace: Self.imageColorSpace, deferred: false)
+    }
+
     @concurrent func editorImage(
         _ project: Project, images: [Frame.ID: CIImage], scale: CGFloat
     ) async -> CGImage? {

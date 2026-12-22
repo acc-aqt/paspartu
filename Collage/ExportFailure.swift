@@ -19,7 +19,7 @@ struct ExportFailure {
             String(localized: "There isn’t enough free space on the disk. Make room and try again.")
         case .destinationNotWritable:
             String(localized: "The file can’t be saved there. Choose another folder or name.")
-        case .renderingFailed, .containsClips:
+        case .renderingFailed:
             String(localized: "The page couldn’t be drawn. Try again.")
         case nil:
             error.localizedDescription

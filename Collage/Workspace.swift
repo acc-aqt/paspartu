@@ -4,10 +4,10 @@ import SwiftUI
 /// The dark area around the page. Files dropped anywhere on it go to the frame under the pointer, or to the page.
 struct Workspace: View {
     let editor: Editor
+    @Bindable var window: WindowState
     let importMedia: ([URL], ImportTarget) -> Void
     let receiveMedia: (MediaTransfer, ImportTarget) -> Void
     let chooseFromApplePhotos: (ImportTarget) -> Void
-    let transfers: [MediaTransfer]
 
     @AppStorage(SafeAreas.visibilityKey) private var showsSafeAreas = false
     @State private var preview: PagePreview
@@ -17,12 +17,12 @@ struct Workspace: View {
     private static let padding: CGFloat = 32
 
     init(
-        editor: Editor, transfers: [MediaTransfer], importMedia: @escaping ([URL], ImportTarget) -> Void,
+        editor: Editor, window: WindowState, importMedia: @escaping ([URL], ImportTarget) -> Void,
         receiveMedia: @escaping (MediaTransfer, ImportTarget) -> Void,
         chooseFromApplePhotos: @escaping (ImportTarget) -> Void
     ) {
         self.editor = editor
-        self.transfers = transfers
+        self.window = window
         self.importMedia = importMedia
         self.receiveMedia = receiveMedia
         self.chooseFromApplePhotos = chooseFromApplePhotos
@@ -32,7 +32,7 @@ struct Workspace: View {
     var body: some View {
         VStack(spacing: 0) {
             pageArea
-                .overlay(alignment: .bottom) { TransferList(transfers: transfers) }
+                .overlay(alignment: .bottom) { TransferList(transfers: window.transfers) }
             if editor.project.hasClips {
                 PlaybackBar(playback: preview.playback)
             }
@@ -40,6 +40,9 @@ struct Workspace: View {
         // It is hard to crop a moving picture.
         .onChange(of: editor.croppingFrame) { _, frame in
             if frame != nil { preview.playback.pause() }
+        }
+        .sheet(isPresented: $window.isExporting) {
+            ExportSheet(editor: editor, window: window, playback: preview.playback)
         }
     }
 
