@@ -55,7 +55,7 @@ private extension FrameDrag {
 extension Editor {
     /// Everything until `endDrag` is one undo step.
     public func beginDrag(_ kind: FrameDrag) {
-        endDrag()
+        endGestures()
         if case .resize = kind, selection.count != 1 { return }
         activeDrag = ActiveDrag(
             kind: kind, startRects: Dictionary(uniqueKeysWithValues: selectedFrames.map { ($0.id, $0.rect) }))
@@ -74,9 +74,11 @@ extension Editor {
         snapGuides = snapping.map { activeDrag.guides(for: rects, snapping: $0) } ?? []
     }
 
+    /// Ends dragging frames or a slider.
     public func endDrag() {
-        guard activeDrag != nil else { return }
+        guard activeDrag != nil || spacingDrag != nil else { return }
         activeDrag = nil
+        spacingDrag = nil
         snapGuides = []
         endStep()
     }

@@ -32,7 +32,10 @@ private struct LayoutPicker: ViewModifier {
             .alert(
                 "Remove media from the page?", isPresented: isAsking, presenting: pendingLayout,
                 actions: { layout in
-                    Button("Remove", role: .destructive) { editor.perform(.applyLayout(layout)) }
+                    Button("Remove", role: .destructive) {
+                        editor.endGestures()
+                        editor.perform(.applyLayout(layout))
+                    }
                     Button("Cancel", role: .cancel) {}
                 },
                 message: { layout in
@@ -51,7 +54,7 @@ private struct LayoutPicker: ViewModifier {
 
     /// The popover stays open, so that layouts can be compared quickly.
     private func pick(_ layout: Layout) {
-        editor.endDrag()
+        editor.endGestures()
         if editor.project.mediaLost(by: layout).isEmpty {
             editor.perform(.applyLayout(layout))
         } else {

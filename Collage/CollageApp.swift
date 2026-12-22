@@ -15,6 +15,7 @@ import SwiftUI
             DocumentCommands(documents: appDelegate.documents)
             FileCommands(documents: appDelegate.documents)
             EditCommands()
+            ArrangeCommands()
             ViewCommands()
         }
     }

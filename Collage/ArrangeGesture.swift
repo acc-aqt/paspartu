@@ -4,7 +4,8 @@ import SwiftUI
 
 extension View {
     /// Selects, moves and resizes frames with the pointer. Shift adds to the selection. Holding Command turns snapping
-    /// off, as in Keynote.
+    /// off, as in Keynote. A double-click starts cropping, and dragging then moves the media until the user clicks
+    /// outside its frame.
     func arrangesFrames(
         of editor: Editor, placement: PagePlacement, onPress: @escaping () -> Void
     ) -> some View {
@@ -20,6 +21,7 @@ private struct ArrangeGesture: ViewModifier {
     private enum PressTarget {
         case handle(FrameHandle)
         case frame(selectionAfterClick: Set<Frame.ID>)
+        case croppedMedia
         /// Dragging from here selects by rectangle, in addition to these frames.
         case emptySpace(selected: Set<Frame.ID>)
     }
@@ -83,18 +85,21 @@ private struct ArrangeGesture: ViewModifier {
         switch target {
         case .handle(let handle): editor.beginDrag(.resize(handle))
         case .frame: editor.beginDrag(.move)
+        case .croppedMedia: editor.beginCropGesture(.drag)
         case .emptySpace: break
         }
     }
 
     private func drag(_ press: Press, snaps: Bool) {
         guard press.isDragging else { return }
-        if let rect = press.selectionRect, case .emptySpace(let selected) = press.target {
-            editor.select(framesIn: placement.pageRect(rect), addingTo: selected)
-        } else {
-            editor.drag(
-                by: placement.pageDistance(press.translation),
-                snapDistance: snaps ? placement.pageLength(Self.snapDistance) : nil)
+        let distance = placement.pageDistance(press.translation)
+        switch press.target {
+        case .handle, .frame:
+            editor.drag(by: distance, snapDistance: snaps ? placement.pageLength(Self.snapDistance) : nil)
+        case .croppedMedia:
+            editor.dragMedia(by: distance)
+        case .emptySpace(let selected):
+            if let rect = press.selectionRect { editor.select(framesIn: placement.pageRect(rect), addingTo: selected) }
         }
     }
 
@@ -106,17 +111,36 @@ private struct ArrangeGesture: ViewModifier {
     private func finish() {
         press = nil
         editor.endDrag()
+        editor.endCropGesture(.drag)
+    }
+
+    /// A SwiftUI double tap would also count quick clicks on two different frames.
+    private var isDoubleClick: Bool {
+        guard let event = NSApp.currentEvent, event.type == .leftMouseDown else { return false }
+        return event.clickCount == 2
+    }
+
+    private func isInCroppedFrame(_ point: CGPoint) -> Bool {
+        editor.project.frames.contains {
+            $0.id == editor.croppingFrame && $0.rect.contains(placement.pagePoint(point))
+        }
     }
 
     private func startPress(at point: CGPoint) -> Press {
         onPress()
+        if isInCroppedFrame(point) { return Press(target: .croppedMedia, start: point) }
         if let rect = editor.resizableRect(in: placement), let handle = FrameHandle.handle(at: point, on: rect) {
             return Press(target: .handle(handle), start: point)
         }
+        editor.endCropping()
         let isAdding = NSEvent.modifierFlags.contains(.shift)
         guard let frame = editor.frame(at: placement.pagePoint(point)) else {
             if !isAdding { editor.select([]) }
             return Press(target: .emptySpace(selected: editor.selection), start: point)
+        }
+        if isDoubleClick, !isAdding {
+            editor.beginCropping(frame.id)
+            if editor.croppingFrame != nil { return Press(target: .croppedMedia, start: point) }
         }
         let selection = editor.selectionAfterClick(on: frame.id, togglesFrame: isAdding)
         if !editor.selection.contains(frame.id) { editor.select(selection) }

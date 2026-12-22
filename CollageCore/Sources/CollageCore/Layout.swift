@@ -16,10 +16,14 @@ public enum Layout: String, CaseIterable, Codable, Sendable {
 
     var frameCount: Int { framesPerRow.reduce(0, +) }
 
+    /// Equal rows of equal frames.
+    var rows: [FrameRow] {
+        framesPerRow.map { FrameRow(height: 1, widths: Array(repeating: 1, count: $0)) }
+    }
+
     /// From top to bottom, and from left to right within a row.
     public func frameRects(pageSize: CGSize, margin: CGFloat, gap: CGFloat) -> [CGRect] {
-        let rows = framesPerRow.map { FrameRow(height: 1, widths: Array(repeating: 1, count: $0)) }
-        return RowSpacing(pageSize: pageSize, margin: margin, gap: gap).rects(for: rows).flatMap(\.self)
+        RowSpacing(pageSize: pageSize, margin: margin, gap: gap).rects(for: rows).flatMap(\.self)
     }
 }
 

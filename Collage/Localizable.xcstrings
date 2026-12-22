@@ -224,6 +224,69 @@
     },
     "Unnamed photo" : {
 
+    },
+    "%lld px" : {
+
+    },
+    "Arrange" : {
+
+    },
+    "Background" : {
+
+    },
+    "Bring Forward" : {
+
+    },
+    "Bring to Front" : {
+
+    },
+    "Empty Frame" : {
+
+    },
+    "Frames move with Tidy, Margin and Gap only when they form rows of one or two." : {
+
+    },
+    "Gap" : {
+
+    },
+    "Layers" : {
+
+    },
+    "Make margins, gaps and edges even, and keep the proportions of the frames" : {
+
+    },
+    "Margin" : {
+
+    },
+    "Photo" : {
+
+    },
+    "Rotate" : {
+
+    },
+    "Rotate Clockwise" : {
+
+    },
+    "Rotate Counterclockwise" : {
+
+    },
+    "Send Backward" : {
+
+    },
+    "Send to Back" : {
+
+    },
+    "Show the page settings and the list of layers" : {
+
+    },
+    "Side Panel" : {
+
+    },
+    "Tidy" : {
+
+    },
+    "Turn the selected media 90° clockwise" : {
+
     }
   },
   "version" : "1.0"

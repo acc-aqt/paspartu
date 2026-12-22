@@ -47,7 +47,7 @@ extension Editor {
             }
         }
         if !media.isEmpty {
-            endDrag()
+            endGestures()
             perform(.addMedia(media, onto: target))
         }
         return failures

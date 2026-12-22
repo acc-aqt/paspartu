@@ -24,8 +24,10 @@ struct EditorWindow: View {
             .id(ObjectIdentifier(editor))
             .safeAreaInset(edge: .top, spacing: 0) { AlignmentBar(editor: editor) }
             .frame(minWidth: 420, minHeight: 520)
+            .sidePanel(for: editor)
             .editCommands(for: editor)
-            .toolbar { EditorToolbar(window: window) }
+            .arrangeCommands(for: editor)
+            .toolbar { EditorToolbar(editor: editor, window: window) }
             .layoutPicker(for: editor)
             .photoImport(window: window, importMedia: importMedia)
             .missingMediaAlert(window: window)
