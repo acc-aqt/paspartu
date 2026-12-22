@@ -23,7 +23,10 @@
     "“%@” wasn’t added because its download was cancelled." : {
 
     },
-    "%lld px" : {
+    "%@. A single frame lines up with the page margins or center." : {
+
+    },
+    "%@. Needs three or more selected frames. The outer ones stay." : {
 
     },
     "1× (1080 × 1920)" : {
@@ -53,19 +56,25 @@
     "Adding photos" : {
 
     },
+    "Align Bottom" : {
+
+    },
+    "Align Center" : {
+
+    },
+    "Align Left" : {
+
+    },
+    "Align Middle" : {
+
+    },
+    "Align Right" : {
+
+    },
+    "Align Top" : {
+
+    },
     "Apple Photos" : {
-
-    },
-    "Arrange" : {
-
-    },
-    "Background" : {
-
-    },
-    "Bring Forward" : {
-
-    },
-    "Bring to Front" : {
 
     },
     "Cancel" : {
@@ -92,9 +101,6 @@
     "Duplicate" : {
 
     },
-    "Empty Frame" : {
-
-    },
     "Export" : {
 
     },
@@ -110,12 +116,6 @@
     "Format" : {
 
     },
-    "Frames move with Tidy, Margin and Gap only when they form rows of one or two." : {
-
-    },
-    "Gap" : {
-
-    },
     "It uses format version %lld, and this app supports version %lld. Try a newer version of the app. The project was not changed." : {
       "localizations" : {
         "en" : {
@@ -129,16 +129,7 @@
     "Its project file is missing or can’t be read. If you have a backup, open that instead." : {
 
     },
-    "Layers" : {
-
-    },
     "Layout" : {
-
-    },
-    "Make margins, gaps and edges even, and keep the proportions of the frames" : {
-
-    },
-    "Margin" : {
 
     },
     "Missing files: %lld. Their frames are empty now, and everything else was opened." : {
@@ -162,9 +153,6 @@
     "Open…" : {
 
     },
-    "Photo" : {
-
-    },
     "Redo" : {
 
     },
@@ -180,34 +168,13 @@
     "Replace from Apple Photos…" : {
 
     },
-    "Rotate" : {
-
-    },
-    "Rotate Clockwise" : {
-
-    },
-    "Rotate Counterclockwise" : {
-
-    },
     "Safe Areas (Approximate)" : {
 
     },
     "Save…" : {
 
     },
-    "Send Backward" : {
-
-    },
-    "Send to Back" : {
-
-    },
     "Show roughly where Instagram covers a story. Never exported." : {
-
-    },
-    "Show the page settings and the list of layers" : {
-
-    },
-    "Side Panel" : {
 
     },
     "Size" : {
@@ -217,6 +184,12 @@
 
     },
     "Some media is missing" : {
+
+    },
+    "Space Equally Side by Side" : {
+
+    },
+    "Space Equally Top to Bottom" : {
 
     },
     "Stack of 2" : {
@@ -243,19 +216,76 @@
     "This project was saved in a format that this version of the app can’t open." : {
 
     },
-    "Tidy" : {
-
-    },
     "Two frames above a wide one" : {
-
-    },
-    "Turn the selected media 90° clockwise" : {
 
     },
     "Undo" : {
 
     },
     "Unnamed photo" : {
+
+    },
+    "%lld px" : {
+
+    },
+    "Arrange" : {
+
+    },
+    "Background" : {
+
+    },
+    "Bring Forward" : {
+
+    },
+    "Bring to Front" : {
+
+    },
+    "Empty Frame" : {
+
+    },
+    "Frames move with Tidy, Margin and Gap only when they form rows of one or two." : {
+
+    },
+    "Gap" : {
+
+    },
+    "Layers" : {
+
+    },
+    "Make margins, gaps and edges even, and keep the proportions of the frames" : {
+
+    },
+    "Margin" : {
+
+    },
+    "Photo" : {
+
+    },
+    "Rotate" : {
+
+    },
+    "Rotate Clockwise" : {
+
+    },
+    "Rotate Counterclockwise" : {
+
+    },
+    "Send Backward" : {
+
+    },
+    "Send to Back" : {
+
+    },
+    "Show the page settings and the list of layers" : {
+
+    },
+    "Side Panel" : {
+
+    },
+    "Tidy" : {
+
+    },
+    "Turn the selected media 90° clockwise" : {
 
     }
   },

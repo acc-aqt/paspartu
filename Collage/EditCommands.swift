@@ -2,7 +2,7 @@ import AppKit
 import CollageCore
 import SwiftUI
 
-/// Edit menu. Delete is the standard menu item.
+/// Edit menu. Delete and Select All are the standard menu items.
 ///
 /// The items send commands to whatever has the focus, so a dialog or text field keeps its own undo. They hold no
 /// state, because SwiftUI may refresh menu items only when their menu opens: a shortcut would find Undo still disabled
@@ -40,6 +40,7 @@ extension View {
         onCommand(#selector(EditResponder.undo)) { editor.undo() }
             .onCommand(#selector(EditResponder.redo)) { editor.redo() }
             .onCommand(#selector(EditResponder.duplicateFrames)) { editor.duplicateSelection() }
+            .onCommand(#selector(NSResponder.selectAll)) { editor.selectAll() }
             .onCommand(#selector(EditResponder.rotateClockwise)) { editor.rotateSelection(.clockwise) }
             .onCommand(#selector(EditResponder.rotateCounterclockwise)) { editor.rotateSelection(.counterclockwise) }
             .onDeleteCommand { editor.deleteSelection() }
