@@ -10,6 +10,8 @@ struct SidePanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            PageControls(editor: editor)
+            Divider()
             LayerList(editor: editor)
         }
         .inspectorColumnWidth(min: 200, ideal: 240, max: 360)
@@ -39,6 +41,6 @@ struct SidePanelToggle: View {
 
     var body: some View {
         Toggle("Side Panel", systemImage: "sidebar.trailing", isOn: $isOn)
-            .help("Show the list of layers")
+            .help("Show the page settings and the list of layers")
     }
 }

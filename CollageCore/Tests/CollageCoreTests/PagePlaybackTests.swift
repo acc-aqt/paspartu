@@ -40,23 +40,30 @@ import Testing
         ])
         var item: AVPlayerItem?
         var lastPage: CVPixelBuffer?
-        for _ in 0..<1000 {
-            if item !== playback.player?.currentItem {
+        for attempt in 1...1000 {
+            // An output added to a paused player sometimes gets nothing until it is added again. Player layers do.
+            let isStuck = lastPage == nil && attempt.isMultiple(of: 50)
+            if item !== playback.player?.currentItem || isStuck {
                 item?.remove(output)
                 item = playback.player?.currentItem
                 item?.add(output)
+                lastPage = nil
             }
             if let item, let page = output.copyPixelBuffer(forItemTime: item.currentTime(), itemTimeForDisplay: nil),
                page !== lastPage {
                 lastPage = page
                 let pixels = try Pixels(page)
                 shown = [360, 960, 1560].map { pixels[540, $0] }
-                if zip(shown, colors).allSatisfy({ $0.isClose(to: $1) }) { break }
+                if matches(shown, colors) { break }
             }
             try await Task.sleep(for: .milliseconds(5))
         }
         item?.remove(output)
-        #expect(zip(shown, colors).allSatisfy { $0.isClose(to: $1) }, "\(shown)", sourceLocation: sourceLocation)
+        #expect(matches(shown, colors), "\(shown)", sourceLocation: sourceLocation)
+    }
+
+    private func matches(_ shown: [RGB], _ expected: [RGB]) -> Bool {
+        !shown.isEmpty && zip(shown, expected).allSatisfy { $0.isClose(to: $1) }
     }
 
     private static let empty = RGB(red: 230, green: 230, blue: 230)

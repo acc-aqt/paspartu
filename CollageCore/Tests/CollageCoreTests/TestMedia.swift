@@ -60,14 +60,21 @@ final class TestFolder: Sendable {
 
         let file = url.appending(path: name)
         let type = try #require(UTType(filenameExtension: file.pathExtension))
-        let destination = try #require(CGImageDestinationCreateWithURL(file as CFURL, type.identifier as CFString, 1, nil))
         var properties: [CFString: Any] = [
             kCGImagePropertyOrientation: orientation.rawValue,
             kCGImageDestinationLossyCompressionQuality: 1,
         ]
         if let contentIdentifier { properties[kCGImagePropertyMakerAppleDictionary] = ["17": contentIdentifier] }
-        CGImageDestinationAddImage(destination, try #require(context.makeImage()), properties as CFDictionary)
-        try #require(CGImageDestinationFinalize(destination))
+        let image = try #require(context.makeImage())
+        // The system's HEIC encoder can be busy while other tests write clips.
+        let isWritten = (0..<10).contains { attempt in
+            if attempt > 0 { Thread.sleep(forTimeInterval: 0.1) }
+            guard let destination = CGImageDestinationCreateWithURL(
+                file as CFURL, type.identifier as CFString, 1, nil) else { return false }
+            CGImageDestinationAddImage(destination, image, properties as CFDictionary)
+            return CGImageDestinationFinalize(destination)
+        }
+        try #require(isWritten)
         return file
     }
 
