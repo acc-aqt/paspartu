@@ -23,11 +23,15 @@ struct PageView: View {
                     .frame(width: placement.rect.width, height: placement.rect.height)
                     .offset(x: placement.rect.minX, y: placement.rect.minY)
             }
-            ForEach(editor.project.frames) { frame in
-                if isEmptyAndUncovered(frame) {
-                    EmptyFrameHint(rect: placement.viewRect(frame.rect))
+            ZStack(alignment: .topLeading) {
+                ForEach(editor.project.frames) { frame in
+                    if isEmptyAndUncovered(frame) {
+                        EmptyFrameHint(rect: placement.viewRect(frame.rect))
+                    }
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .clipShape(PageShape(rect: placement.rect))
         }
         .onChange(of: Request(project: editor.project, scale: placement.scale * displayScale), initial: true) { _, new in
             preview.show(new.project, scale: new.scale)
@@ -45,6 +49,12 @@ struct PageView: View {
     }
 }
 
+nonisolated private struct PageShape: Shape {
+    let rect: CGRect
+
+    func path(in _: CGRect) -> Path { Path(rect) }
+}
+
 private struct EmptyFrameHint: View {
     let rect: CGRect
 
@@ -57,6 +67,7 @@ private struct EmptyFrameHint: View {
         }
         .foregroundStyle(Color(white: 0.4))
         .frame(width: rect.width, height: rect.height)
+        .clipped()
         .offset(x: rect.minX, y: rect.minY)
         .allowsHitTesting(false)
         .accessibilityElement(children: .combine)
