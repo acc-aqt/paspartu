@@ -6,7 +6,7 @@ import Observation
 /// The page as the editor shows it. Decoding and drawing happen in the background; while one picture is being made,
 /// newer requests replace older ones, so the preview keeps up during a drag.
 @MainActor @Observable public final class PagePreview {
-    /// The page while it has no clips.
+    /// The page while it is not played: without clips, or with clips at a `clipTime`.
     public private(set) var image: CGImage?
     /// False while `image` still lacks media that is being decoded or can't be read.
     public private(set) var showsAllMedia = false
@@ -90,7 +90,7 @@ import Observation
 
     /// Keeps the player and its clips, which would take too long to replace at every step of a drag.
     private func showTrimPoint(_ trim: ActiveTrim, of request: Request, on rendition: Rendition) async {
-        guard let frame = request.project.frames.first(where: { $0.id == trim.frame }), let media = frame.media,
+        guard let frame = request.project.frame(withID: trim.frame), let media = frame.media,
               let picture = try? await mediaStore.trimPicture(
                 of: media, at: trim.edge, longestSide: frame.longestMediaSide(of: media, scale: request.scale))
         else { return }

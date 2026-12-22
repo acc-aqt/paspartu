@@ -116,7 +116,7 @@ struct ExportSheet: View {
         } catch is CancellationError {
             return
         } catch {
-            failure = ExportFailure(isVideo: kind == .video, error: error)
+            failure = ExportFailure(kind: kind, error: error)
         }
     }
 }

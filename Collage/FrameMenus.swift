@@ -4,8 +4,8 @@ import SwiftUI
 /// The context menu of every frame.
 struct FrameMenus: View {
     let editor: Editor
+    let window: WindowState
     let placement: PagePlacement
-    let chooseFromApplePhotos: (ImportTarget) -> Void
 
     var body: some View {
         ForEach(editor.project.frames) { frame in
@@ -17,7 +17,7 @@ struct FrameMenus: View {
                         Button("Crop") { editor.beginCropping(frame.id) }
                     }
                     Button(frame.media == nil ? "Add from Apple Photos…" : "Replace from Apple Photos…") {
-                        chooseFromApplePhotos(.frame(frame.id))
+                        window.applePhotosTarget = .frame(frame.id)
                     }
                 }
                 .frame(width: rect.width, height: rect.height)

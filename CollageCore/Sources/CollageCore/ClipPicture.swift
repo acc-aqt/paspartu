@@ -6,7 +6,7 @@ extension MediaStore {
         guard let clip = media.clip else { throw ImportError.unsupportedFormat }
         var media = media
         media.clip?.endBehavior = .holdLastFrame
-        let time = edge == .start ? 0 : clip.trimmedDuration + 1 / Double(Project.framesPerSecond)
+        let time = edge == .start ? 0 : clip.trimmedDuration + Project.videoFrameLength
         return try await picture(of: media, at: time, longestSide: longestSide)
     }
 
@@ -20,7 +20,7 @@ extension MediaStore {
     private func clipPicture(of media: Media, at time: TimeInterval, longestSide: CGFloat) async throws -> CGImage {
         var project = Project(showingOnly: media, longestSide: longestSide)
         // Just long enough, so that the clip loops or holds its last frame like on the page.
-        project.durationOverride = time + 1 / Double(Project.framesPerSecond)
+        project.durationOverride = time + Project.videoFrameLength
         let rendition = try await Rendition.make(project, photos: [:], mediaStore: self, for: .export)
         return try await rendition.still(at: time)
     }

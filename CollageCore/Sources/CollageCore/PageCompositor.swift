@@ -89,7 +89,7 @@ final class PageCompositor: NSObject, AVVideoCompositing, @unchecked Sendable {
         _ content: PageContent
     ) throws -> CVPixelBuffer {
         guard let source = request.sourceFrame(byTrackID: trackID) else {
-            throw ExportError.unreadableMedia(name: content.project.frames.first { $0.id == frameID }?.media?.name)
+            throw ExportError.unreadableMedia(name: content.project.frame(withID: frameID)?.media?.name)
         }
         return try converter.sdr(source)
     }

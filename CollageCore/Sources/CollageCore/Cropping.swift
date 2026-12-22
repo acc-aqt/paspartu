@@ -16,7 +16,7 @@ struct ActiveCropGesture {
 extension Editor {
     /// Does nothing for an empty frame.
     public func beginCropping(_ id: Frame.ID) {
-        guard id != croppingFrame, project.frames.contains(where: { $0.id == id && $0.media != nil }) else { return }
+        guard id != croppingFrame, project.frame(withID: id)?.media != nil else { return }
         endStep()
         select([id])
         croppingFrame = id
@@ -63,7 +63,7 @@ extension Project {
     /// A page of the size of `area` that shows all of a frame's media, where its crop puts it. `area` is in page
     /// pixels. The editor uses it to show the hidden parts while cropping.
     public func showingWholeMedia(of id: Frame.ID, in area: CGRect) -> Project? {
-        guard var frame = frames.first(where: { $0.id == id }), let media = frame.media else { return nil }
+        guard var frame = frame(withID: id), let media = frame.media else { return nil }
         frame.rect = frame.crop.mediaRect(for: media.pixelSize, in: frame.rect)
             .offsetBy(dx: -area.minX, dy: -area.minY)
         let rotation = frame.crop.rotation

@@ -6,15 +6,15 @@ struct ClipSoundControls: View {
     let editor: Editor
 
     var body: some View {
-        if let (id, clip) = selectedClip {
+        if let frame = editor.singleSelectedFrame, let clip = frame.media?.clip {
             Divider()
             VStack(alignment: .leading, spacing: 8) {
                 Text("Sound")
                     .font(.headline)
                 if clip.hasSound {
-                    MuteToggle(id: id, clip: clip, editor: editor)
-                    VolumeSlider(id: id, clip: clip, editor: editor)
-                        .id(id)
+                    MuteToggle(id: frame.id, clip: clip, editor: editor)
+                    VolumeSlider(id: frame.id, clip: clip, editor: editor)
+                        .id(frame.id)
                         .disabled(clip.isMuted)
                 } else {
                     Label("This clip has no sound.", systemImage: "speaker.slash")
@@ -25,14 +25,6 @@ struct ClipSoundControls: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
         }
-    }
-
-    private var selectedClip: (Frame.ID, Clip)? {
-        guard editor.selection.count == 1,
-              let frame = editor.project.frames.first(where: { editor.selection.contains($0.id) }),
-              let clip = frame.media?.clip
-        else { return nil }
-        return (frame.id, clip)
     }
 }
 
@@ -66,7 +58,7 @@ private struct VolumeSlider: View {
                     .foregroundStyle(.secondary)
             }
             .accessibilityHidden(true)
-            Slider(value: Binding { clip.volume } set: { editor.perform(.setVolume(id, $0), in: dragStep) }, in: 0...1) {
+            Slider(value: volume, in: 0...1) {
                 Text("Volume")
             } onEditingChanged: { isEditing in
                 if isEditing { dragStep = editor.beginStep() } else { endDrag() }
@@ -77,6 +69,10 @@ private struct VolumeSlider: View {
         }
         // The clip can be deleted or deselected with the keyboard during a drag.
         .onDisappear(perform: endDrag)
+    }
+
+    private var volume: Binding<Double> {
+        Binding { clip.volume } set: { editor.perform(.setVolume(id, $0), in: dragStep) }
     }
 
     private func endDrag() {

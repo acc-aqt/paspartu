@@ -8,7 +8,6 @@ struct Workspace: View {
     @Bindable var window: WindowState
     let importMedia: ([URL], ImportTarget) -> Void
     let receiveMedia: (MediaTransfer, ImportTarget) -> Void
-    let chooseFromApplePhotos: (ImportTarget) -> Void
 
     @AppStorage(SafeAreas.visibilityKey) private var showsSafeAreas = false
     @State private var preview: PagePreview
@@ -19,14 +18,12 @@ struct Workspace: View {
 
     init(
         editor: Editor, window: WindowState, importMedia: @escaping ([URL], ImportTarget) -> Void,
-        receiveMedia: @escaping (MediaTransfer, ImportTarget) -> Void,
-        chooseFromApplePhotos: @escaping (ImportTarget) -> Void
+        receiveMedia: @escaping (MediaTransfer, ImportTarget) -> Void
     ) {
         self.editor = editor
         self.window = window
         self.importMedia = importMedia
         self.receiveMedia = receiveMedia
-        self.chooseFromApplePhotos = chooseFromApplePhotos
         _preview = State(initialValue: PagePreview(mediaStore: editor.mediaStore))
     }
 
@@ -60,7 +57,7 @@ struct Workspace: View {
             ZStack(alignment: .topLeading) {
                 Color(white: 0.13)
                 PageView(editor: editor, preview: preview, placement: page)
-                FrameMenus(editor: editor, placement: page, chooseFromApplePhotos: chooseFromApplePhotos)
+                FrameMenus(editor: editor, window: window, placement: page)
                 if showsSafeAreas {
                     SafeAreasOverlay(page: page.rect)
                 }
@@ -100,7 +97,7 @@ private struct DropHighlight: View {
 
     private func pageRect(of target: ImportTarget) -> CGRect {
         switch target {
-        case .frame(let id): project.frames.first { $0.id == id }?.rect ?? .zero
+        case .frame(let id): project.frame(withID: id)?.rect ?? .zero
         case .page: CGRect(origin: .zero, size: project.pageSize)
         }
     }

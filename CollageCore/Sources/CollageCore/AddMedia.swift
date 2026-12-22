@@ -14,7 +14,7 @@ extension Project {
         var waiting = media[...]
         if media.count > 1, isUntouched {
             apply(Self.stack(for: media.count))
-        } else if case .frame(let id) = target, let frame = frames.first(where: { $0.id == id }),
+        } else if case .frame(let id) = target, let frame = frame(withID: id),
                   frame.media == nil || fileCount == 1, let first = waiting.popFirst() {
             place(first, in: id)
         }
@@ -39,7 +39,7 @@ extension Project {
 
     /// The frame keeps its position and size.
     private mutating func place(_ media: Media, in id: Frame.ID) {
-        let media = withStartingSettings(media, replacing: frames.first { $0.id == id }?.media)
+        let media = withStartingSettings(media, replacing: frame(withID: id)?.media)
         updateFrame(id) { frame in
             frame.media = media
             frame.crop = Crop()

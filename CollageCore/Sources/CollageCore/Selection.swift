@@ -6,7 +6,7 @@ extension Editor {
     public func select(_ frames: Set<Frame.ID>) {
         selection = frames.intersection(project.frames.map(\.id))
         guard let croppingFrame else { return }
-        let hasMedia = project.frames.contains { $0.id == croppingFrame && $0.media != nil }
+        let hasMedia = project.frame(withID: croppingFrame)?.media != nil
         if selection != [croppingFrame] || !hasMedia { endCropping() }
     }
 
@@ -25,6 +25,11 @@ extension Editor {
         let visible = rect.intersection(CGRect(origin: .zero, size: project.pageSize))
         let touched = project.frames.filter { $0.rect.intersects(visible) }.map(\.id)
         select(others.union(touched))
+    }
+
+    /// The selected frame if it is the only one.
+    public var singleSelectedFrame: Frame? {
+        selection.count == 1 ? selection.first.flatMap(project.frame(withID:)) : nil
     }
 
     /// From back to front.

@@ -121,9 +121,8 @@ private struct ArrangeGesture: ViewModifier {
     }
 
     private func isInCroppedFrame(_ point: CGPoint) -> Bool {
-        editor.project.frames.contains {
-            $0.id == editor.croppingFrame && $0.rect.contains(placement.pagePoint(point))
-        }
+        guard let frame = editor.croppingFrame.flatMap(editor.project.frame(withID:)) else { return false }
+        return frame.rect.contains(placement.pagePoint(point))
     }
 
     private func startPress(at point: CGPoint) -> Press {

@@ -78,6 +78,7 @@ import Synchronization
     // MARK: - Reading
 
     nonisolated override func read(from url: URL, ofType typeName: String) throws {
+        // AppKit reads on the main thread unless `canConcurrentlyReadDocuments` says otherwise.
         try MainActor.assumeIsolated {
             // The empty project this document started with must not count as a user of the package.
             if windowControllers.isEmpty { use(Editor()) }

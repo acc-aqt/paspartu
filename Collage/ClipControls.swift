@@ -6,7 +6,7 @@ struct ClipControls: View {
     let editor: Editor
 
     var body: some View {
-        if let frame = selectedFrame, let clip = frame.media?.clip {
+        if let frame = editor.singleSelectedFrame, let clip = frame.media?.clip {
             Divider()
             VStack(alignment: .leading, spacing: 12) {
                 Text("Clip")
@@ -21,11 +21,6 @@ struct ClipControls: View {
             .padding()
             .id(frame.id)
         }
-    }
-
-    private var selectedFrame: Frame? {
-        guard editor.selection.count == 1 else { return nil }
-        return editor.project.frames.first { editor.selection.contains($0.id) }
     }
 
     private func endBehavior(of frame: Frame.ID, _ clip: Clip) -> Binding<EndBehavior> {

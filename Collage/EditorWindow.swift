@@ -39,9 +39,7 @@ struct EditorWindow: View {
     @Bindable var window: WindowState
 
     var body: some View {
-        Workspace(
-            editor: editor, window: window, importMedia: importMedia, receiveMedia: receiveMedia,
-            chooseFromApplePhotos: { window.applePhotosTarget = $0 })
+        Workspace(editor: editor, window: window, importMedia: importMedia, receiveMedia: receiveMedia)
             .id(ObjectIdentifier(editor))
             .safeAreaInset(edge: .top, spacing: 0) { AlignmentBar(editor: editor) }
             .frame(minWidth: 420, minHeight: 520)
