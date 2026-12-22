@@ -64,13 +64,15 @@ struct VideoExport: Sendable {
     }
 
     private func encode(to file: URL) async throws {
-        let reader = try AVAssetReader(asset: rendition.composition)
+        let composition = try await rendition.composition.withSoundTrack(
+            silence: file.deletingLastPathComponent().appending(path: "silence.caf"))
+        let reader = try AVAssetReader(asset: composition)
         let writer = try AVAssetWriter(outputURL: file, fileType: .mp4)
         writer.shouldOptimizeForNetworkUse = true
-        var tracks = [Track(from: try await videoOutput(), of: reader, to: videoInput(), of: writer, progress: progress)]
-        if let output = try await soundOutput() {
-            tracks.append(Track(from: output, of: reader, to: soundInput(), of: writer))
-        }
+        let tracks = [
+            Track(from: videoOutput(of: composition), of: reader, to: videoInput(), of: writer, progress: progress),
+            Track(from: soundOutput(of: composition), of: reader, to: soundInput(), of: writer),
+        ]
         do {
             try reader.start()
             try writer.start()
@@ -90,20 +92,18 @@ struct VideoExport: Sendable {
         if let error = writer.error { throw error }
     }
 
-    private func videoOutput() async throws -> AVAssetReaderOutput {
+    private func videoOutput(of composition: AVComposition) -> AVAssetReaderOutput {
         let output = AVAssetReaderVideoCompositionOutput(
-            videoTracks: try await rendition.composition.loadTracks(withMediaType: .video),
+            videoTracks: composition.tracks(withMediaType: .video),
             videoSettings: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA])
         output.videoComposition = rendition.videoComposition
         output.alwaysCopiesSampleData = false
         return output
     }
 
-    /// All sound mixed together, or nil if no clip has any.
-    private func soundOutput() async throws -> AVAssetReaderOutput? {
-        let tracks = try await rendition.composition.loadTracks(withMediaType: .audio)
-        guard !tracks.isEmpty else { return nil }
-        let output = AVAssetReaderAudioMixOutput(audioTracks: tracks, audioSettings: [
+    /// All sound mixed together.
+    private func soundOutput(of composition: AVComposition) -> AVAssetReaderOutput {
+        let output = AVAssetReaderAudioMixOutput(audioTracks: composition.tracks(withMediaType: .audio), audioSettings: [
             AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: 48_000, AVNumberOfChannelsKey: 2,
             AVLinearPCMBitDepthKey: 16, AVLinearPCMIsFloatKey: false,
             AVLinearPCMIsBigEndianKey: false, AVLinearPCMIsNonInterleaved: false,

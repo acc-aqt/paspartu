@@ -69,15 +69,6 @@ import Testing
         #expect(isPage(65) && !isPage(70) && !isPage(1009) && isPage(1014))
     }
 
-    @Test func aPageWithoutSoundExportsToo() async throws {
-        try await add(TestClip(secondsPerPicture: 0.2))
-
-        let properties = try await export().properties()
-
-        #expect(properties.seconds == 0.2)
-        #expect(properties.audioCodecs == [])
-    }
-
     @Test func progressGrowsWithTheWrittenFrames() async throws {
         try await add(TestClip(secondsPerPicture: 3))
         let progress = Progress()

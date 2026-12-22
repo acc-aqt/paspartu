@@ -32,6 +32,10 @@ private struct LayerRow: View {
             name
                 .lineLimit(1)
                 .truncationMode(.middle)
+            if let clip = frame.media?.clip, clip.hasSound {
+                Spacer(minLength: 0)
+                SoundIndicator(isAudible: clip.isAudible)
+            }
         }
         .accessibilityElement(children: .combine)
     }
@@ -39,6 +43,18 @@ private struct LayerRow: View {
     private var name: Text {
         guard let media = frame.media else { return Text("Empty Frame").foregroundStyle(.secondary) }
         return media.name.map { Text(verbatim: $0) } ?? Text(media.clip == nil ? "Photo" : "Clip")
+    }
+}
+
+/// Tells which clips are heard. Clips without sound have none.
+private struct SoundIndicator: View {
+    let isAudible: Bool
+
+    var body: some View {
+        Image(systemName: isAudible ? "speaker.wave.2.fill" : "speaker.slash")
+            .foregroundStyle(isAudible ? .primary : .tertiary)
+            .help(isAudible ? "This clip is heard" : "This clip is muted")
+            .accessibilityLabel(isAudible ? "Sound on" : "Muted")
     }
 }
 

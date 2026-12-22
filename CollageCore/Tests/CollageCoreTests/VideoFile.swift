@@ -79,12 +79,12 @@ struct VideoFile {
         return try Pixels(try await generator.image(at: CMTime(seconds: seconds, preferredTimescale: 600)).image)
     }
 
-    /// Mono samples from -1 to 1 at 48 kHz.
-    func sound() async throws -> [Float] {
+    /// Samples of the left or right channel at 48 kHz, where 1 is the loudest a file can hold.
+    func sound(isRight: Bool = false) async throws -> [Float] {
         let reader = try AVAssetReader(asset: asset)
         let track = try #require(try await asset.loadTracks(withMediaType: .audio).first)
         let output = AVAssetReaderTrackOutput(track: track, outputSettings: [
-            AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: 48_000, AVNumberOfChannelsKey: 1,
+            AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: 48_000, AVNumberOfChannelsKey: 2,
             AVLinearPCMBitDepthKey: 32, AVLinearPCMIsFloatKey: true,
             AVLinearPCMIsBigEndianKey: false, AVLinearPCMIsNonInterleaved: false,
         ])
@@ -95,7 +95,7 @@ struct VideoFile {
             guard let block = sample.dataBuffer else { continue }
             samples += try block.dataBytes().withUnsafeBytes { Array($0.bindMemory(to: Float.self)) }
         }
-        return samples
+        return stride(from: isRight ? 1 : 0, to: samples.count, by: 2).map { samples[$0] }
     }
 
     /// When the sound starts for the last time, in seconds.

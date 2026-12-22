@@ -110,6 +110,9 @@
     "Clip" : {
 
     },
+    "Clips that are too loud together are all played more quietly, so that they don’t distort" : {
+
+    },
     "Close" : {
 
     },
@@ -187,6 +190,12 @@
 
     },
     "MP4, 1080 × 1920, %@" : {
+
+    },
+    "Mute" : {
+
+    },
+    "Muted" : {
 
     },
     "New" : {
@@ -273,6 +282,12 @@
     "Some media is missing" : {
 
     },
+    "Sound" : {
+
+    },
+    "Sound on" : {
+
+    },
     "Space Equally Side by Side" : {
 
     },
@@ -303,6 +318,15 @@
     "There isn’t enough free space on the disk. Make room and try again." : {
 
     },
+    "This clip has no sound." : {
+
+    },
+    "This clip is heard" : {
+
+    },
+    "This clip is muted" : {
+
+    },
     "This layout has fewer frames. The last %lld photos or clips on the page will be removed." : {
 
     },
@@ -328,6 +352,9 @@
 
     },
     "Unnamed file" : {
+
+    },
+    "Volume" : {
 
     }
   },

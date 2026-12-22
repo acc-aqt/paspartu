@@ -20,6 +20,9 @@ struct TestSound {
     var start = 0.0
     var seconds: Double
     var channels: AVAudioChannelCount = 1
+    var frequency = 440.0
+    /// 1 is the loudest a file can hold.
+    var level = 0.25
 }
 
 struct TestClip {
@@ -159,7 +162,7 @@ extension TestFolder {
         } ?? AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 48_000, channels: sound.channels, interleaved: true))
         let count = Int(48_000 * sound.seconds)
         let samples = (0..<count).flatMap { index -> [Int16] in
-            let value = 8_000 * sin(Double(index) * 2 * .pi * 440 / 48_000)
+            let value = 32_767 * sound.level * sin(Double(index) * 2 * .pi * sound.frequency / 48_000)
             return Array(repeating: Int16(value), count: Int(sound.channels))
         }
         let bytes = samples.count * 2
