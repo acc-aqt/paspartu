@@ -27,6 +27,7 @@ struct Workspace: View {
                     SafeAreasOverlay(page: page.rect)
                 }
                 SelectionOverlay(editor: editor, placement: page)
+                SnapGuidesOverlay(guides: editor.snapGuides, placement: page)
                 DropHighlight(project: editor.project, target: dropTarget, placement: page)
             }
             .arrangesFrames(of: editor, placement: page) { isFocused = true }
@@ -37,6 +38,7 @@ struct Workspace: View {
         .focusable()
         .focusEffectDisabled()
         .focused($isFocused)
+        .nudgesFrames(of: editor)
         .defaultFocus($isFocused, true)
     }
 }

@@ -17,6 +17,15 @@ public enum FrameHandle: CaseIterable, Sendable {
         case .left: CGPoint(x: 0, y: 0.5)
         }
     }
+
+    /// The edge this handle moves along an axis, if any.
+    func anchors(along axis: PageAxis) -> [SnapAnchor] {
+        switch axis == .x ? position.x : position.y {
+        case 0: [.start]
+        case 1: [.end]
+        default: []
+        }
+    }
 }
 
 extension CGRect {
@@ -33,6 +42,33 @@ extension CGRect {
         case .bottom: movingBottomEdge(to: (maxY + translation.height).rounded())
         case .topLeft, .topRight, .bottomLeft, .bottomRight: scaled(by: handle, translation: translation)
         }
+    }
+
+    /// The rectangle after the edge or corner that a handle moves has snapped.
+    func snapped(by handle: FrameHandle, to snapping: Snapping) -> CGRect {
+        let horizontal = snapping.shift(of: self, anchors: handle.anchors(along: .x), along: .x)
+        let vertical = snapping.shift(of: self, anchors: handle.anchors(along: .y), along: .y)
+        return switch handle {
+        case .left: movingLeftEdge(to: minX + (horizontal ?? 0))
+        case .right: movingRightEdge(to: maxX + (horizontal ?? 0))
+        case .top: movingTopEdge(to: minY + (vertical ?? 0))
+        case .bottom: movingBottomEdge(to: maxY + (vertical ?? 0))
+        case .topLeft, .topRight, .bottomLeft, .bottomRight:
+            cornerSnapped(by: handle, horizontal: horizontal, vertical: vertical, within: snapping.distance)
+        }
+    }
+
+    /// Both edges at a corner move together, so only the axis that needs less scaling snaps.
+    private func cornerSnapped(
+        by corner: FrameHandle, horizontal: CGFloat?, vertical: CGFloat?, within distance: CGFloat
+    ) -> CGRect {
+        let growths = [
+            horizontal.map { $0 * (2 * corner.position.x - 1) / width },
+            vertical.map { $0 * (2 * corner.position.y - 1) / height },
+        ].compactMap { $0 }
+        // The other edge must not jump further than the snap distance either.
+        let reachable = growths.filter { abs($0) * max(width, height) <= distance }
+        return scaled(by: corner, to: 1 + (reachable.min { abs($0) < abs($1) } ?? 0))
     }
 
     private func movingLeftEdge(to x: CGFloat) -> CGRect {
@@ -60,7 +96,12 @@ extension CGRect {
         // The point on the diagonal that is closest to the pointer.
         let growth = (translation.width * diagonal.dx + translation.height * diagonal.dy)
             / (diagonal.dx * diagonal.dx + diagonal.dy * diagonal.dy)
-        let scale = max(1 + growth, Self.shortestSide / min(width, height))
+        return scaled(by: corner, to: 1 + growth)
+    }
+
+    private func scaled(by corner: FrameHandle, to requestedScale: CGFloat) -> CGRect {
+        let fixed = CGPoint(x: 1 - corner.position.x, y: 1 - corner.position.y)
+        let scale = max(requestedScale, Self.shortestSide / min(width, height))
         let size = CGSize(width: width * scale, height: height * scale)
         return CGRect(
             x: minX + fixed.x * (width - size.width), y: minY + fixed.y * (height - size.height),

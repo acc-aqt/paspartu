@@ -9,9 +9,13 @@ import Observation
     }
     /// The frames that editing commands work on. Not saved, and not part of the undo history.
     public internal(set) var selection: Set<Frame.ID> = []
+    /// What the current drag lines up with. Empty when nothing is dragged.
+    public internal(set) var snapGuides: [SnapGuide] = []
     @ObservationIgnored public let mediaStore: MediaStore
     private(set) var history = History()
     @ObservationIgnored var activeDrag: ActiveDrag?
+    /// The project right after the last nudge. A held key continues that step only if nothing else changed since.
+    @ObservationIgnored var lastNudge: Project?
 
     public init(project: Project = Project(), mediaStore: MediaStore = .temporary()) {
         self.project = project
@@ -24,10 +28,14 @@ import Observation
 
     /// Applies several actions as one undo step.
     public func perform(_ actions: [EditAction]) {
+        perform(actions, joiningLastStep: false)
+    }
+
+    func perform(_ actions: [EditAction], joiningLastStep: Bool) {
         var changed = project
         for action in actions { changed.apply(action) }
         guard changed != project else { return }
-        history.record(from: project, to: changed)
+        if !joiningLastStep { history.record(from: project, to: changed) }
         project = changed
     }
 
