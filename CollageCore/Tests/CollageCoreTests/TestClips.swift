@@ -39,6 +39,17 @@ extension TestFolder {
     /// Frames are spaced irregularly between 24 and 30 fps, like iPhone clips.
     func clip(_ name: String, _ clip: TestClip = TestClip()) async throws -> URL {
         let file = url.appending(path: name)
+        // The system's encoder can refuse work while other tests keep it busy.
+        for _ in 0..<5 {
+            if (try? await write(clip, to: file)) != nil { return file }
+            try? FileManager.default.removeItem(at: file)
+            try await Task.sleep(for: .milliseconds(200))
+        }
+        try await write(clip, to: file)
+        return file
+    }
+
+    private func write(_ clip: TestClip, to file: URL) async throws {
         let writer = try AVAssetWriter(outputURL: file, fileType: file.pathExtension.lowercased() == "mp4" ? .mp4 : .mov)
         if let identifier = clip.contentIdentifier { writer.metadata = [contentIdentifierItem(identifier)] }
         let isTurned = clip.rotation % 180 != 0
@@ -55,10 +66,10 @@ extension TestFolder {
             AVAssetWriterInput(mediaType: .audio, outputSettings: sound.settings)
         }
         if let audio { writer.add(audio) }
-        try #require(writer.startWriting())
+        guard writer.startWriting() else { throw writer.error ?? CocoaError(.fileWriteUnknown) }
         writer.startSession(atSourceTime: .zero)
         if let audio, let sound = clip.sound {
-            #expect(audio.append(try sine(sound)))
+            guard audio.append(try sine(sound)) else { throw writer.error ?? CocoaError(.fileWriteUnknown) }
             audio.markAsFinished()
         }
 
@@ -71,11 +82,13 @@ extension TestFolder {
             let picture = clip.pictures[Int(time.seconds / clip.secondsPerPicture)]
             let image = storedImage(picture, clip: clip)
             var buffer: CVPixelBuffer?
-            CVPixelBufferPoolCreatePixelBuffer(nil, try #require(adaptor.pixelBufferPool), &buffer)
-            let output = try #require(buffer)
+            if let pool = adaptor.pixelBufferPool { CVPixelBufferPoolCreatePixelBuffer(nil, pool, &buffer) }
+            guard let output = buffer else { throw CocoaError(.fileWriteUnknown) }
             context.render(image, to: output, bounds: CGRect(origin: .zero, size: stored), colorSpace: colorSpace)
             while !video.isReadyForMoreMediaData { try await Task.sleep(for: .milliseconds(1)) }
-            try #require(adaptor.append(output, withPresentationTime: time))
+            guard adaptor.append(output, withPresentationTime: time) else {
+                throw writer.error ?? CocoaError(.fileWriteUnknown)
+            }
             time = time + CMTime(value: index.isMultiple(of: 2) ? 20 : 25, timescale: 600)
             index += 1
         }
@@ -83,7 +96,6 @@ extension TestFolder {
         writer.endSession(atSourceTime: CMTime(seconds: max(duration, clip.sound?.end ?? 0), preferredTimescale: 600))
         await writer.finishWriting()
         if let error = writer.error { throw error }
-        return file
     }
 
     private func videoSettings(_ clip: TestClip, stored: CGSize) -> [String: Any] {

@@ -35,16 +35,21 @@ import Testing
     /// Waits until the frames show these colors.
     private func expectPage(_ colors: [RGB], _ sourceLocation: SourceLocation = #_sourceLocation) async throws {
         var shown: [RGB] = []
-        let output = AVPlayerItemVideoOutput(pixelBufferAttributes: [
-            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
-        ])
+        func makeOutput() -> AVPlayerItemVideoOutput {
+            AVPlayerItemVideoOutput(pixelBufferAttributes: [
+                kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+            ])
+        }
+        var output = makeOutput()
         var item: AVPlayerItem?
         var lastPage: CVPixelBuffer?
         for attempt in 1...1000 {
-            // An output added to a paused player sometimes gets nothing until it is added again. Player layers do.
+            // An output added to a paused player sometimes never gets the picture, but a new one does. Player layers
+            // don't have this problem.
             let isStuck = lastPage == nil && attempt.isMultiple(of: 50)
             if item !== playback.player?.currentItem || isStuck {
                 item?.remove(output)
+                output = makeOutput()
                 item = playback.player?.currentItem
                 item?.add(output)
                 lastPage = nil
@@ -174,8 +179,10 @@ import Testing
 
         await add(try folder.photo("a.png", color: .green), to: 0)
 
-        try await wait("still page") { playback.player == nil }
-        #expect(try Pixels(try #require(preview.image))[270, 180].isClose(to: .green))
+        try await wait("still page") {
+            guard playback.player == nil, let image = preview.image else { return false }
+            return try Pixels(image)[270, 180].isClose(to: .green)
+        }
         #expect(playback.duration == 0)
     }
 
