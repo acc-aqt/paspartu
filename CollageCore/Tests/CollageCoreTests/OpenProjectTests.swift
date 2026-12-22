@@ -50,6 +50,15 @@ import Testing
         #expect(throws: ProjectPackageError.damaged) { try ProjectPackage.open(package) }
     }
 
+    @Test func aProjectSavedBeforeMediaCouldRotateStillOpens() throws {
+        let old = try String(contentsOf: projectFile, encoding: .utf8)
+        let withoutRotation = old.replacing(/"rotation" : 0,\s*/, with: "")
+        try #require(withoutRotation != old)
+        try withoutRotation.write(to: projectFile, atomically: true, encoding: .utf8)
+
+        #expect(try ProjectPackage.open(package).project == editor.project)
+    }
+
     @Test(arguments: ["../project.json", "/etc/hosts", "..", "", ".hidden"])
     func mediaNamesThatPointOutsideThePackageAreReportedAsDamaged(name: String) throws {
         let file = try #require(editor.project.frames[0].media).file

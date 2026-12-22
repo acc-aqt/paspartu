@@ -18,6 +18,11 @@ struct EditCommands: Commands {
         CommandGroup(after: .pasteboard) {
             Button("Duplicate") { send(#selector(EditResponder.duplicateFrames)) }
                 .keyboardShortcut("d")
+            Divider()
+            Button("Rotate Clockwise") { send(#selector(EditResponder.rotateClockwise)) }
+                .keyboardShortcut("r")
+            Button("Rotate Counterclockwise") { send(#selector(EditResponder.rotateCounterclockwise)) }
+                .keyboardShortcut("l")
         }
     }
 }
@@ -30,12 +35,19 @@ extension Commands {
 }
 
 extension View {
-    /// Answers the Edit menu while this view or something in it has the focus.
+    /// Answers the Edit menu, and Esc in crop mode, while this view or something in it has the focus.
     func editCommands(for editor: Editor) -> some View {
         onCommand(#selector(EditResponder.undo)) { editor.undo() }
             .onCommand(#selector(EditResponder.redo)) { editor.redo() }
             .onCommand(#selector(EditResponder.duplicateFrames)) { editor.duplicateSelection() }
+            .onCommand(#selector(EditResponder.rotateClockwise)) { editor.rotateSelection(.clockwise) }
+            .onCommand(#selector(EditResponder.rotateCounterclockwise)) { editor.rotateSelection(.counterclockwise) }
             .onDeleteCommand { editor.deleteSelection() }
+            .onKeyPress(.escape) {
+                guard editor.croppingFrame != nil else { return .ignored }
+                editor.endCropping()
+                return .handled
+            }
     }
 }
 
@@ -45,4 +57,6 @@ extension View {
     func undo(_ sender: Any?)
     func redo(_ sender: Any?)
     func duplicateFrames(_ sender: Any?)
+    func rotateClockwise(_ sender: Any?)
+    func rotateCounterclockwise(_ sender: Any?)
 }

@@ -55,7 +55,7 @@ private extension FrameDrag {
 extension Editor {
     /// Everything until `endDrag` is one undo step.
     public func beginDrag(_ kind: FrameDrag) {
-        endDrag()
+        endGestures()
         if case .resize = kind, selection.count != 1 { return }
         let selected = project.frames.filter { selection.contains($0.id) }
         activeDrag = ActiveDrag(

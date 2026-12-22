@@ -125,6 +125,15 @@
     "Replace from Apple Photos…" : {
 
     },
+    "Rotate" : {
+
+    },
+    "Rotate Clockwise" : {
+
+    },
+    "Rotate Counterclockwise" : {
+
+    },
     "Safe Areas (Approximate)" : {
 
     },
@@ -168,6 +177,9 @@
 
     },
     "Two frames above a wide one" : {
+
+    },
+    "Turn the selected media 90° clockwise" : {
 
     },
     "Undo" : {

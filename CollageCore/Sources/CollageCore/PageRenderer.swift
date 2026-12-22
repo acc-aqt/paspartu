@@ -1,5 +1,6 @@
 import CoreGraphics
 import CoreImage
+import ImageIO
 
 /// The one renderer for the page. The editor's page view, image export, video preview and video export all use it.
 ///
@@ -27,7 +28,8 @@ public struct PageRenderer: Sendable {
         return project.frames.reduce(CIImage(color: background).cropped(to: bounds)) { page, frame in
             let target = pixelRect(of: frame, scale: scale, pageHeight: bounds.height)
             if let image = images[frame.id] {
-                return place(image, of: frame, in: target).composited(over: page).cropped(to: bounds)
+                return place(image, of: frame, in: target, pageHeight: bounds.height)
+                    .composited(over: page).cropped(to: bounds)
             }
             guard showsDropAreas else { return page }
             return CIImage(color: Self.dropAreaColor).cropped(to: target).composited(over: page).cropped(to: bounds)
@@ -66,15 +68,34 @@ public struct PageRenderer: Sendable {
         return CGRect(x: left, y: pageHeight - bottom, width: right - left, height: bottom - top)
     }
 
-    private func place(_ image: CIImage, of frame: Frame, in target: CGRect) -> CIImage {
+    private func place(_ upright: CIImage, of frame: Frame, in target: CGRect, pageHeight: CGFloat) -> CIImage {
+        let image = upright.oriented(frame.crop.rotation.orientation)
         let extent = image.extent
-        var crop = frame.crop
-        crop.focus.y = 1 - crop.focus.y
-        let mediaRect = crop.mediaRect(for: extent.size, in: target)
+        let mediaRect = frame.crop
+            .mediaRect(for: upright.extent.size, in: target.flipped(in: pageHeight))
+            .flipped(in: pageHeight)
         let transform = CGAffineTransform(translationX: -extent.minX, y: -extent.minY)
             .concatenating(CGAffineTransform(
                 scaleX: mediaRect.width / extent.width, y: mediaRect.height / extent.height))
             .concatenating(CGAffineTransform(translationX: mediaRect.minX, y: mediaRect.minY))
         return image.clampedToExtent().transformed(by: transform, highQualityDownsample: true).cropped(to: target)
+    }
+}
+
+private extension CGRect {
+    /// Converts between an origin at the top left and one at the bottom left.
+    func flipped(in height: CGFloat) -> CGRect {
+        CGRect(x: minX, y: height - maxY, width: width, height: self.height)
+    }
+}
+
+private extension Rotation {
+    var orientation: CGImagePropertyOrientation {
+        switch self {
+        case .none: .up
+        case .clockwise: .right
+        case .upsideDown: .down
+        case .counterclockwise: .left
+        }
     }
 }

@@ -7,6 +7,8 @@ import Observation
 /// newer requests replace older ones, so the preview keeps up during a drag.
 @MainActor @Observable public final class PagePreview {
     public private(set) var image: CGImage?
+    /// False while `image` still lacks media that is being decoded or can't be read.
+    public private(set) var showsAllMedia = false
 
     private struct Request: Equatable {
         var project: Project
@@ -49,8 +51,9 @@ import Observation
     private func drawUntilUpToDate() async {
         while needsDrawing, let request {
             needsDrawing = false
-            image = await PageRenderer.shared.editorImage(
-                request.project, images: images(for: request.project), scale: request.scale)
+            let images = images(for: request.project)
+            image = await PageRenderer.shared.editorImage(request.project, images: images, scale: request.scale)
+            showsAllMedia = request.project.frames.allSatisfy { $0.media == nil || images[$0.id] != nil }
         }
         isDrawing = false
     }
