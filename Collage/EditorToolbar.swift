@@ -10,6 +10,7 @@ struct EditorToolbar: ToolbarContent {
                     .controlSize(.small)
                     .accessibilityLabel("Adding photos")
             }
+            SafeAreasToggle()
             Button("Add Photos", systemImage: "photo.badge.plus") { window.isChoosingPhotos = true }
                 .help("Add photos to the empty frames")
             Button("Export", systemImage: "square.and.arrow.up") { window.isExporting = true }

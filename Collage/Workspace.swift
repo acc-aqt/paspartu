@@ -6,6 +6,7 @@ struct Workspace: View {
     let editor: Editor
     let importMedia: ([URL], ImportTarget) -> Void
 
+    @AppStorage(SafeAreas.visibilityKey) private var showsSafeAreas = false
     @State private var dropTarget: ImportTarget?
 
     private static let padding: CGFloat = 32
@@ -18,6 +19,9 @@ struct Workspace: View {
             ZStack(alignment: .topLeading) {
                 Color(white: 0.13)
                 PageView(editor: editor, placement: page)
+                if showsSafeAreas {
+                    SafeAreasOverlay(page: page.rect)
+                }
                 DropHighlight(project: editor.project, target: dropTarget, placement: page)
             }
             .dropDestination(for: URL.self) { urls, session in

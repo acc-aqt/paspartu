@@ -18,6 +18,6 @@ Run from the repo root, with `export DEVELOPER_DIR=/Applications/Xcode.app/Conte
 
 - **Test** the core module: `swift test --package-path CollageCore`
 - **Build** the app: `scripts/build-app.sh`, which writes `build/Paspartu.app` and adds new interface texts to `Collage/Localizable.xcstrings`. Commit that file with your change.
-- **Build with Xcode**: `xcodebuild -project Collage.xcodeproj -scheme Collage -derivedDataPath build/xcode build`. This fails until the user has run `sudo xcodebuild -runFirstLaunch` once.
+- **Build with Xcode**: `xcodebuild -project Collage.xcodeproj -scheme Collage -derivedDataPath build/xcode build`.
 
 `CollageCore/` holds the project, actions, renderer and export; `Collage/` is the thin interface. New files in either folder are picked up without editing the Xcode project. The app name is set only in `Config/App.xcconfig`.
