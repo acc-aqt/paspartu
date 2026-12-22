@@ -176,6 +176,29 @@ import Testing
         #expect(!playback.isPlaying)
     }
 
+    /// The export of the current frame uses the playhead.
+    @Test func pausingPutsThePlayheadOnTheShownFrame() async throws {
+        await add(try await clip([.red], secondsPerPicture: 3), to: 0)
+        try await expectPage([.red])
+
+        for _ in 0..<5 {
+            playback.play()
+            try await Task.sleep(for: .milliseconds(60))
+            // The interface is busy, so the playhead falls behind.
+            Self.blockMainThread(for: 0.15)
+            playback.pause()
+
+            let player = try #require(playback.player)
+            try await Task.sleep(for: .milliseconds(100))
+            let shown = Int((player.currentTime().seconds * 30 + 0.001).rounded(.down))
+            #expect(Int((playback.time * 30 + 0.001).rounded(.down)) == shown)
+        }
+    }
+
+    private static func blockMainThread(for seconds: TimeInterval) {
+        Thread.sleep(forTimeInterval: seconds)
+    }
+
     @Test func removingTheLastClipShowsTheStillPageAgain() async throws {
         await add(try await clip([.red]), to: 0)
         try await expectPage([.red])

@@ -32,6 +32,9 @@
     "%@. Needs three or more selected frames. The outer ones stay." : {
 
     },
+    "%lld frames are still empty. They will be left out." : {
+
+    },
     "%lld px" : {
 
     },
@@ -45,6 +48,9 @@
 
     },
     "A photo or clip can’t be read. It may be damaged or missing." : {
+
+    },
+    "Add a photo or clip to the page first." : {
 
     },
     "Add from Apple Photos…" : {
@@ -116,6 +122,12 @@
     "Collage" : {
 
     },
+    "Current Frame" : {
+
+    },
+    "Done" : {
+
+    },
     "Downloading media…" : {
 
     },
@@ -153,6 +165,9 @@
 
     },
     "Gap" : {
+
+    },
+    "Image exported" : {
 
     },
     "It uses format version %lld, and this app supports version %lld. Try a newer version of the app. The project was not changed." : {
@@ -193,6 +208,9 @@
 
     },
     "OK" : {
+
+    },
+    "One frame is still empty. It will be left out." : {
 
     },
     "One wide frame above two" : {
@@ -255,6 +273,12 @@
     "Send to Back" : {
 
     },
+    "Share…" : {
+
+    },
+    "Show in Finder" : {
+
+    },
     "Show roughly where Instagram covers a story. Never exported." : {
 
     },
@@ -300,6 +324,9 @@
     "The video couldn’t be exported" : {
 
     },
+    "There is nothing to export yet" : {
+
+    },
     "There isn’t enough free space on the disk. Make room and try again." : {
 
     },
@@ -328,6 +355,15 @@
 
     },
     "Unnamed file" : {
+
+    },
+    "Video" : {
+
+    },
+    "Video exported" : {
+
+    },
+    "Warning" : {
 
     }
   },

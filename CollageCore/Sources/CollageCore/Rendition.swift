@@ -19,27 +19,29 @@ public struct Rendition: @unchecked Sendable {
     private let content: PageContent
     private let instruction: PageInstruction
 
-    /// `photos` has an image for every frame with a photo. `previous` saves work: as long as the clips are the same,
-    /// its composition is used again, and only the drawing and the sound settings are new.
+    /// `photos` has an image for every frame with a photo. `scale` is the number of output pixels per page pixel.
+    /// `previous` saves work: as long as the clips are the same, its composition is used again, and only the drawing and
+    /// the sound settings are new.
     static func make(
         _ project: Project, photos: [Frame.ID: CIImage], mediaStore: MediaStore, for purpose: Purpose,
-        reusing previous: Rendition? = nil
+        scale: CGFloat = 1, reusing previous: Rendition? = nil
     ) async throws -> Rendition {
         if let previous, previous.clipTracks.key == ClipTracks.Key(project) {
             let hasSameSound = previous.content.project.clips == project.clips
             return Rendition(
                 project, photos: photos, clipTracks: previous.clipTracks,
                 audioMix: hasSameSound ? previous.audioMix : previous.clipTracks.audioMix(for: project),
-                purpose: purpose)
+                purpose: purpose, scale: scale)
         }
         let clipTracks = try await ClipTracks.load(project, mediaStore: mediaStore, skipsUnreadable: purpose == .preview)
         return Rendition(
             project, photos: photos, clipTracks: clipTracks, audioMix: clipTracks.audioMix(for: project),
-            purpose: purpose)
+            purpose: purpose, scale: scale)
     }
 
     private init(
-        _ project: Project, photos: [Frame.ID: CIImage], clipTracks: ClipTracks, audioMix: AVAudioMix, purpose: Purpose
+        _ project: Project, photos: [Frame.ID: CIImage], clipTracks: ClipTracks, audioMix: AVAudioMix, purpose: Purpose,
+        scale: CGFloat
     ) {
         self.clipTracks = clipTracks
         content = PageContent(project: project, photos: photos)
@@ -55,7 +57,7 @@ public struct Rendition: @unchecked Sendable {
             customVideoCompositorClass: PageCompositor.self,
             frameDuration: Project.videoFrameDuration,
             instructions: [instruction],
-            renderSize: project.pageSize))
+            renderSize: PageRenderer.outputRect(of: project, scale: scale).size))
     }
 
     func videoFrameTime(at seconds: TimeInterval) -> CMTime {

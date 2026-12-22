@@ -44,6 +44,7 @@ The spike let AVFoundation convert before the compositor got the frames. #13 fou
 - Export with the reader's `outputProvider` and the writer's `inputReceiver` (macOS 26). Append with `appendImmediately` and wait in between: the receiver's own `append` keeps waiting after its task is cancelled or the other track has failed (#14).
 - AVFoundation keeps the files of a composition open, so a player or an export goes on after the project is moved or renamed (#14).
 - Damaged data inside a clip gives no error: AVFoundation repeats the last good picture, in the preview and in the export. Only a clip without any picture yet, or with a missing end, makes an export fail (#14).
+- A still of a page with clips is one frame read from the same rendition, drawn at twice the size for 2×. Read it with `AVAssetReader`: `AVAssetImageGenerator` gives the same picture, but replaces the compositor's error with a general one (#17).
 
 ### Avoid
 - Giving a playing `AVPlayerItem` a new `videoComposition` for every step of a drag. It stops showing pictures. `PagePlayer` spaces them out; a paused player shows each one within about 10 ms (#13).

@@ -52,10 +52,6 @@ import Observation
         if !joiningLastStep { history.record(from: project, to: changed) }
         project = changed
     }
-
-    public func exportImage(format: ImageFormat, scale: ImageScale, to url: URL) async throws {
-        try await ImageExport(project: project, mediaStore: mediaStore, format: format, scale: scale).write(to: url)
-    }
 }
 
 // MARK: - Undo

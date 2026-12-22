@@ -67,7 +67,7 @@ struct VideoExport: Sendable {
         let reader = try AVAssetReader(asset: rendition.composition)
         let writer = try AVAssetWriter(outputURL: file, fileType: .mp4)
         writer.shouldOptimizeForNetworkUse = true
-        var tracks = [Track(from: try await videoOutput(), of: reader, to: videoInput(), of: writer, progress: progress)]
+        var tracks = [Track(from: try await rendition.videoOutput(), of: reader, to: videoInput(), of: writer, progress: progress)]
         if let output = try await soundOutput() {
             tracks.append(Track(from: output, of: reader, to: soundInput(), of: writer))
         }
@@ -88,15 +88,6 @@ struct VideoExport: Sendable {
         writer.endSession(atSourceTime: rendition.composition.duration)
         await writer.finishWriting()
         if let error = writer.error { throw error }
-    }
-
-    private func videoOutput() async throws -> AVAssetReaderOutput {
-        let output = AVAssetReaderVideoCompositionOutput(
-            videoTracks: try await rendition.composition.loadTracks(withMediaType: .video),
-            videoSettings: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA])
-        output.videoComposition = rendition.videoComposition
-        output.alwaysCopiesSampleData = false
-        return output
     }
 
     /// All sound mixed together, or nil if no clip has any.
@@ -164,7 +155,7 @@ private struct Track: @unchecked Sendable {
 
     func copy() async throws {
         var lastReport = ContinuousClock.now
-        while let sample = try await nextSample() {
+        while let sample = try await source.nextSample() {
             try await append(sample)
             if let progress, ContinuousClock.now - lastReport >= Self.reportInterval {
                 lastReport = .now
@@ -172,15 +163,6 @@ private struct Track: @unchecked Sendable {
             }
         }
         destination.finish()
-    }
-
-    private func nextSample() async throws -> CMReadySampleBuffer<CMSampleBuffer.DynamicContent>? {
-        do {
-            return try await source.next()
-        } catch let error as AVError
-            where [.invalidSampleCursor, .decodeFailed, .fileFailedToParse, .contentIsUnavailable].contains(error.code) {
-            throw ExportError.unreadableMedia(name: nil)
-        }
     }
 
     /// The receiver's own waiting `append` would not notice that the task was cancelled, or that the other track failed.
