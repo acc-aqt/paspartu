@@ -31,9 +31,7 @@ import Testing
 
         editor.undo()
         #expect(editor.project == old)
-        let output = folder.url.appending(path: "page.png")
-        try await editor.exportImage(format: .png, scale: .x1, to: output)
-        #expect(try Pixels(file: output)[540, 360].isClose(to: .red))
+        #expect(try await folder.exportedPage(of: editor)[540, 360].isClose(to: .red))
 
         editor.redo()
         #expect(editor.project == new)

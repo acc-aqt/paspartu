@@ -116,16 +116,13 @@ import Testing
         let blue = editor.project.frames[1]
         editor.perform(.setFrameRects([blue.id: red.rect]))
         let center = CGPoint(x: 540, y: 360)
-        let output = folder.url.appending(path: "page.png")
 
-        try await editor.exportImage(format: .png, scale: .x1, to: output)
-        #expect(try Pixels(file: output)[540, 360].isClose(to: .blue))
+        #expect(try await folder.exportedPage(of: editor)[540, 360].isClose(to: .blue))
 
         editor.select([red.id])
         editor.moveSelection(.forward)
 
-        try await editor.exportImage(format: .png, scale: .x1, to: output)
-        #expect(try Pixels(file: output)[540, 360].isClose(to: .red))
+        #expect(try await folder.exportedPage(of: editor)[540, 360].isClose(to: .red))
         #expect(editor.frame(at: center)?.id == red.id)
     }
 }

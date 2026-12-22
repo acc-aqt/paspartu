@@ -79,9 +79,7 @@ import Testing
 
         _ = resize(.right, by: CGSize(width: -444, height: 0))
 
-        let output = folder.url.appending(path: "page.png")
-        try await editor.exportImage(format: .png, scale: .x1, to: output)
-        let page = try Pixels(file: output)
+        let page = try await folder.exportedPage(of: editor)
         // The frame is now 500 x 584 around (318, 960). The photo covers it at 584 x 584, its blue square at 195 x 195.
         for (x, y) in [(318 - 94, 960), (318 + 94, 960), (318, 960 - 94), (318, 960 + 94)] {
             #expect(page[x, y].isClose(to: .blue))

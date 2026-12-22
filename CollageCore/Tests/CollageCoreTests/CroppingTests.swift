@@ -308,9 +308,7 @@ import Testing
         zoomMedia(by: 2, around: CGPoint(x: 540, y: 360))
         dragMedia(CGSize(width: -236, height: -146))
 
-        let output = folder.url.appending(path: "page.png")
-        try await editor.exportImage(format: .png, scale: .x1, to: output)
-        let page = try Pixels(file: output)
+        let page = try await folder.exportedPage(of: editor)
         #expect(page[308, 218].isClose(to: .blue))
         #expect(page[1009, 649].isClose(to: .blue))
         #expect(page[300, 218].isClose(to: .red))

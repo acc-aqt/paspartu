@@ -13,12 +13,6 @@ import UniformTypeIdentifiers
         folder = try TestFolder()
     }
 
-    private func exportedPage() async throws -> Pixels {
-        let output = folder.url.appending(path: "page.png")
-        try await editor.exportImage(format: .png, scale: .x1, to: output)
-        return try Pixels(file: output)
-    }
-
     @Test func aPhotoFromAnotherAppIsCopiedIntoTheProjectUpright() async throws {
         let photo = try folder.photo("IMG_1.heic", width: 400, height: 300, color: .red, orientation: .right) {
             $0.fill(CGRect(x: 200, y: 0, width: 200, height: 300), with: .blue)
@@ -31,7 +25,7 @@ import UniformTypeIdentifiers
         #expect(editor.project.frames[0].media?.pixelSize == CGSize(width: 300, height: 400))
         #expect(!FileManager.default.fileExists(atPath: transfer.folder.path))
         try FileManager.default.removeItem(at: photo)
-        let page = try await exportedPage()
+        let page = try await folder.exportedPage(of: editor)
         #expect(page[540, 300].isClose(to: .red))
         #expect(page[540, 420].isClose(to: .blue))
     }
@@ -47,7 +41,7 @@ import UniformTypeIdentifiers
 
         #expect(failures.isEmpty)
         #expect(editor.project.frames.map { $0.media != nil } == [true, false, false])
-        #expect(try await exportedPage()[540, 360].isClose(to: .green))
+        #expect(try await folder.exportedPage(of: editor)[540, 360].isClose(to: .green))
     }
 
     @Test func aProviderThatOffersAMovieFirstStillGivesTheStill() async throws {
@@ -63,7 +57,7 @@ import UniformTypeIdentifiers
         transfer.receive(provider)
 
         #expect(await editor.importMedia(from: transfer, onto: .page).isEmpty)
-        #expect(try await exportedPage()[540, 360].isClose(to: .green))
+        #expect(try await folder.exportedPage(of: editor)[540, 360].isClose(to: .green))
     }
 
     @Test func aClipFromAnotherAppIsAdded() async throws {
@@ -127,7 +121,7 @@ import UniformTypeIdentifiers
         await first.finish()
 
         #expect(await failures.isEmpty)
-        let page = try await exportedPage()
+        let page = try await folder.exportedPage(of: editor)
         #expect(page[540, 510].isClose(to: .green))
         #expect(page[540, 1410].isClose(to: .blue))
     }
@@ -142,7 +136,7 @@ import UniformTypeIdentifiers
 
         #expect(await failures.map(\.fileName) == ["IMG_1"])
         #expect(await failures.map { $0.error as? ImportError } == [.downloadFailed])
-        #expect(try await exportedPage()[540, 360].isClose(to: .blue))
+        #expect(try await folder.exportedPage(of: editor)[540, 360].isClose(to: .blue))
         #expect(!FileManager.default.fileExists(atPath: transfer.folder.path))
     }
 
@@ -159,7 +153,7 @@ import UniformTypeIdentifiers
         #expect(await failures.map(\.fileName) == ["IMG_1"])
         #expect(await failures.map { $0.error as? ImportError } == [.downloadCancelled])
         #expect(stuck.progress.isCancelled)
-        #expect(try await exportedPage()[540, 360].isClose(to: .blue))
+        #expect(try await folder.exportedPage(of: editor)[540, 360].isClose(to: .blue))
 
         request?.call(try folder.photo("late.png"), false, nil)
         try await Task.sleep(for: .milliseconds(100))
@@ -219,7 +213,7 @@ import UniformTypeIdentifiers
         let failures = await editor.importMedia(from: transfer, onto: .frame(UUID()))
 
         #expect(failures.isEmpty)
-        #expect(try await exportedPage()[540, 360].isClose(to: .blue))
+        #expect(try await folder.exportedPage(of: editor)[540, 360].isClose(to: .blue))
     }
 }
 

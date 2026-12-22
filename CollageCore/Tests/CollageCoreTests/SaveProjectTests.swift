@@ -23,12 +23,6 @@ import Testing
         return Editor(project: opened.project, mediaStore: opened.mediaStore)
     }
 
-    private func exportedPage(of editor: Editor) async throws -> Pixels {
-        let output = folder.url.appending(path: "page-\(UUID().uuidString).png")
-        try await editor.exportImage(format: .png, scale: .x1, to: output)
-        return try Pixels(file: output)
-    }
-
     @Test func aSavedProjectReopensTheSameAfterItsOriginalsAreGone() async throws {
         let photos = [try folder.photo("a.png", color: .red), try folder.photo("b.heic", color: .green)]
         for photo in photos { #expect(await editor.importMedia(from: [photo], onto: .page).isEmpty) }
@@ -40,7 +34,7 @@ import Testing
         let reopened = try open(moved)
 
         #expect(reopened.project == editor.project)
-        let page = try await exportedPage(of: reopened)
+        let page = try await folder.exportedPage(of: reopened)
         #expect(page[540, 360].isClose(to: .red))
         #expect(page[540, 960].isClose(to: .green))
         #expect(page[540, 1560].isClose(to: .white))
@@ -61,7 +55,7 @@ import Testing
         #expect(after[.systemFileNumber] as? Int == before[.systemFileNumber] as? Int)
         #expect(after[.modificationDate] as? Date == before[.modificationDate] as? Date)
         #expect(try open(package).project == editor.project)
-        #expect(try await exportedPage(of: open(package))[540, 960].isClose(to: .blue))
+        #expect(try await folder.exportedPage(of: open(package))[540, 960].isClose(to: .blue))
     }
 
     @Test func aSaveThatCannotCopyNewMediaKeepsTheLastVersion() async throws {
@@ -75,7 +69,7 @@ import Testing
 
         #expect(throws: (any Error).self) { try save(editor, to: package) }
         #expect(try open(package).project == lastVersion)
-        #expect(try await exportedPage(of: open(package))[540, 360].isClose(to: .red))
+        #expect(try await folder.exportedPage(of: open(package))[540, 360].isClose(to: .red))
     }
 
     @Test func aFullDiskKeepsTheLastVersion() async throws {
@@ -111,7 +105,7 @@ import Testing
         let opened = try ProjectPackage.open(package)
         #expect(opened.missingMediaCount == 1)
         #expect(opened.project.frames.map { $0.media?.name } == [nil, "b", nil])
-        #expect(try await exportedPage(of: open(package))[540, 960].isClose(to: .blue))
+        #expect(try await folder.exportedPage(of: open(package))[540, 960].isClose(to: .blue))
     }
 
     @Test func aSaveThatCannotWriteTheProjectKeepsTheLastVersion() async throws {
@@ -154,8 +148,8 @@ import Testing
 
         #expect(reported == editor.project)
         try save(editor, to: package)
-        #expect(try await exportedPage(of: open(package))[540, 360].isClose(to: .red))
+        #expect(try await folder.exportedPage(of: open(package))[540, 360].isClose(to: .red))
         editor.redo()
-        #expect(try await exportedPage(of: editor)[540, 360].isClose(to: .blue))
+        #expect(try await folder.exportedPage(of: editor)[540, 360].isClose(to: .blue))
     }
 }

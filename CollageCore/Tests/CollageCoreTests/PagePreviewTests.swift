@@ -49,9 +49,7 @@ import Testing
             .zoomMedia(in: cropped, by: 1.7, around: CGPoint(x: 200, y: 1700)),
             .moveMedia(in: cropped, by: CGSize(width: 90, height: -130)),
         ])
-        let output = folder.url.appending(path: "out.png")
-        try await editor.exportImage(format: .png, scale: .x1, to: output)
-        let exported = try Pixels(file: output)
+        let exported = try await folder.exportedPage(of: editor)
 
         preview.show(editor.project, scale: 1)
         let shown = try await pixels { page in

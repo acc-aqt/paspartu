@@ -78,6 +78,13 @@ final class TestFolder: Sendable {
         return file
     }
 
+    /// The page as an image export shows it.
+    @MainActor func exportedPage(of editor: Editor) async throws -> Pixels {
+        let output = url.appending(path: "page-\(UUID().uuidString).png")
+        try await editor.exportImage(format: .png, scale: .x1, to: output)
+        return try Pixels(file: output)
+    }
+
     func file(_ name: String, containing data: Data) throws -> URL {
         let file = url.appending(path: name)
         try data.write(to: file)
