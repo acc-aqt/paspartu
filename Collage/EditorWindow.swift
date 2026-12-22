@@ -3,7 +3,7 @@ import SwiftUI
 
 /// What one window shows besides the project itself.
 @Observable final class WindowState {
-    var isChoosingPhotos = false
+    var isChoosingFiles = false
     /// Where media picked in Apple Photos goes. The picker is open while this is set.
     var applePhotosTarget: ImportTarget?
     var transfers: [MediaTransfer] = []
@@ -50,7 +50,7 @@ struct EditorWindow: View {
             .arrangeCommands(for: editor)
             .toolbar { EditorToolbar(editor: editor, window: window) }
             .layoutPicker(for: editor)
-            .photoImport(window: window, importMedia: importMedia)
+            .mediaFileImport(window: window, importMedia: importMedia)
             .missingMediaAlert(window: window)
             .applePhotosPicker(target: $window.applePhotosTarget, receiveMedia: receiveMedia)
             .preferredColorScheme(.dark)

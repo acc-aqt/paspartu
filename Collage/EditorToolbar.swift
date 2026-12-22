@@ -16,7 +16,7 @@ struct EditorToolbar: ToolbarContent {
                 .help("Turn the selected media 90° clockwise")
                 .disabled(!editor.canRotateSelection)
             SafeAreasToggle()
-            Button("Add Media", systemImage: "photo.badge.plus") { window.isChoosingPhotos = true }
+            Button("Add Media", systemImage: "photo.badge.plus") { window.isChoosingFiles = true }
                 .help("Add photos and clips to the page")
             Button("Apple Photos", systemImage: "photo.on.rectangle.angled") { window.applePhotosTarget = .page }
                 .help("Add photos and clips from Apple Photos to the page")

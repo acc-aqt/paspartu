@@ -3,19 +3,19 @@ import SwiftUI
 
 extension View {
     /// The open dialog for photos and clips, and the message about files that could not be added.
-    func photoImport(window: WindowState, importMedia: @escaping ([URL], ImportTarget) -> Void) -> some View {
-        modifier(PhotoImport(window: window, importMedia: importMedia))
+    func mediaFileImport(window: WindowState, importMedia: @escaping ([URL], ImportTarget) -> Void) -> some View {
+        modifier(MediaFileImport(window: window, importMedia: importMedia))
     }
 }
 
-private struct PhotoImport: ViewModifier {
+private struct MediaFileImport: ViewModifier {
     @Bindable var window: WindowState
     let importMedia: ([URL], ImportTarget) -> Void
 
     func body(content: Content) -> some View {
         content
             .fileImporter(
-                isPresented: $window.isChoosingPhotos, allowedContentTypes: PhotoFile.supportedTypes + ClipFile.supportedTypes,
+                isPresented: $window.isChoosingFiles, allowedContentTypes: PhotoFile.supportedTypes + ClipFile.supportedTypes,
                 allowsMultipleSelection: true
             ) { result in
                 if case .success(let urls) = result { importMedia(urls, .page) }
