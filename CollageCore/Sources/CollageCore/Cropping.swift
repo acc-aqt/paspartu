@@ -56,7 +56,7 @@ extension Editor {
     }
 
     /// Finishes whatever the pointer is doing, so that a command starts its own undo step.
-    func endGestures() {
+    public func endGestures() {
         endDrag()
         endCropGesture()
     }

@@ -16,7 +16,7 @@ struct EditCommands: Commands {
                 .keyboardShortcut("z", modifiers: [.command, .shift])
         }
         CommandGroup(after: .pasteboard) {
-            Button("Duplicate") { send(#selector(EditResponder.duplicate)) }
+            Button("Duplicate") { send(#selector(EditResponder.duplicateFrames)) }
                 .keyboardShortcut("d")
             Divider()
             Button("Rotate Clockwise") { send(#selector(EditResponder.rotateClockwise)) }
@@ -36,18 +36,19 @@ extension View {
     func editCommands(for editor: Editor) -> some View {
         onCommand(#selector(EditResponder.undo)) { editor.undo() }
             .onCommand(#selector(EditResponder.redo)) { editor.redo() }
-            .onCommand(#selector(EditResponder.duplicate)) { editor.duplicateSelection() }
+            .onCommand(#selector(EditResponder.duplicateFrames)) { editor.duplicateSelection() }
             .onCommand(#selector(EditResponder.rotateClockwise)) { editor.rotateSelection(.clockwise) }
             .onCommand(#selector(EditResponder.rotateCounterclockwise)) { editor.rotateSelection(.counterclockwise) }
             .onDeleteCommand { editor.deleteSelection() }
     }
 }
 
-/// `undo:`, `redo:` and `duplicate:` are standard AppKit commands.
+/// `undo:` and `redo:` are the standard AppKit commands. `duplicate:` would duplicate the whole project instead of a
+/// frame when the page does not have the focus.
 @objc private protocol EditResponder {
     func undo(_ sender: Any?)
     func redo(_ sender: Any?)
-    func duplicate(_ sender: Any?)
+    func duplicateFrames(_ sender: Any?)
     func rotateClockwise(_ sender: Any?)
     func rotateCounterclockwise(_ sender: Any?)
 }

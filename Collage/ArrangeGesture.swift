@@ -3,8 +3,8 @@ import CollageCore
 import SwiftUI
 
 extension View {
-    /// Selects, moves and resizes frames with the pointer. A double-click starts cropping, and dragging then moves the
-    /// media until the user clicks outside its frame.
+    /// Selects, moves and resizes frames with the pointer. Holding Command turns snapping off, as in Keynote. A
+    /// double-click starts cropping, and dragging then moves the media until the user clicks outside its frame.
     func arrangesFrames(
         of editor: Editor, placement: PagePlacement, onPress: @escaping () -> Void
     ) -> some View {
@@ -26,6 +26,8 @@ private struct ArrangeGesture: ViewModifier {
         /// Nil after pressing empty space.
         var target: DragTarget?
         var isDragging = false
+        /// The whole distance since the press, in view points.
+        var translation = CGSize.zero
     }
 
     @State private var press: Press?
@@ -34,6 +36,8 @@ private struct ArrangeGesture: ViewModifier {
 
     /// In view points, so that a click with a shaky hand moves nothing.
     private static let dragThreshold: CGFloat = 3
+    /// In view points, so that snapping feels the same at any window size.
+    private static let snapDistance: CGFloat = 5
 
     func body(content: Content) -> some View {
         content
@@ -45,6 +49,9 @@ private struct ArrangeGesture: ViewModifier {
                         update(value)
                         finish()
                     })
+            .onModifierKeysChanged(mask: .command) { _, modifiers in
+                if let press { drag(press, snaps: !modifiers.contains(.command)) }
+            }
             .onChange(of: isPressed) { _, isPressed in
                 if !isPressed { finish() }
             }
@@ -52,14 +59,13 @@ private struct ArrangeGesture: ViewModifier {
 
     private func update(_ value: DragGesture.Value) {
         var press = press ?? startPress(at: value.startLocation)
-        if let target = press.target {
-            let distance = value.translation
-            if !press.isDragging, hypot(distance.width, distance.height) >= Self.dragThreshold {
-                press.isDragging = true
-                begin(target)
-            }
-            if press.isDragging { drag(target, by: placement.pageDistance(distance)) }
+        press.translation = value.translation
+        if let target = press.target, !press.isDragging,
+           hypot(value.translation.width, value.translation.height) >= Self.dragThreshold {
+            press.isDragging = true
+            begin(target)
         }
+        drag(press, snaps: !NSEvent.modifierFlags.contains(.command))
         self.press = press
     }
 
@@ -70,9 +76,11 @@ private struct ArrangeGesture: ViewModifier {
         }
     }
 
-    private func drag(_ target: DragTarget, by distance: CGSize) {
+    private func drag(_ press: Press, snaps: Bool) {
+        guard press.isDragging, let target = press.target else { return }
+        let distance = placement.pageDistance(press.translation)
         switch target {
-        case .frames: editor.drag(by: distance)
+        case .frames: editor.drag(by: distance, snapDistance: snaps ? placement.pageLength(Self.snapDistance) : nil)
         case .croppedMedia: editor.dragMedia(by: distance)
         }
     }

@@ -258,6 +258,42 @@ import Testing
         #expect(editor.croppingFrame == nil)
     }
 
+    @Test func arrowKeysLeaveTheFrameWhereItIsWhileCropping() async throws {
+        try await startCropping()
+        let before = editor.project
+
+        editor.nudgeSelection(by: CGSize(width: 1, height: 0))
+
+        #expect(editor.project == before)
+    }
+
+    @Test func aLayoutChosenDuringAGestureIsItsOwnStep() async throws {
+        try await startCropping()
+        editor.beginCropGesture(.scroll)
+        editor.zoomMedia(by: 2, around: CGPoint(x: 540, y: 360), during: .scroll)
+        let zoomed = editor.project
+
+        editor.endGestures()
+        editor.perform(.applyLayout(.stackOf4))
+        editor.endCropGesture(.scroll)
+        #expect(editor.project != zoomed)
+        #expect(frame.crop == Crop())
+        editor.undo()
+
+        #expect(editor.project == zoomed)
+    }
+
+    @Test func savingAndReopeningKeepsTheCrop() async throws {
+        try await startCropping()
+        editor.rotateSelection(.counterclockwise)
+        zoomMedia(by: 1.5, around: CGPoint(x: 100, y: 100))
+        let package = folder.url.appending(path: "Story.paspartu")
+
+        try ProjectPackage.save(editor.project, mediaStore: editor.mediaStore, to: package)
+
+        #expect(try ProjectPackage.open(package).project == editor.project)
+    }
+
     // MARK: Result
 
     @Test func theExportShowsTheChosenPart() async throws {
@@ -268,7 +304,8 @@ import Testing
         editor.beginCropping(frame.id)
         editor.rotateSelection(.clockwise)
 
-        // The blue quarter is now at the bottom right. Its inner corner goes to the center of the frame's top left quarter.
+        // The blue quarter is now at the bottom right. Its inner corner goes to the center of the frame's top left
+        // quarter.
         zoomMedia(by: 2, around: CGPoint(x: 540, y: 360))
         dragMedia(CGSize(width: -236, height: -146))
 

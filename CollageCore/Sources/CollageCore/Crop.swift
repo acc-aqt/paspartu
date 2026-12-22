@@ -11,6 +11,20 @@ public struct Crop: Codable, Equatable, Sendable {
 
     public init() {}
 
+    /// Projects saved before media could be rotated have no rotation.
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        focus = try values.decode(CGPoint.self, forKey: .focus)
+        zoom = try values.decode(CGFloat.self, forKey: .zoom)
+        rotation = try values.decodeIfPresent(Rotation.self, forKey: .rotation) ?? .none
+    }
+
+    /// Keeps everything that does not depend on the frame's shape.
+    mutating func center() {
+        focus = CGPoint(x: 0.5, y: 0.5)
+        zoom = 1
+    }
+
     /// Where the whole media, already rotated, lies when `frame` shows this crop of it. `mediaSize` is the size before
     /// rotation, and the origin is at the top left. The media always covers the frame, even when the focus is too close
     /// to an edge. This is the only crop calculation: rendering, export and editing all use it.
