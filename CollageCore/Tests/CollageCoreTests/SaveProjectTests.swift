@@ -70,12 +70,48 @@ import Testing
         let lastVersion = editor.project
 
         _ = await editor.importMedia(from: [try folder.photo("b.png", color: .blue)], onto: .page)
-        let unsaved = try #require(editor.project.frames[1].media)
-        try FileManager.default.removeItem(at: editor.mediaStore.url(for: unsaved))
+        let unsaved = editor.mediaStore.url(for: try #require(editor.project.frames[1].media))
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: unsaved.path)
 
         #expect(throws: (any Error).self) { try save(editor, to: package) }
         #expect(try open(package).project == lastVersion)
         #expect(try await exportedPage(of: open(package))[540, 360].isClose(to: .red))
+    }
+
+    @Test func aFullDiskKeepsTheLastVersion() async throws {
+        let disk = try FullDisk(freeBytes: 100_000)
+        let package = disk.url.appending(path: "Story.paspartu")
+        try save(editor, to: package)
+        let lastVersion = editor.project
+        let noise = try folder.photo("noise.png", width: 400, height: 400) { context in
+            for x in 0..<400 {
+                for y in 0..<400 {
+                    let color = RGB(red: .random(in: 0...255), green: .random(in: 0...255), blue: .random(in: 0...255))
+                    context.fill(CGRect(x: x, y: y, width: 1, height: 1), with: color)
+                }
+            }
+        }
+        #expect(await editor.importMedia(from: [noise], onto: .page).isEmpty)
+
+        #expect(throws: (any Error).self) { try save(editor, to: package) }
+
+        #expect(try open(package).project == lastVersion)
+    }
+
+    @Test func mediaThatNoLongerExistsDoesNotStopTheRestFromBeingSaved() async throws {
+        _ = await editor.importMedia(from: [try folder.photo("a.png", color: .red)], onto: .page)
+        try save(editor, to: package)
+        let editor = try open(package)
+        let lost = try #require(editor.project.frames[0].media)
+        try FileManager.default.removeItem(at: editor.mediaStore.url(for: lost))
+        _ = await editor.importMedia(from: [try folder.photo("b.png", color: .blue)], onto: .page)
+
+        try save(editor, to: package)
+
+        let opened = try ProjectPackage.open(package)
+        #expect(opened.missingMediaCount == 1)
+        #expect(opened.project.frames.map { $0.media?.name } == [nil, "b", nil])
+        #expect(try await exportedPage(of: open(package))[540, 960].isClose(to: .blue))
     }
 
     @Test func aSaveThatCannotWriteTheProjectKeepsTheLastVersion() async throws {
