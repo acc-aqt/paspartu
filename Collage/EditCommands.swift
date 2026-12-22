@@ -20,8 +20,11 @@ struct EditCommands: Commands {
                 .keyboardShortcut("d")
         }
     }
+}
 
-    private func send(_ command: Selector) {
+extension Commands {
+    /// Sends a command to whatever has the focus.
+    func send(_ command: Selector) {
         NSApp.sendAction(command, to: nil, from: nil)
     }
 }

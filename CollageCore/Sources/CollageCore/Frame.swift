@@ -25,4 +25,6 @@ public struct Media: Codable, Equatable, Sendable {
     public let file: String
     /// Size after the file's orientation is applied.
     public let pixelSize: CGSize
+    /// Name of the original file without its extension. Projects saved before names were kept have none.
+    public let name: String?
 }

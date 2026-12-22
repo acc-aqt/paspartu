@@ -45,7 +45,7 @@ import Synchronization
         content.sceneBridgingOptions = [.toolbars]
         content.sizingOptions = [.minSize]
         let window = NSWindow(contentViewController: content)
-        window.setContentSize(NSSize(width: 720, height: 960))
+        window.setContentSize(NSSize(width: 960, height: 960))
         window.center()
         addWindowController(NSWindowController(window: window))
     }

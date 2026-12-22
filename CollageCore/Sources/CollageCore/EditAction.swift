@@ -10,6 +10,8 @@ public enum EditAction: Sendable {
     /// Adds copies in front of all frames, slightly offset.
     case duplicateFrames(Set<Frame.ID>)
     case deleteFrames(Set<Frame.ID>)
+    /// Keeps the order of these frames among themselves.
+    case restackFrames(Set<Frame.ID>, StackingMove)
 }
 
 extension Project {
@@ -27,6 +29,8 @@ extension Project {
             frames += frames.filter { ids.contains($0.id) }.map { $0.duplicate() }
         case .deleteFrames(let ids):
             frames.removeAll { ids.contains($0.id) }
+        case .restackFrames(let ids, let move):
+            frames = move.applied(to: frames, moving: ids)
         }
     }
 
