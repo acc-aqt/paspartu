@@ -46,11 +46,11 @@ extension Project {
         frames.reduce(into: [:]) { $0[$1.id] = $1.media?.clip }
     }
 
-    /// Only the first clip added is audible. A replacement keeps the sound settings and the end behavior of the clip it
-    /// replaces, but not its trim, which says nothing about another clip.
+    /// A new clip is muted if there already is one with sound. A replacement keeps the sound settings and the end
+    /// behavior of the clip it replaces, but not its trim, which says nothing about another clip.
     func withStartingSettings(_ media: Media, replacing old: Media?) -> Media {
         var media = media
-        media.clip?.isMuted = old?.clip?.isMuted ?? hasClips
+        media.clip?.isMuted = old?.clip?.isMuted ?? clips.values.contains(where: \.hasSound)
         media.clip?.volume = old?.clip?.volume ?? 1
         media.clip?.endBehavior = old?.clip?.endBehavior ?? .loop
         return media

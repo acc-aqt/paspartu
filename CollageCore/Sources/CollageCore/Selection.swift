@@ -6,7 +6,7 @@ extension Editor {
     public func select(_ frames: Set<Frame.ID>) {
         selection = frames.intersection(project.frames.map(\.id))
         guard let croppingFrame else { return }
-        let hasMedia = project.frames.contains { $0.id == croppingFrame && $0.media != nil }
+        let hasMedia = project.frame(withID: croppingFrame)?.media != nil
         if selection != [croppingFrame] || !hasMedia { endCropping() }
     }
 
@@ -27,6 +27,11 @@ extension Editor {
         select(others.union(touched))
     }
 
+    /// The selected frame if it is the only one.
+    public var singleSelectedFrame: Frame? {
+        selection.count == 1 ? selection.first.flatMap(project.frame(withID:)) : nil
+    }
+
     /// From back to front.
     var selectedFrames: [Frame] {
         project.frames.filter { selection.contains($0.id) }
@@ -40,7 +45,6 @@ extension Editor {
 
     /// Selects the copies.
     public func duplicateSelection() {
-        endGestures()
         let existing = Set(project.frames.map(\.id))
         perform(.duplicateFrames(selection))
         let copies = Set(project.frames.map(\.id)).subtracting(existing)
@@ -48,7 +52,6 @@ extension Editor {
     }
 
     public func deleteSelection() {
-        endGestures()
         perform(.deleteFrames(selection))
     }
 
@@ -57,12 +60,10 @@ extension Editor {
     }
 
     public func rotateSelection(_ direction: RotationDirection) {
-        endGestures()
         perform(.rotateMedia(in: selection, direction))
     }
 
     public func moveSelection(_ move: StackingMove) {
-        endGestures()
         perform(.restackFrames(selection, move))
     }
 }

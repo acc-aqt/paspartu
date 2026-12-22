@@ -6,7 +6,7 @@ struct ClipControls: View {
     let editor: Editor
 
     var body: some View {
-        if let frame = selectedFrame, let clip = frame.media?.clip {
+        if let frame = editor.singleSelectedFrame, let clip = frame.media?.clip {
             Divider()
             VStack(alignment: .leading, spacing: 12) {
                 Text("Clip")
@@ -23,16 +23,10 @@ struct ClipControls: View {
         }
     }
 
-    private var selectedFrame: Frame? {
-        guard editor.selection.count == 1 else { return nil }
-        return editor.project.frames.first { editor.selection.contains($0.id) }
-    }
-
     private func endBehavior(of frame: Frame.ID, _ clip: Clip) -> Binding<EndBehavior> {
         Binding {
             clip.endBehavior
         } set: {
-            editor.endGestures()
             editor.perform(.setEndBehavior(of: frame, $0))
         }
     }
@@ -63,7 +57,6 @@ private struct TrimControls: View {
             if editor.activeTrim != nil {
                 editor.trim(to: newSeconds)
             } else {
-                editor.endGestures()
                 editor.perform(.trimClip(in: frame, edge, to: newSeconds))
             }
         } onStepping: { isStepping in

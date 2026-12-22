@@ -72,14 +72,25 @@ struct VideoFile {
         return names
     }
 
+    /// The frame shown at this time. An image generator can return the frame before, so this reads them in order
+    /// (ADR 0001).
     func page(at seconds: Double) async throws -> Pixels {
-        let generator = AVAssetImageGenerator(asset: asset)
-        generator.requestedTimeToleranceBefore = .zero
-        generator.requestedTimeToleranceAfter = .zero
-        return try Pixels(try await generator.image(at: CMTime(seconds: seconds, preferredTimescale: 600)).image)
+        let reader = try AVAssetReader(asset: asset)
+        let track = try #require(try await asset.loadTracks(withMediaType: .video).first)
+        let output = AVAssetReaderTrackOutput(track: track, outputSettings: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+        ])
+        reader.add(output)
+        try #require(reader.startReading())
+        defer { reader.cancelReading() }
+        var shown: CVPixelBuffer?
+        while let sample = await output.nextSample(), sample.presentationTimeStamp.seconds <= seconds + 0.001 {
+            shown = sample.imageBuffer ?? shown
+        }
+        return try Pixels(try #require(shown))
     }
 
-    /// The color at a point in every frame. Unlike an image generator, which can return the frame before, this is exact.
+    /// The color at a point in every frame, read in order like `page(at:)`.
     func colors(x: Int, y: Int) async throws -> [RGB] {
         let reader = try AVAssetReader(asset: asset)
         let track = try #require(try await asset.loadTracks(withMediaType: .video).first)

@@ -1,33 +1,42 @@
+import Foundation
+
+/// Several changes that are undone together, such as those of a drag. Any other change to the project ends it, and
+/// from then on it changes nothing.
+public struct EditStep: Equatable, Sendable {
+    private let id = UUID()
+}
+
 /// The project's earlier and undone states. It lives only as long as the project is open and is never saved.
 struct History {
     private(set) var past: [Project] = []
     private(set) var future: [Project] = []
-    private var stepStart: Project?
-
-    var isStepOpen: Bool { stepStart != nil }
+    private var open: (step: EditStep, start: Project)?
 
     /// Everything that changes until `endStep` is undone together.
-    mutating func beginStep(from project: Project) {
-        stepStart = project
+    mutating func beginStep(from project: Project) -> EditStep {
+        let step = EditStep()
+        open = (step, project)
+        return step
     }
 
     mutating func endStep(at project: Project) {
-        guard let start = stepStart else { return }
-        stepStart = nil
+        guard let start = open?.start else { return }
+        open = nil
         record(from: start, to: project)
     }
 
-    /// Records a finished change, unless it is part of an open step.
-    mutating func record(from old: Project, to new: Project) {
-        guard !isStepOpen, old != new else { return }
-        past.append(old)
-        future = []
+    func isOpen(_ step: EditStep) -> Bool { open?.step == step }
+
+    /// Whether the open step has changed anything so far.
+    func hasOpenChanges(at project: Project) -> Bool {
+        open.map { $0.start != project } ?? false
     }
 
-    mutating func dropLastStepIfEmpty(at project: Project) -> Bool {
-        guard !isStepOpen, past.last == project else { return false }
-        past.removeLast()
-        return true
+    /// Records a finished change.
+    mutating func record(from old: Project, to new: Project) {
+        guard old != new else { return }
+        past.append(old)
+        future = []
     }
 
     mutating func undo(from project: Project) -> Project? {

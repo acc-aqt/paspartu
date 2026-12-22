@@ -189,4 +189,22 @@ import Testing
         #expect(exists(foreign))
         #expect(exists(store.url(for: media)))
     }
+
+    @Test func receivedFilesLeftBehindByACrashAreRemovedButNotThoseInUse() async throws {
+        let root = folder.url.appending(path: "Temporary")
+        func receiveFile() throws -> MediaTransfer {
+            let transfer = MediaTransfer(temporaryRoot: root)
+            try Data("x".utf8).write(to: transfer.folder.appending(path: "file"))
+            return transfer
+        }
+        let inUse = try receiveFile()
+        // The system drops the lock of a crashed app, as it does here when the transfer is gone.
+        let leftover = try receiveFile().folder
+        #expect(exists(leftover))
+
+        MediaStore.removeLeftovers(in: root)
+
+        #expect(!exists(leftover))
+        #expect(exists(inUse.folder.appending(path: "file")))
+    }
 }

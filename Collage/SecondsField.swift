@@ -24,17 +24,15 @@ struct SecondsField: View {
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
             Stepper(title) {
-                change(seconds + Self.videoFrame)
+                change(seconds + Project.videoFrameLength)
             } onDecrement: {
-                change(seconds - Self.videoFrame)
+                change(seconds - Project.videoFrameLength)
             } onEditingChanged: {
                 onStepping($0)
             }
         }
         .labelsHidden()
     }
-
-    private static let videoFrame = 1 / Double(Project.framesPerSecond)
 
     /// Leaving the field without typing must not change anything, although it shows a rounded time.
     private var typedSeconds: Binding<TimeInterval> {

@@ -94,14 +94,14 @@ struct Snapping {
     private func gapTargets(
         for rect: CGRect, nextTo other: CGRect, along axis: PageAxis, minimumOverlap: CGFloat
     ) -> [Target] {
-        let start = max(rect.position(of: .start, along: axis.other), other.position(of: .start, along: axis.other))
-        let end = min(rect.position(of: .end, along: axis.other), other.position(of: .end, along: axis.other))
-        guard end - start > minimumOverlap else { return [] }
+        guard let overlap = rect.overlap(with: other, along: axis.other), overlap.length > minimumOverlap else {
+            return []
+        }
 
         let after = other.position(of: .end, along: axis)
         let before = other.position(of: .start, along: axis) - gap
-        let gapAfter = axis.rect(from: after, length: gap, across: start...end)
-        let gapBefore = axis.rect(from: before, length: gap, across: start...end)
+        let gapAfter = axis.rect(from: after, length: gap, across: overlap)
+        let gapBefore = axis.rect(from: before, length: gap, across: overlap)
         return [
             Target(position: after + gap, anchors: [.start], guide: .gap(gapAfter)),
             Target(position: before, anchors: [.end], guide: .gap(gapBefore)),
@@ -125,6 +125,13 @@ extension CGRect {
         axis == .x ? width : height
     }
 
+    /// The part of an axis that both cover.
+    func overlap(with other: CGRect, along axis: PageAxis) -> ClosedRange<CGFloat>? {
+        let start = max(position(of: .start, along: axis), other.position(of: .start, along: axis))
+        let end = min(position(of: .end, along: axis), other.position(of: .end, along: axis))
+        return start <= end ? start...end : nil
+    }
+
     /// The same size, with its left or top edge somewhere else.
     func moved(to start: CGFloat, along axis: PageAxis) -> CGRect {
         switch axis {
@@ -132,6 +139,10 @@ extension CGRect {
         case .y: CGRect(x: minX, y: start, width: width, height: height)
         }
     }
+}
+
+extension ClosedRange<CGFloat> {
+    var length: CGFloat { upperBound - lowerBound }
 }
 
 private extension PageAxis {
@@ -143,10 +154,9 @@ private extension PageAxis {
     }
 
     func rect(from start: CGFloat, length: CGFloat, across range: ClosedRange<CGFloat>) -> CGRect {
-        let breadth = range.upperBound - range.lowerBound
-        return switch self {
-        case .x: CGRect(x: start, y: range.lowerBound, width: length, height: breadth)
-        case .y: CGRect(x: range.lowerBound, y: start, width: breadth, height: length)
+        switch self {
+        case .x: CGRect(x: start, y: range.lowerBound, width: length, height: range.length)
+        case .y: CGRect(x: range.lowerBound, y: start, width: range.length, height: length)
         }
     }
 }

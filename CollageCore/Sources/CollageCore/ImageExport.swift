@@ -13,12 +13,14 @@ public enum ImageScale: Int, CaseIterable, Sendable {
 }
 
 extension Editor {
-    /// Exports the page as it is now. A page with clips is drawn as it looks in the video at `time`.
+    /// Exports the page as it is now. A page with clips is drawn as it looks in the video at `time`. Cancelling the
+    /// task or a failure leaves nothing behind, and keeps an existing file at `url`.
     public func exportImage(
         format: ImageFormat, scale: ImageScale, at time: TimeInterval = 0, to url: URL
     ) async throws {
         let export = ImageExport(project: project, mediaStore: mediaStore, format: format, scale: scale, time: time)
-        try await export.write(to: url)
+        let destination = ExportDestination(url: url)
+        try await destination.export { try await export.write(to: destination) }
     }
 }
 
@@ -29,16 +31,10 @@ private struct ImageExport: Sendable {
     let scale: ImageScale
     let time: TimeInterval
 
-    @concurrent func write(to url: URL) async throws {
-        do {
-            let image = try encode(try await page())
-            try Task.checkCancellation()
-            try image.write(to: url, options: .atomic)
-        } catch {
-            // Stopping AVFoundation can cause other errors.
-            try Task.checkCancellation()
-            throw error
-        }
+    @concurrent func write(to destination: ExportDestination) async throws {
+        let image = try encode(try await page())
+        try Task.checkCancellation()
+        try destination.save { try SafeFile.write(image, to: $0) }
     }
 
     private func page() async throws -> CIImage {

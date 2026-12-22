@@ -5,12 +5,11 @@ extension Editor {
     /// follow while the key is held. Cropping leaves the frame where it is.
     public func nudgeSelection(by distance: CGSize, isRepeat: Bool = false) {
         guard croppingFrame == nil else { return }
-        endDrag()
         let selected = selectedFrames
         guard !selected.isEmpty else { return }
         let rects = selected.map { ($0.id, $0.rect.offsetBy(dx: distance.width, dy: distance.height)) }
-        let action = EditAction.setFrameRects(Dictionary(uniqueKeysWithValues: rects))
-        perform([action], joiningLastStep: isRepeat && project == lastNudge && !canRedo)
-        lastNudge = project
+        let step = continuedStep(isRepeat ? nudgeStep : nil)
+        nudgeStep = step
+        perform(.setFrameRects(Dictionary(uniqueKeysWithValues: rects)), in: step)
     }
 }

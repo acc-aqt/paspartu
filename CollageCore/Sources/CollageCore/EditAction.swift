@@ -3,8 +3,8 @@ import Foundation
 
 /// Every change to a project. `Editor.perform` is the only place that applies them.
 public enum EditAction: Sendable {
-    /// Follows the drop rules of `Project.add`.
-    case addMedia([Media], onto: ImportTarget)
+    /// Follows the drop rules of `Project.add`. `fileCount` also counts the files that failed.
+    case addMedia([Media], fileCount: Int, onto: ImportTarget)
     /// Arranges the frames once and centers their crops. `Project.mediaLost(by:)` tells what this removes.
     case applyLayout(Layout)
     case setFrameRects([Frame.ID: CGRect])
@@ -37,8 +37,8 @@ public enum EditAction: Sendable {
 extension Project {
     mutating func apply(_ action: EditAction) {
         switch action {
-        case .addMedia(let media, let target):
-            add(media, onto: target)
+        case .addMedia(let media, let fileCount, let target):
+            add(media, fileCount: fileCount, onto: target)
         case .applyLayout(let layout):
             apply(layout)
         case .setFrameRects(let rects):
@@ -74,6 +74,7 @@ extension Project {
         case .setDuration(let seconds):
             setDuration(seconds)
         }
+        removeDurationOverrideWithoutClips()
     }
 
     mutating func setFrameRects(_ rects: [Frame.ID: CGRect]) {

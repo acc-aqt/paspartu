@@ -9,7 +9,7 @@ struct CropOverlay: View {
     let size: CGSize
 
     var body: some View {
-        if let frame = editor.project.frames.first(where: { $0.id == editor.croppingFrame }), let media = frame.media {
+        if let frame = editor.croppingFrame.flatMap(editor.project.frame(withID:)), let media = frame.media {
             ZStack(alignment: .topLeading) {
                 WholeMedia(
                     editor: editor, playback: playback, placement: placement, size: size, frame: frame, media: media,

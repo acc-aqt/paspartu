@@ -63,9 +63,9 @@ import Testing
         #expect(editor.project.duration == 1)
     }
 
-    @Test func onlyTheFirstClipAddedIsAudible() async throws {
+    @Test func onlyTheFirstClipWithSoundIsAudible() async throws {
         let photo = try folder.photo("a.png")
-        let clip = try await folder.clip("a.mov", TestClip(secondsPerPicture: 0.1))
+        let clip = try await folder.clip("a.mov", TestClip(secondsPerPicture: 0.1, sound: TestSound(seconds: 0.1)))
         let frames = editor.project.frames.map(\.id)
 
         _ = await editor.importMedia(from: [clip], onto: .frame(frames[2]))
@@ -111,7 +111,8 @@ import Testing
     }
 
     @Test func savedClipsAreClonedAndKeepTheirSettings() async throws {
-        let clip = try await folder.clip("a.mov", TestClip(pictures: [.plain(.blue)], secondsPerPicture: 0.2))
+        let clip = try await folder.clip("a.mov", TestClip(
+            pictures: [.plain(.blue)], secondsPerPicture: 0.2, sound: TestSound(seconds: 0.2)))
         _ = await editor.importMedia(from: [clip, clip], onto: .page)
         let package = folder.url.appending(path: "a.paspartu")
 

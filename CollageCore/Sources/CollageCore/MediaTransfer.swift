@@ -7,12 +7,13 @@ import UniformTypeIdentifiers
     public let folder: URL
     public let progress = Progress(totalUnitCount: 0)
     private var deliveries: [MediaDelivery] = []
+    /// Tells `MediaStore.removeLeftovers` not to clean up the folder.
+    private let lock: FolderLock?
 
-    public init() {
-        folder = FileManager.default.temporaryDirectory
-            .appending(path: "ReceivedMedia-\(UUID().uuidString)", directoryHint: .isDirectory)
+    public init(temporaryRoot: URL = MediaStore.defaultTemporaryRoot) {
+        folder = temporaryRoot.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         // If this fails, so does writing every file, and those errors are reported.
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        lock = try? FolderLock.creating(folder)
     }
 
     /// Adds an item whose files something else writes into `folder`.
@@ -153,10 +154,12 @@ private extension URL {
 }
 
 extension Editor {
-    /// Waits for the files and imports them together. Returns what failed, and deletes the temporary files.
+    /// Waits for the files and imports them together. Returns what failed, and deletes the temporary files. Cancelling
+    /// the task also stops the downloads and adds nothing, unlike `MediaTransfer.cancel`.
     public func importMedia(from transfer: MediaTransfer, onto target: ImportTarget) async -> [ImportFailure] {
         defer { try? FileManager.default.removeItem(at: transfer.folder) }
         await transfer.waitUntilFinished()
-        return transfer.failures + (await importMedia(from: transfer.files, onto: target))
+        if Task.isCancelled { transfer.cancel() }
+        return await importMedia(from: transfer.files, arrivedWith: transfer.failures, onto: target)
     }
 }

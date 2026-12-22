@@ -55,11 +55,11 @@ private extension FrameDrag {
 extension Editor {
     /// Everything until `endDrag` is one undo step.
     public func beginDrag(_ kind: FrameDrag) {
-        endGestures()
+        endStep()
         if case .resize = kind, selection.count != 1 { return }
+        beginStep()
         activeDrag = ActiveDrag(
             kind: kind, startRects: Dictionary(uniqueKeysWithValues: selectedFrames.map { ($0.id, $0.rect) }))
-        beginStep()
     }
 
     /// `translation` is the whole distance since the drag began. Edges and centers closer than `snapDistance` to
@@ -70,16 +70,12 @@ extension Editor {
             Snapping(project: project, dragged: Set(activeDrag.startRects.keys), distance: $0)
         }
         let rects = activeDrag.rects(translation: translation, snapping: snapping)
-        perform(.setFrameRects(rects))
+        apply([.setFrameRects(rects)])
         snapGuides = snapping.map { activeDrag.guides(for: rects, snapping: $0) } ?? []
     }
 
     /// Ends dragging frames or a slider.
     public func endDrag() {
-        guard activeDrag != nil || spacingDrag != nil else { return }
-        activeDrag = nil
-        spacingDrag = nil
-        snapGuides = []
-        endStep()
+        if activeDrag != nil || spacingDrag != nil { endStep() }
     }
 }

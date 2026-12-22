@@ -66,15 +66,14 @@ struct SpacingDrag {
 extension Editor {
     /// Everything until `endDrag` is one undo step.
     public func beginDrag(_ spacing: PageSpacing) {
-        endGestures()
-        spacingDrag = SpacingDrag(spacing, in: project)
         beginStep()
+        spacingDrag = SpacingDrag(spacing, in: project)
     }
 
     public func drag(spacingTo value: CGFloat) {
         guard let drag = spacingDrag else { return }
         var changed = project
         changed.setSpacing(drag.spacing, to: value)
-        perform([.setSpacing(drag.spacing, to: value), .setFrameRects(drag.rects(for: changed))])
+        apply([.setSpacing(drag.spacing, to: value), .setFrameRects(drag.rects(for: changed))])
     }
 }

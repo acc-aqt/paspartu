@@ -24,6 +24,7 @@ public enum ProjectPackage {
         var project = try removeUnusedMedia(in: package)
         let mediaStore = MediaStore(package: package)
         let missingMedia = project.removeMedia { !mediaStore.hasFile($0.file) }
+        project.removeDurationOverrideWithoutClips()
         return Opened(project: project, mediaStore: mediaStore, missingMediaCount: missingMedia)
     }
 
@@ -43,14 +44,19 @@ public enum ProjectPackage {
 
     /// Creates the package or updates it in place. Media files are only ever added, and `project.json` is replaced last
     /// in one step, so a failed or interrupted save leaves the last version as it was. Replaced media is kept, because
-    /// undo may need it.
+    /// undo may need it. A media file that no longer exists anywhere is left out; `open` reports it.
     public static func save(_ project: Project, mediaStore: MediaStore, to package: URL) throws {
         let folder = mediaFolder(in: package)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         for file in mediaStore.savedFiles.union(project.mediaFiles) {
             let target = folder.appending(path: file)
             guard !FileManager.default.fileExists(atPath: target.path) else { continue }
-            try SafeFile.copy(mediaStore.url(forFile: file), to: target)
+            do {
+                try SafeFile.copy(mediaStore.url(forFile: file), to: target)
+            } catch CocoaError.fileReadNoSuchFile {
+                // Only the original can be missing: a missing target folder is another error.
+                continue
+            }
         }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]

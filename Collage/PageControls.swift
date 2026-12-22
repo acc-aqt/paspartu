@@ -14,7 +14,6 @@ struct PageControls: View {
             BackgroundPicker(editor: editor)
             DurationControls(editor: editor)
             Button("Tidy", systemImage: "rectangle.3.group") {
-                editor.endGestures()
                 editor.perform(.tidy)
             }
             .disabled(!canTidy)
@@ -65,7 +64,6 @@ private struct SpacingSlider: View {
         if isDragging {
             editor.drag(spacingTo: value)
         } else {
-            editor.endGestures()
             editor.perform(.setSpacing(spacing, to: value))
         }
     }

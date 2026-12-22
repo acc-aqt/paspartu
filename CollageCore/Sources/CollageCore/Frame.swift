@@ -22,6 +22,12 @@ public struct Frame: Codable, Equatable, Identifiable, Sendable {
     }
 }
 
+extension Project {
+    public func frame(withID id: Frame.ID) -> Frame? {
+        frames.first { $0.id == id }
+    }
+}
+
 public struct Media: Codable, Equatable, Sendable {
     /// Name of the file in the project's `MediaStore`.
     public let file: String

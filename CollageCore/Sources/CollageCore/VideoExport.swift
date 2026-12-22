@@ -8,25 +8,10 @@ extension Editor {
     ) async throws {
         let activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "Exporting a video")
         defer { ProcessInfo.processInfo.endActivity(activity) }
-        do {
-            // Better now than after minutes of work.
-            try VideoExport.checkDestination(url)
-            let rendition = try await makeRendition()
-            try await VideoExport(rendition: rendition, progress: progress).write(to: url, temporaryRoot: temporaryRoot)
-        } catch {
-            // Stopping the reader and writer can cause other errors.
-            try Task.checkCancellation()
-            throw error.isDiskFull ? ExportError.diskFull : error
-        }
-    }
-}
-
-private extension Error {
-    /// AVFoundation, Foundation and the system each have their own error for it, and can wrap one in another.
-    var isDiskFull: Bool {
-        switch self {
-        case AVError.diskFull, CocoaError.fileWriteOutOfSpace, POSIXError.ENOSPC: true
-        default: ((self as NSError).userInfo[NSUnderlyingErrorKey] as? any Error)?.isDiskFull ?? false
+        let destination = ExportDestination(url: url)
+        try await destination.export {
+            let export = VideoExport(rendition: try await makeRendition(), progress: progress)
+            try await export.write(to: destination, temporaryRoot: temporaryRoot)
         }
     }
 }
@@ -38,14 +23,7 @@ struct VideoExport: Sendable {
 
     fileprivate static let unitsPerSecond = 1000.0
 
-    static func checkDestination(_ url: URL) throws {
-        let files = FileManager.default
-        guard files.isWritableFile(atPath: url.deletingLastPathComponent().path),
-              !files.fileExists(atPath: url.path) || files.isWritableFile(atPath: url.path)
-        else { throw ExportError.destinationNotWritable }
-    }
-
-    @concurrent func write(to url: URL, temporaryRoot: URL) async throws {
+    @concurrent func write(to destination: ExportDestination, temporaryRoot: URL) async throws {
         // The writer leaves other files next to the video for a while, so it gets a folder of its own (ADR 0001).
         let folder = temporaryRoot.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         let lock = try FolderLock.creating(folder)
@@ -55,11 +33,7 @@ struct VideoExport: Sendable {
         progress.totalUnitCount = Int64((rendition.composition.duration.seconds * Self.unitsPerSecond).rounded()) + 1
         try await encode(to: file)
         try Task.checkCancellation()
-        do {
-            try SafeFile.copy(file, to: url)
-        } catch {
-            throw error.isDiskFull ? error : ExportError.destinationNotWritable
-        }
+        try destination.save { try SafeFile.copy(file, to: $0) }
         progress.completedUnitCount = progress.totalUnitCount
     }
 

@@ -2,11 +2,14 @@ import CollageCore
 import SwiftUI
 
 struct ExportFailure {
-    let isVideo: Bool
+    let kind: ExportKind
     let error: any Error
 
     fileprivate var title: Text {
-        isVideo ? Text("The video couldn’t be exported") : Text("The image couldn’t be exported")
+        switch kind {
+        case .image: Text("The image couldn’t be exported")
+        case .video: Text("The video couldn’t be exported")
+        }
     }
 
     fileprivate var message: String {

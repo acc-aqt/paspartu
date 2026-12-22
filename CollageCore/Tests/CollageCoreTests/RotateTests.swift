@@ -35,9 +35,7 @@ import Testing
         for _ in 0..<times { editor.rotateSelection(.clockwise) }
 
         #expect(frame.rect == rect)
-        let output = folder.url.appending(path: "page.png")
-        try await editor.exportImage(format: .png, scale: .x1, to: output)
-        let page = try Pixels(file: output)
+        let page = try await folder.exportedPage(of: editor)
         let corners = [(70, 70), (1009, 70), (70, 649), (1009, 649)]
         for ((x, y), color) in zip(corners, expected) {
             #expect(page[x, y].isClose(to: color), "(\(x), \(y)) is \(page[x, y])")

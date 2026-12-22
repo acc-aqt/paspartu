@@ -61,21 +61,18 @@ public struct ActiveTrim: Equatable, Sendable {
 extension Editor {
     /// Everything until `endTrimming` is one undo step. Ends crop mode, whose picture would hide the trim point's.
     public func beginTrimming(_ edge: TrimEdge, of frame: Frame.ID) {
-        endGestures()
         endCropping()
-        activeTrim = ActiveTrim(frame: frame, edge: edge)
         beginStep()
+        activeTrim = ActiveTrim(frame: frame, edge: edge)
     }
 
-    /// In seconds from the beginning of the clip. Does nothing after an undo ended the drag.
+    /// In seconds from the beginning of the clip. Does nothing after something else ended the drag.
     public func trim(to seconds: TimeInterval) {
         guard let activeTrim else { return }
-        perform(.trimClip(in: activeTrim.frame, activeTrim.edge, to: seconds))
+        apply([.trimClip(in: activeTrim.frame, activeTrim.edge, to: seconds)])
     }
 
     public func endTrimming() {
-        guard activeTrim != nil else { return }
-        activeTrim = nil
-        endStep()
+        if activeTrim != nil { endStep() }
     }
 }

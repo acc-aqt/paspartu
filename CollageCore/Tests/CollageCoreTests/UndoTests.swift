@@ -31,9 +31,7 @@ import Testing
 
         editor.undo()
         #expect(editor.project == old)
-        let output = folder.url.appending(path: "page.png")
-        try await editor.exportImage(format: .png, scale: .x1, to: output)
-        #expect(try Pixels(file: output)[540, 360].isClose(to: .red))
+        #expect(try await folder.exportedPage(of: editor)[540, 360].isClose(to: .red))
 
         editor.redo()
         #expect(editor.project == new)
@@ -67,10 +65,10 @@ import Testing
         let before = editor.project
         let frames = before.frames
 
-        editor.beginStep()
-        editor.perform(.setFrameRects([frames[0].id: CGRect(x: 0, y: 0, width: 100, height: 100)]))
-        editor.perform(.deleteFrames([frames[1].id]))
-        editor.endStep()
+        let step = editor.beginStep()
+        editor.perform(.setFrameRects([frames[0].id: CGRect(x: 0, y: 0, width: 100, height: 100)]), in: step)
+        editor.perform(.deleteFrames([frames[1].id]), in: step)
+        editor.endStep(step)
         editor.perform(.deleteFrames([frames[2].id]))
 
         editor.undo()

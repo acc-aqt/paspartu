@@ -58,6 +58,34 @@ import Testing
         #expect(editor.project.duration == 0)
     }
 
+    @Test func theOverrideGoesWithTheLastClip() async throws {
+        try await add(seconds: 1)
+        try await add(seconds: 2)
+        editor.perform(.setDuration(5))
+
+        editor.perform(.deleteFrames([editor.project.frames[0].id]))
+        #expect(editor.project.durationOverride == 5)
+        let photo = try folder.photo("a.png")
+        _ = await editor.importMedia(from: [photo], onto: .frame(editor.project.frames[0].id))
+        #expect(editor.project.durationOverride == nil)
+
+        editor.undo()
+        #expect(editor.project.duration == 5)
+        editor.redo()
+        try await add(seconds: 2)
+        #expect(editor.project.duration == 2)
+    }
+
+    @Test func theOverrideGoesWithTheLastClipThatIsMissingWhenOpening() async throws {
+        try await add(seconds: 1)
+        editor.perform(.setDuration(5))
+        let package = folder.url.appending(path: "a.paspartu")
+        try ProjectPackage.save(editor.project, mediaStore: editor.mediaStore, to: package)
+        try FileManager.default.removeItem(at: package.appending(path: "Media"))
+
+        #expect(try ProjectPackage.open(package).project.durationOverride == nil)
+    }
+
     @Test func instagramMaySplitStoriesLongerThanAMinute() async throws {
         try await add(seconds: 1)
 

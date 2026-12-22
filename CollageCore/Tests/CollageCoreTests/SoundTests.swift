@@ -97,10 +97,10 @@ import Testing
         let clip = try await addClip(tone: 440)
         let before = editor.project
 
-        editor.beginStep()
-        for percent in stride(from: 100, through: -10, by: -7) { editor.perform(.setVolume(clip, Double(percent) / 100)) }
-        editor.perform(.setVolume(clip, 0.301))
-        editor.endStep()
+        let step = editor.beginStep()
+        for percent in stride(from: 100, through: -10, by: -7) { editor.perform(.setVolume(clip, Double(percent) / 100), in: step) }
+        editor.perform(.setVolume(clip, 0.301), in: step)
+        editor.endStep(step)
 
         #expect(editor.project.frames[0].media?.clip?.volume == 0.3)
         editor.undo()
@@ -114,6 +114,7 @@ import Testing
     @Test func aClipKnowsWhetherItCanBeHeard() async throws {
         let silent = try await addClip(tone: nil)
         let audible = try await addClip(tone: 440)
+        editor.perform(.setMuted(audible, true))
         func clip(_ id: Frame.ID) -> Clip? { editor.project.frames.first { $0.id == id }?.media?.clip }
 
         #expect(clip(silent)?.hasSound == false)
@@ -128,11 +129,18 @@ import Testing
         #expect(clip(audible)?.isAudible == false)
     }
 
+    @Test func theFirstClipWithSoundIsHeard() async throws {
+        try await addClip(tone: nil)
+        try await addClip(tone: 440)
+        try await addClip(tone: 1_000)
+
+        #expect(editor.project.frames.map { $0.media?.clip?.isAudible } == [false, true, false])
+    }
+
     /// Only sound that is really there makes the others quieter.
     @Test func aClipWithoutSoundDoesNotLowerTheOthers() async throws {
         try await addClip(tone: nil)
-        let clip = try await addClip(tone: 440)
-        editor.perform(.setMuted(clip, false))
+        try await addClip(tone: 440)
 
         #expect(abs(try await exportedTones().level(of: 440) - 1) < 0.01)
     }

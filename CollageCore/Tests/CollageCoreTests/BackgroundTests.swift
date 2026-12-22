@@ -14,10 +14,7 @@ import Testing
         let folder = try TestFolder()
         editor.changeBackground(to: PageColor(red: 0.2, green: 0.4, blue: 0.6))
 
-        let output = folder.url.appending(path: "page.png")
-        try await editor.exportImage(format: .png, scale: .x1, to: output)
-
-        #expect(try Pixels(file: output)[20, 20].isClose(to: RGB(red: 51, green: 102, blue: 153), tolerance: 1))
+        #expect(try await folder.exportedPage(of: editor)[20, 20].isClose(to: RGB(red: 51, green: 102, blue: 153), tolerance: 1))
     }
 
     @Test func oneVisitToTheColorPickerIsOneStep() {

@@ -8,7 +8,7 @@ struct FileCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .importExport) {
-            Button("Add Media…") { window?.isChoosingPhotos = true }
+            Button("Add Media…") { window?.isChoosingFiles = true }
                 .keyboardShortcut("i", modifiers: [.command, .shift])
             Button("Add from Apple Photos…") { window?.applePhotosTarget = .page }
                 .keyboardShortcut("i", modifiers: [.command, .option])

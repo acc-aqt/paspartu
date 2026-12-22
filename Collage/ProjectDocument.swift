@@ -50,15 +50,35 @@ import Synchronization
         addWindowController(NSWindowController(window: window))
     }
 
+    /// Asks first if media is still being added. Then AppKit asks about unsaved changes as usual.
+    override func canClose(
+        withDelegate delegate: Any, shouldClose shouldCloseSelector: Selector?, contextInfo: UnsafeMutableRawPointer?
+    ) {
+        guard window.isImporting, let sheetParent = windowForSheet else {
+            return super.canClose(withDelegate: delegate, shouldClose: shouldCloseSelector, contextInfo: contextInfo)
+        }
+        StopImportAlert.forClosing().beginSheetModal(for: sheetParent) { [self] response in
+            if response == .alertFirstButtonReturn {
+                StopImportAlert.refuse(
+                    self, delegate: delegate, selector: shouldCloseSelector, contextInfo: contextInfo)
+            } else {
+                window.stopImports()
+                canClose(withDelegate: delegate, shouldClose: shouldCloseSelector, contextInfo: contextInfo)
+            }
+        }
+    }
+
     /// The export window blocks closing and quitting, but AppKit also closes a project whose file was deleted.
     override func close() {
         window.exportTask?.cancel()
+        window.stopImports()
         super.close()
     }
 
     // MARK: - Reading
 
     nonisolated override func read(from url: URL, ofType typeName: String) throws {
+        // AppKit reads on the main thread unless `canConcurrentlyReadDocuments` says otherwise.
         try MainActor.assumeIsolated {
             // The empty project this document started with must not count as a user of the package.
             if windowControllers.isEmpty { use(Editor()) }
