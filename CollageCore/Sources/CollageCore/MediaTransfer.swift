@@ -7,12 +7,13 @@ import UniformTypeIdentifiers
     public let folder: URL
     public let progress = Progress(totalUnitCount: 0)
     private var deliveries: [MediaDelivery] = []
+    /// Tells `MediaStore.removeLeftovers` not to clean up the folder.
+    private let lock: FolderLock?
 
-    public init() {
-        folder = FileManager.default.temporaryDirectory
-            .appending(path: "ReceivedMedia-\(UUID().uuidString)", directoryHint: .isDirectory)
+    public init(temporaryRoot: URL = MediaStore.defaultTemporaryRoot) {
+        folder = temporaryRoot.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         // If this fails, so does writing every file, and those errors are reported.
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        lock = try? FolderLock.creating(folder)
     }
 
     /// Adds an item whose files something else writes into `folder`.
