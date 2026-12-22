@@ -3,9 +3,10 @@ import CoreImage
 
 /// Reads the drawn page, one video frame after the other for a video, or a single one for a still.
 extension Rendition {
-    func videoOutput() async throws -> AVAssetReaderOutput {
+    /// `composition` is this rendition's own, or a copy of it with more tracks.
+    func videoOutput(of composition: AVComposition) -> AVAssetReaderOutput {
         let output = AVAssetReaderVideoCompositionOutput(
-            videoTracks: try await composition.loadTracks(withMediaType: .video),
+            videoTracks: composition.tracks(withMediaType: .video),
             videoSettings: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA])
         output.videoComposition = videoComposition
         output.alwaysCopiesSampleData = false
@@ -16,7 +17,7 @@ extension Rendition {
     func still(at seconds: TimeInterval) async throws -> CGImage {
         let reader = try AVAssetReader(asset: composition)
         reader.timeRange = CMTimeRange(start: videoFrameTime(at: seconds), duration: Project.videoFrameDuration)
-        let frames = reader.outputProvider(for: try await videoOutput())
+        let frames = reader.outputProvider(for: videoOutput(of: composition))
         try reader.start()
         defer { reader.cancelReading() }
         // If no clip has a picture, nothing is drawn at all.

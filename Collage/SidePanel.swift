@@ -37,6 +37,7 @@ private struct SelectionControls: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 ClipControls(editor: editor)
+                ClipSoundControls(editor: editor)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }

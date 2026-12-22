@@ -407,6 +407,33 @@
     },
     "What the clip does when it is shorter than the project" : {
 
+    },
+    "Clips that are too loud together are all played more quietly, so that they don’t distort" : {
+
+    },
+    "Mute" : {
+
+    },
+    "Muted" : {
+
+    },
+    "Sound" : {
+
+    },
+    "Sound on" : {
+
+    },
+    "This clip has no sound." : {
+
+    },
+    "This clip is heard" : {
+
+    },
+    "This clip is muted" : {
+
+    },
+    "Volume" : {
+
     }
   },
   "version" : "1.0"

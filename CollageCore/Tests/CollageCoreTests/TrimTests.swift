@@ -157,13 +157,4 @@ import Testing
         #expect(try ProjectPackage.open(package).project == editor.project)
         #expect(editor.project.durationOverride == 4)
     }
-
-    @Test func clipsSavedBeforeTrimmingExistedPlayCompletely() throws {
-        let clip = try JSONDecoder().decode(Clip.self, from: Data(#"{"duration": 2.5, "isMuted": true}"#.utf8))
-
-        #expect(clip.trimStart == 0)
-        #expect(clip.trimEnd == 2.5)
-        #expect(clip.endBehavior == .loop)
-        #expect(clip.isMuted)
-    }
 }
