@@ -7,26 +7,55 @@ struct Workspace: View {
     let importMedia: ([URL], ImportTarget) -> Void
     let receiveMedia: (MediaTransfer, ImportTarget) -> Void
     let chooseFromApplePhotos: (ImportTarget) -> Void
+    let transfers: [MediaTransfer]
 
     @AppStorage(SafeAreas.visibilityKey) private var showsSafeAreas = false
+    @State private var preview: PagePreview
     @State private var dropTarget: ImportTarget?
     @FocusState private var isFocused: Bool
 
     private static let padding: CGFloat = 32
 
+    init(
+        editor: Editor, transfers: [MediaTransfer], importMedia: @escaping ([URL], ImportTarget) -> Void,
+        receiveMedia: @escaping (MediaTransfer, ImportTarget) -> Void,
+        chooseFromApplePhotos: @escaping (ImportTarget) -> Void
+    ) {
+        self.editor = editor
+        self.transfers = transfers
+        self.importMedia = importMedia
+        self.receiveMedia = receiveMedia
+        self.chooseFromApplePhotos = chooseFromApplePhotos
+        _preview = State(initialValue: PagePreview(mediaStore: editor.mediaStore))
+    }
+
     var body: some View {
+        VStack(spacing: 0) {
+            pageArea
+                .overlay(alignment: .bottom) { TransferList(transfers: transfers) }
+            if editor.project.hasClips {
+                PlaybackBar(playback: preview.playback)
+            }
+        }
+        // It is hard to crop a moving picture.
+        .onChange(of: editor.croppingFrame) { _, frame in
+            if frame != nil { preview.playback.pause() }
+        }
+    }
+
+    private var pageArea: some View {
         GeometryReader { geometry in
             let page = PagePlacement(
                 pageSize: editor.project.pageSize,
                 in: CGRect(origin: .zero, size: geometry.size).insetBy(dx: Self.padding, dy: Self.padding))
             ZStack(alignment: .topLeading) {
                 Color(white: 0.13)
-                PageView(editor: editor, placement: page)
+                PageView(editor: editor, preview: preview, placement: page)
                 FrameMenus(project: editor.project, placement: page, chooseFromApplePhotos: chooseFromApplePhotos)
                 if showsSafeAreas {
                     SafeAreasOverlay(page: page.rect)
                 }
-                CropOverlay(editor: editor, placement: page, size: geometry.size)
+                CropOverlay(editor: editor, playback: preview.playback, placement: page, size: geometry.size)
                 SelectionOverlay(editor: editor, placement: page)
                 SnapGuidesOverlay(guides: editor.snapGuides, placement: page)
                 DropHighlight(project: editor.project, target: dropTarget, placement: page)

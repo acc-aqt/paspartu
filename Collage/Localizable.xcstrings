@@ -17,7 +17,10 @@
     "“%@” couldn’t be received. If it is in iCloud, check your internet connection and try again." : {
 
     },
-    "“%@” isn’t a supported photo. Use JPG, PNG, WebP or HEIC." : {
+    "“%@” isn’t a supported photo or clip. Use JPG, PNG, WebP, HEIC, MP4 or MOV." : {
+
+    },
+    "“%@” uses a video codec that isn’t supported. Convert the clip to H.264 or HEVC first." : {
 
     },
     "“%@” wasn’t added because its download was cancelled." : {
@@ -35,19 +38,19 @@
     "Add from Apple Photos…" : {
 
     },
-    "Add Photos" : {
+    "Add Media" : {
 
     },
-    "Add photos from Apple Photos to the page" : {
+    "Add Media…" : {
 
     },
-    "Add photos to the page" : {
+    "Add photos and clips from Apple Photos to the page" : {
 
     },
-    "Add Photos…" : {
+    "Add photos and clips to the page" : {
 
     },
-    "Adding photos" : {
+    "Adding media" : {
 
     },
     "Apple Photos" : {
@@ -68,13 +71,22 @@
     "Choose a layout. Choosing the current one again makes its frames equal." : {
 
     },
+    "Clear Menu" : {
+
+    },
+    "Clip" : {
+
+    },
+    "Close" : {
+
+    },
     "Collage" : {
 
     },
-    "Downloading photos…" : {
+    "Downloading media…" : {
 
     },
-    "Drop a photo here" : {
+    "Drop a photo or clip here" : {
 
     },
     "Duplicate" : {
@@ -98,19 +110,62 @@
     "Format" : {
 
     },
+    "It uses format version %lld, and this app supports version %lld. Try a newer version of the app. The project was not changed." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "It uses format version %1$lld, and this app supports version %2$lld. Try a newer version of the app. The project was not changed."
+          }
+        }
+      }
+    },
+    "Its project file is missing or can’t be read. If you have a backup, open that instead." : {
+
+    },
     "Layers" : {
 
     },
     "Layout" : {
 
     },
+    "Missing files: %lld. Their frames are empty now, and everything else was opened." : {
+
+    },
+    "Move To…" : {
+
+    },
+    "New" : {
+
+    },
     "OK" : {
+
+    },
+    "One wide frame above two" : {
+
+    },
+    "Open Recent" : {
+
+    },
+    "Open…" : {
+
+    },
+    "Pages with clips can’t be exported yet." : {
+
+    },
+    "Pause" : {
 
     },
     "Photo" : {
 
     },
-    "One wide frame above two" : {
+    "Play" : {
+
+    },
+    "Play or pause all clips (Space)" : {
+
+    },
+    "Playhead" : {
 
     },
     "Redo" : {
@@ -120,6 +175,9 @@
 
     },
     "Remove media from the page?" : {
+
+    },
+    "Rename…" : {
 
     },
     "Replace from Apple Photos…" : {
@@ -135,6 +193,9 @@
 
     },
     "Safe Areas (Approximate)" : {
+
+    },
+    "Save…" : {
 
     },
     "Send Backward" : {
@@ -158,6 +219,9 @@
     "Some files couldn’t be added" : {
 
     },
+    "Some media is missing" : {
+
+    },
     "Stack of 2" : {
 
     },
@@ -176,65 +240,22 @@
     "This layout has fewer frames. The last photo or clip on the page will be removed." : {
 
     },
-    "Two frames above a wide one" : {
+    "This project can’t be opened because it is damaged." : {
+
+    },
+    "This project was saved in a format that this version of the app can’t open." : {
 
     },
     "Turn the selected media 90° clockwise" : {
 
     },
+    "Two frames above a wide one" : {
+
+    },
     "Undo" : {
 
     },
-    "Unnamed photo" : {
-
-    },
-    "Clear Menu" : {
-
-    },
-    "Close" : {
-
-    },
-    "It uses format version %lld, and this app supports version %lld. Try a newer version of the app. The project was not changed." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "It uses format version %1$lld, and this app supports version %2$lld. Try a newer version of the app. The project was not changed."
-          }
-        }
-      }
-    },
-    "Its project file is missing or can’t be read. If you have a backup, open that instead." : {
-
-    },
-    "Missing files: %lld. Their frames are empty now, and everything else was opened." : {
-
-    },
-    "Move To…" : {
-
-    },
-    "New" : {
-
-    },
-    "Open Recent" : {
-
-    },
-    "Open…" : {
-
-    },
-    "Rename…" : {
-
-    },
-    "Save…" : {
-
-    },
-    "Some media is missing" : {
-
-    },
-    "This project can’t be opened because it is damaged." : {
-
-    },
-    "This project was saved in a format that this version of the app can’t open." : {
+    "Unnamed file" : {
 
     }
   },

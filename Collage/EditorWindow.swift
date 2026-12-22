@@ -19,7 +19,7 @@ struct EditorWindow: View {
 
     var body: some View {
         Workspace(
-            editor: editor, importMedia: importMedia, receiveMedia: receiveMedia,
+            editor: editor, transfers: window.transfers, importMedia: importMedia, receiveMedia: receiveMedia,
             chooseFromApplePhotos: { window.applePhotosTarget = $0 })
             .id(ObjectIdentifier(editor))
             .frame(minWidth: 420, minHeight: 520)
@@ -31,7 +31,6 @@ struct EditorWindow: View {
             .photoImport(window: window, importMedia: importMedia)
             .missingMediaAlert(window: window)
             .applePhotosPicker(target: $window.applePhotosTarget, receiveMedia: receiveMedia)
-            .overlay(alignment: .bottom) { TransferList(transfers: window.transfers) }
             .sheet(isPresented: $window.isExporting) { ExportSheet(editor: editor) }
             .preferredColorScheme(.dark)
     }

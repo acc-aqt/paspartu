@@ -4,16 +4,10 @@ import SwiftUI
 /// Shows the page as the core renders it, with hints on the empty frames.
 struct PageView: View {
     let editor: Editor
+    let preview: PagePreview
     let placement: PagePlacement
 
     @Environment(\.displayScale) private var displayScale
-    @State private var preview: PagePreview
-
-    init(editor: Editor, placement: PagePlacement) {
-        self.editor = editor
-        self.placement = placement
-        _preview = State(initialValue: PagePreview(mediaStore: editor.mediaStore))
-    }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -22,6 +16,12 @@ struct PageView: View {
                     .resizable()
                     .frame(width: placement.rect.width, height: placement.rect.height)
                     .offset(x: placement.rect.minX, y: placement.rect.minY)
+            }
+            if let player = preview.playback.player {
+                PlayerView(player: player)
+                    .frame(width: placement.rect.width, height: placement.rect.height)
+                    .offset(x: placement.rect.minX, y: placement.rect.minY)
+                    .accessibilityHidden(true)
             }
             ZStack(alignment: .topLeading) {
                 ForEach(editor.project.frames) { frame in
@@ -62,7 +62,7 @@ private struct EmptyFrameHint: View {
         VStack(spacing: 6) {
             Image(systemName: "photo")
                 .font(.title2)
-            Text("Drop a photo here")
+            Text("Drop a photo or clip here")
                 .font(.callout)
         }
         .foregroundStyle(Color(white: 0.4))
