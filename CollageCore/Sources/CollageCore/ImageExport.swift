@@ -12,18 +12,42 @@ public enum ImageScale: Int, CaseIterable, Sendable {
     case x2 = 2
 }
 
-struct ImageExport: Sendable {
+extension Editor {
+    /// Exports the page as it is now. A page with clips is drawn as it looks in the video at `time`.
+    public func exportImage(
+        format: ImageFormat, scale: ImageScale, at time: TimeInterval = 0, to url: URL
+    ) async throws {
+        let export = ImageExport(project: project, mediaStore: mediaStore, format: format, scale: scale, time: time)
+        try await export.write(to: url)
+    }
+}
+
+private struct ImageExport: Sendable {
     let project: Project
     let mediaStore: MediaStore
     let format: ImageFormat
     let scale: ImageScale
+    let time: TimeInterval
 
     @concurrent func write(to url: URL) async throws {
+        do {
+            let image = try encode(try await page())
+            try Task.checkCancellation()
+            try image.write(to: url, options: .atomic)
+        } catch {
+            // Stopping AVFoundation can cause other errors.
+            try Task.checkCancellation()
+            throw error
+        }
+    }
+
+    private func page() async throws -> CIImage {
         let scale = CGFloat(scale.rawValue)
-        guard !project.hasClips else { throw ExportError.containsClips }
         let photos = try await project.decodePhotos(from: mediaStore, scale: scale)
-        let page = PageRenderer.shared.page(project, images: photos, scale: scale)
-        try encode(page).write(to: url, options: .atomic)
+        guard project.hasClips else { return PageRenderer.shared.page(project, images: photos, scale: scale) }
+        let rendition = try await Rendition.make(
+            project, photos: photos, mediaStore: mediaStore, for: .export, scale: scale)
+        return CIImage(cgImage: try await rendition.still(at: time))
     }
 
     private func encode(_ page: CIImage) throws -> Data {
@@ -49,8 +73,6 @@ public enum ExportError: Error, Equatable {
     case diskFull
     /// The folder is missing or protected, or an existing file is.
     case destinationNotWritable
-    /// Only pages without clips can be exported as an image.
-    case containsClips
 }
 
 extension Project {

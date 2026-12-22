@@ -4,62 +4,85 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ExportSheet: View {
-    private enum Kind {
-        case image
-        case video
-    }
-
-    private struct RunningExport {
-        let kind: Kind
-        let progress: Progress
-    }
-
     let editor: Editor
     let window: WindowState
+    let playback: PagePlayer
 
     @Environment(\.dismiss) private var dismiss
-    @State private var format = ImageFormat.jpg
-    @State private var scale = ImageScale.x2
-    @State private var running: RunningExport?
+    @AppStorage("imageExportFormat") private var format = ImageFormat.jpg
+    @AppStorage("imageExportScale") private var scale = ImageScale.x2
+    /// What to export from a page with clips. Not remembered, because it is almost always the video.
+    @State private var choice = ExportKind.video
+    @State private var progress: Progress?
     @State private var failure: ExportFailure?
+    @State private var finished: FinishedExport?
 
-    private var kind: Kind {
-        running?.kind ?? (editor.project.hasClips ? .video : .image)
-    }
+    private var kind: ExportKind { editor.project.hasClips ? choice : .image }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            switch kind {
-            case .image:
-                Text("Export Image").font(.headline)
-                ImageOptions(format: $format, scale: $scale)
-                    .disabled(running != nil)
-            case .video:
-                Text("Export Video").font(.headline)
-                VideoSummary(duration: editor.project.duration)
-            }
-            if let running {
-                ProgressView(running.progress)
-                    .labelsHidden()
-                    .accessibilityLabel("Exporting…")
-            }
-            HStack {
-                Spacer()
-                Button("Cancel", role: .cancel) { cancel() }
-                    .keyboardShortcut(.cancelAction)
-                Button("Export…") { chooseDestination() }
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(running != nil)
+            if let finished {
+                FinishedExportView(export: finished) { dismiss() }
+            } else if editor.project.hasMedia {
+                options
+                if let progress {
+                    ProgressView(progress)
+                        .labelsHidden()
+                        .accessibilityLabel("Exporting…")
+                } else {
+                    ExportWarnings(warnings: editor.project.exportWarnings(for: kind))
+                }
+                buttons
+            } else {
+                Text("There is nothing to export yet").font(.headline)
+                Text("Add a photo or clip to the page first.")
+                buttons
             }
         }
         .padding(20)
         .frame(width: 380)
         .exportFailureAlert($failure)
+        // The exported frame must be the one that stays visible behind this window.
+        .onAppear { playback.pause() }
+    }
+
+    private var options: some View {
+        Group {
+            switch kind {
+            case .image: Text("Export Image").font(.headline)
+            case .video: Text("Export Video").font(.headline)
+            }
+            Form {
+                if editor.project.hasClips {
+                    Picker("Export", selection: $choice) {
+                        Text("Video").tag(ExportKind.video)
+                        Text("Current Frame").tag(ExportKind.image)
+                    }
+                }
+                switch kind {
+                case .image: ImageOptions(format: $format, scale: $scale)
+                case .video: VideoSummary(duration: editor.project.duration)
+                }
+            }
+            .pickerStyle(.segmented)
+            .disabled(progress != nil)
+        }
+    }
+
+    private var buttons: some View {
+        HStack {
+            Spacer()
+            Button("Cancel", role: .cancel) { cancel() }
+                .keyboardShortcut(.cancelAction)
+            Button("Export…") { chooseDestination() }
+                .keyboardShortcut(.defaultAction)
+                .disabled(progress != nil || !editor.project.hasMedia)
+        }
     }
 
     /// The first click stops the export, the next one closes the window.
     private func cancel() {
-        if running != nil { window.exportTask?.cancel() } else { dismiss() }
+        if progress != nil { window.exportTask?.cancel() } else { dismiss() }
     }
 
     private func chooseDestination() {
@@ -69,27 +92,27 @@ struct ExportSheet: View {
         panel.nameFieldStringValue = String(localized: "Collage")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         let progress = Progress()
-        running = RunningExport(kind: kind, progress: progress)
+        self.progress = progress
         window.exportTask = Task {
             await export(kind, to: url, progress: progress)
-            running = nil
+            self.progress = nil
         }
     }
 
-    private func contentType(of kind: Kind) -> UTType {
+    private func contentType(of kind: ExportKind) -> UTType {
         switch kind {
         case .image: format == .jpg ? .jpeg : .png
         case .video: .mpeg4Movie
         }
     }
 
-    private func export(_ kind: Kind, to url: URL, progress: Progress) async {
+    private func export(_ kind: ExportKind, to url: URL, progress: Progress) async {
         do {
             switch kind {
-            case .image: try await editor.exportImage(format: format, scale: scale, to: url)
+            case .image: try await editor.exportImage(format: format, scale: scale, at: playback.time, to: url)
             case .video: try await editor.exportVideo(to: url, progress: progress)
             }
-            dismiss()
+            finished = FinishedExport(kind: kind, file: url)
         } catch is CancellationError {
             return
         } catch {
@@ -103,17 +126,14 @@ private struct ImageOptions: View {
     @Binding var scale: ImageScale
 
     var body: some View {
-        Form {
-            Picker("Format", selection: $format) {
-                Text(verbatim: "JPG").tag(ImageFormat.jpg)
-                Text(verbatim: "PNG").tag(ImageFormat.png)
-            }
-            Picker("Size", selection: $scale) {
-                Text("1× (1080 × 1920)").tag(ImageScale.x1)
-                Text("2× (2160 × 3840)").tag(ImageScale.x2)
-            }
+        Picker("Format", selection: $format) {
+            Text(verbatim: "JPG").tag(ImageFormat.jpg)
+            Text(verbatim: "PNG").tag(ImageFormat.png)
         }
-        .pickerStyle(.segmented)
+        Picker("Size", selection: $scale) {
+            Text("1× (1080 × 1920)").tag(ImageScale.x1)
+            Text("2× (2160 × 3840)").tag(ImageScale.x2)
+        }
     }
 }
 
