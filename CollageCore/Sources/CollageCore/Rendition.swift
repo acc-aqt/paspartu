@@ -16,7 +16,8 @@ public struct Rendition: @unchecked Sendable {
     public let videoComposition: AVVideoComposition
     public let audioMix: AVAudioMix
     private let clipTracks: ClipTracks
-    private let project: Project
+    private let content: PageContent
+    private let instruction: PageInstruction
 
     /// `photos` has an image for every frame with a photo. `previous` saves work: as long as the clips are the same,
     /// its composition is used again, and only the drawing and the sound settings are new.
@@ -25,7 +26,7 @@ public struct Rendition: @unchecked Sendable {
         reusing previous: Rendition? = nil
     ) async throws -> Rendition {
         if let previous, previous.clipTracks.key == ClipTracks.Key(project) {
-            let hasSameSound = previous.project.clips == project.clips
+            let hasSameSound = previous.content.project.clips == project.clips
             return Rendition(
                 project, photos: photos, clipTracks: previous.clipTracks,
                 audioMix: hasSameSound ? previous.audioMix : previous.clipTracks.audioMix(for: project),
@@ -41,11 +42,11 @@ public struct Rendition: @unchecked Sendable {
         _ project: Project, photos: [Frame.ID: CIImage], clipTracks: ClipTracks, audioMix: AVAudioMix, purpose: Purpose
     ) {
         self.clipTracks = clipTracks
-        self.project = project
+        content = PageContent(project: project, photos: photos)
         self.audioMix = audioMix
         composition = clipTracks.composition
-        let instruction = PageInstruction(
-            timeRange: CMTimeRange(start: .zero, duration: project.videoDuration), project: project, photos: photos,
+        instruction = PageInstruction(
+            timeRange: CMTimeRange(start: .zero, duration: project.videoDuration), content: content,
             pictures: clipTracks.pictures, showsDropAreas: purpose == .preview)
         videoComposition = AVVideoComposition(configuration: .init(
             colorPrimaries: AVVideoColorPrimaries_ITU_R_709_2,
@@ -58,7 +59,12 @@ public struct Rendition: @unchecked Sendable {
     }
 
     func videoFrameTime(at seconds: TimeInterval) -> CMTime {
-        project.videoFrameTime(at: seconds)
+        content.project.videoFrameTime(at: seconds)
+    }
+
+    /// Draws `new` from the next frame on, without a new `videoComposition`. Both must have the same `composition`.
+    func draw(_ new: Rendition) {
+        instruction.content.withLock { $0 = new.content }
     }
 }
 

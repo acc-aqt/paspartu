@@ -1,11 +1,17 @@
 import AVFoundation
 import CoreImage
+import Synchronization
+
+/// What is drawn around and besides the clips' current pictures.
+struct PageContent: Sendable {
+    let project: Project
+    let photos: [Frame.ID: CIImage]
+}
 
 /// Everything needed to draw the page at any time, except the current pictures of the clips.
 final class PageInstruction: NSObject, AVVideoCompositionInstructionProtocol, Sendable {
     let timeRange: CMTimeRange
-    let project: Project
-    let photos: [Frame.ID: CIImage]
+    let content: Mutex<PageContent>
     let pictures: [Frame.ID: ClipTracks.Picture]
     let showsDropAreas: Bool
 
@@ -15,12 +21,10 @@ final class PageInstruction: NSObject, AVVideoCompositionInstructionProtocol, Se
     var requiredSourceTrackIDs: [NSValue]? { pictures.values.map { NSNumber(value: $0.trackID) } }
 
     init(
-        timeRange: CMTimeRange, project: Project, photos: [Frame.ID: CIImage],
-        pictures: [Frame.ID: ClipTracks.Picture], showsDropAreas: Bool
+        timeRange: CMTimeRange, content: PageContent, pictures: [Frame.ID: ClipTracks.Picture], showsDropAreas: Bool
     ) {
         self.timeRange = timeRange
-        self.project = project
-        self.photos = photos
+        self.content = Mutex(content)
         self.pictures = pictures
         self.showsDropAreas = showsDropAreas
     }
@@ -56,7 +60,8 @@ final class PageCompositor: NSObject, AVVideoCompositing, @unchecked Sendable {
             guard let instruction = request.videoCompositionInstruction as? PageInstruction,
                   let output = request.renderContext.newPixelBuffer()
             else { return request.finish(with: ExportError.renderingFailed) }
-            var images = instruction.photos
+            let content = instruction.content.withLock { $0 }
+            var images = content.photos
             for (frameID, picture) in instruction.pictures {
                 guard let source = request.sourceFrame(byTrackID: picture.trackID),
                       let sdr = try? converter.sdr(source)
@@ -64,7 +69,7 @@ final class PageCompositor: NSObject, AVVideoCompositing, @unchecked Sendable {
                 images[frameID] = picture.upright(sdr)
             }
             PageRenderer.shared.render(
-                instruction.project, images: images, showsDropAreas: instruction.showsDropAreas, into: output)
+                content.project, images: images, showsDropAreas: instruction.showsDropAreas, into: output)
             request.finish(withComposedVideoFrame: output)
         }
     }

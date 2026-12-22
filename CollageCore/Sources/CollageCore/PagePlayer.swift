@@ -12,7 +12,14 @@ import Observation
     /// In seconds.
     public private(set) var duration: TimeInterval = 0
 
+    /// Measured with three iPhone clips: shorter drops more frames during a drag, longer shows edits later.
+    private static let replacementInterval = Duration.milliseconds(150)
+
     @ObservationIgnored private var rendition: Rendition?
+    /// What the player item was last given.
+    @ObservationIgnored private var playedRendition: Rendition?
+    @ObservationIgnored private var lastReplacement = ContinuousClock.now
+    @ObservationIgnored private var isRedrawPlanned = false
     @ObservationIgnored private var isScrubbing = false
     @ObservationIgnored private var nextSeek: TimeInterval?
     @ObservationIgnored private var isSeeking = false
@@ -30,6 +37,7 @@ import Observation
     public func pause() {
         isPlaying = false
         player?.pause()
+        redraw()
     }
 
     public func togglePlayback() {
@@ -40,6 +48,7 @@ import Observation
     public func startScrubbing() {
         isScrubbing = true
         player?.pause()
+        redraw()
     }
 
     public func endScrubbing() {
@@ -64,10 +73,10 @@ import Observation
 
     /// Returns when the page is ready to be shown.
     func show(_ new: Rendition) async {
-        if let item = player?.currentItem, let rendition, rendition.composition === new.composition {
-            item.videoComposition = new.videoComposition
-            if rendition.audioMix !== new.audioMix { item.audioMix = new.audioMix }
+        if let rendition, rendition.composition === new.composition {
+            if rendition.audioMix !== new.audioMix { player?.currentItem?.audioMix = new.audioMix }
             self.rendition = new
+            redraw()
         } else {
             let next = await preparePlayer(for: new)
             takeOver(next, showing: new)
@@ -80,9 +89,35 @@ import Observation
         player?.pause()
         player = nil
         rendition = nil
+        playedRendition = nil
         isPlaying = false
         time = 0
         duration = 0
+    }
+
+    /// A new video composition makes the player draw again at once. A playing player would stop showing pictures if it
+    /// got new ones all the time, so during a drag they are spaced out, and the frames in between draw the newest state.
+    private func redraw() {
+        guard let rendition, rendition.videoComposition !== playedRendition?.videoComposition else { return }
+        let sinceLast = ContinuousClock.now - lastReplacement
+        if isPlaying, !isScrubbing, sinceLast < Self.replacementInterval {
+            playedRendition?.draw(rendition)
+            redrawLater(after: Self.replacementInterval - sinceLast)
+        } else {
+            player?.currentItem?.videoComposition = rendition.videoComposition
+            playedRendition = rendition
+            lastReplacement = .now
+        }
+    }
+
+    private func redrawLater(after delay: Duration) {
+        guard !isRedrawPlanned else { return }
+        isRedrawPlanned = true
+        Task {
+            try? await Task.sleep(for: delay)
+            isRedrawPlanned = false
+            redraw()
+        }
     }
 
     /// The old player stays in use until the new one has its picture and sound ready at the playhead.
@@ -110,6 +145,7 @@ import Observation
         observation?.stop()
         player = next
         rendition = new
+        playedRendition = new
         duration = new.composition.duration.seconds
         time = min(time, duration)
         observation = PlaybackObservation(
@@ -130,6 +166,7 @@ import Observation
     private func reachedEnd() {
         guard isPlaying else { return }
         isPlaying = false
+        redraw()
         seek(to: duration)
     }
 }

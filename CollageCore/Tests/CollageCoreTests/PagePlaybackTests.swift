@@ -239,4 +239,18 @@ import Testing
         #expect(playback.player !== old)
         #expect(playback.time == 0.8)
     }
+
+    @Test func anEditWhilePlayingIsStillThereAfterPausing() async throws {
+        await add(try await clip([.red, .red, .red, .red]), to: 0)
+        try await expectPage([.red])
+        playback.play()
+        try await wait("starts") { playback.time > 0.2 }
+        let frames = editor.project.frames
+
+        editor.perform(.setFrameRects([frames[0].id: frames[1].rect, frames[1].id: frames[0].rect]))
+        preview.show(editor.project, scale: 0.5)
+        playback.pause()
+
+        try await expectPage([Self.empty, .red])
+    }
 }
