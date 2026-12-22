@@ -19,7 +19,7 @@ extension Editor {
     /// movement of the pointer.
     public func changeBackground(to color: PageColor) {
         guard color != project.background else { return }
-        endDrag()
+        endGestures()
         let continues = project == lastBackgroundChange && !canRedo
         perform([.setBackground(color)], joiningLastStep: continues)
         lastBackgroundChange = continues && dropLastStepIfEmpty() ? nil : project

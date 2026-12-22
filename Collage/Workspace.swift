@@ -26,6 +26,7 @@ struct Workspace: View {
                 if showsSafeAreas {
                     SafeAreasOverlay(page: page.rect)
                 }
+                CropOverlay(editor: editor, placement: page, size: geometry.size)
                 SelectionOverlay(editor: editor, placement: page)
                 SnapGuidesOverlay(guides: editor.snapGuides, placement: page)
                 DropHighlight(project: editor.project, target: dropTarget, placement: page)

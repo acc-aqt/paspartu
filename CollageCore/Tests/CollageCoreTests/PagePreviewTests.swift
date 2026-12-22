@@ -43,6 +43,12 @@ import Testing
         }
         let grey = try folder.photo("grey.png", color: .grey)
         _ = await editor.importMedia(from: [photo, grey, photo], onto: .page)
+        let cropped = editor.project.frames[2].id
+        editor.perform([
+            .rotateMedia(in: [cropped], .counterclockwise),
+            .zoomMedia(in: cropped, by: 1.7, around: CGPoint(x: 200, y: 1700)),
+            .moveMedia(in: cropped, by: CGSize(width: 90, height: -130)),
+        ])
         let output = folder.url.appending(path: "out.png")
         try await editor.exportImage(format: .png, scale: .x1, to: output)
         let exported = try Pixels(file: output)
@@ -52,6 +58,7 @@ import Testing
             [360, 960, 1560].allSatisfy { page[540, $0].isClose(to: exported[540, $0]) }
         }
 
+        #expect(preview.showsAllMedia)
         for y in stride(from: 1, to: 1919, by: 3) {
             for x in stride(from: 1, to: 1079, by: 3) {
                 let nearby = [(0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)].map { exported[x + $0.0, y + $0.1] }

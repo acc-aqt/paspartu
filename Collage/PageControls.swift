@@ -13,7 +13,7 @@ struct PageControls: View {
             SpacingSlider(title: "Gap", spacing: .gap, editor: editor)
             BackgroundPicker(editor: editor)
             Button("Tidy", systemImage: "rectangle.3.group") {
-                editor.endDrag()
+                editor.endGestures()
                 editor.perform(.tidy)
             }
             .disabled(!canTidy)
@@ -64,6 +64,7 @@ private struct SpacingSlider: View {
         if isDragging {
             editor.drag(spacingTo: value)
         } else {
+            editor.endGestures()
             editor.perform(.setSpacing(spacing, to: value))
         }
     }

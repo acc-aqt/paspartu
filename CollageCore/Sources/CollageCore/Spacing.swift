@@ -66,7 +66,7 @@ struct SpacingDrag {
 extension Editor {
     /// Everything until `endDrag` is one undo step.
     public func beginDrag(_ spacing: PageSpacing) {
-        endDrag()
+        endGestures()
         spacingDrag = SpacingDrag(spacing, in: project)
         beginStep()
     }

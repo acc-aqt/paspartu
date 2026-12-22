@@ -26,7 +26,7 @@ struct EditorWindow: View {
             .sidePanel(for: editor)
             .editCommands(for: editor)
             .arrangeCommands(for: editor)
-            .toolbar { EditorToolbar(window: window) }
+            .toolbar { EditorToolbar(editor: editor, window: window) }
             .layoutPicker(for: editor)
             .photoImport(window: window, importMedia: importMedia)
             .missingMediaAlert(window: window)
