@@ -1,0 +1,5 @@
+.DS_Store
+ScreenRecording_*
+xcuserdata/
+DerivedData/
+.build/
