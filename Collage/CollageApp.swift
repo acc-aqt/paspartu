@@ -23,20 +23,38 @@ import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let documents = OpenDocuments()
+    private var hasFinishedLaunching = false
+    private var hasFinishedRestoring = false
+
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(didFinishRestoringWindows),
+            name: NSApplication.didFinishRestoringWindowsNotification, object: nil)
+    }
+
+    @objc private func didFinishRestoringWindows() {
+        guard !hasFinishedRestoring else { return }
+        hasFinishedRestoring = true
+        // macOS holds back a file to open until now. Let it arrive first, or there would be an extra empty window.
+        DispatchQueue.main.async { self.openFirstProjectIfNeeded() }
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         MediaStore.removeLeftovers()
-        // SwiftUI turns off AppKit's own untitled document. It is not wanted when a file or old windows are opened.
-        let isDefaultLaunch = notification.userInfo?[NSApplication.launchIsDefaultUserInfoKey] as? Bool ?? true
-        if isDefaultLaunch { documents.newDocument(nil) }
+        hasFinishedLaunching = true
+        openFirstProjectIfNeeded()
+    }
+
+    /// SwiftUI turns off AppKit's own untitled document. Restoring windows can end before or after launching, and
+    /// `launchIsDefaultUserInfoKey` doesn't help: it is also false if there was old state but nothing to restore.
+    private func openFirstProjectIfNeeded() {
+        guard hasFinishedLaunching, hasFinishedRestoring else { return }
+        if documents.documents.isEmpty, !documents.isOpeningFile { documents.newDocument(nil) }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
-        if !hasVisibleWindows { documents.newDocument(nil) }
+        // AppKit brings back a minimized window itself.
+        if !hasVisibleWindows, documents.documents.isEmpty { documents.newDocument(nil) }
         return true
-    }
-
-    func application(_ application: NSApplication, open urls: [URL]) {
-        urls.forEach(documents.open)
     }
 }

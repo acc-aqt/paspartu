@@ -57,9 +57,8 @@ extension Editor {
     public func beginDrag(_ kind: FrameDrag) {
         endGestures()
         if case .resize = kind, selection.count != 1 { return }
-        let selected = project.frames.filter { selection.contains($0.id) }
         activeDrag = ActiveDrag(
-            kind: kind, startRects: Dictionary(uniqueKeysWithValues: selected.map { ($0.id, $0.rect) }))
+            kind: kind, startRects: Dictionary(uniqueKeysWithValues: selectedFrames.map { ($0.id, $0.rect) }))
         beginStep()
     }
 

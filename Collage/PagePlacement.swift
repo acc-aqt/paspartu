@@ -27,6 +27,10 @@ struct PagePlacement: Equatable {
         length / scale
     }
 
+    func pageRect(_ rect: CGRect) -> CGRect {
+        CGRect(origin: pagePoint(rect.origin), size: pageDistance(rect.size))
+    }
+
     func viewPoint(_ point: CGPoint) -> CGPoint {
         CGPoint(x: rect.minX + point.x * scale, y: rect.minY + point.y * scale)
     }

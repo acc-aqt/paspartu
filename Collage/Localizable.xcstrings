@@ -26,6 +26,12 @@
     "“%@” wasn’t added because its download was cancelled." : {
 
     },
+    "%@. A single frame lines up with the page margins or center." : {
+
+    },
+    "%@. Needs three or more selected frames. The outer ones stay." : {
+
+    },
     "%lld px" : {
 
     },
@@ -54,6 +60,24 @@
 
     },
     "Adding media" : {
+
+    },
+    "Align Bottom" : {
+
+    },
+    "Align Center" : {
+
+    },
+    "Align Left" : {
+
+    },
+    "Align Middle" : {
+
+    },
+    "Align Right" : {
+
+    },
+    "Align Top" : {
 
     },
     "Apple Photos" : {
@@ -238,6 +262,12 @@
 
     },
     "Some media is missing" : {
+
+    },
+    "Space Equally Side by Side" : {
+
+    },
+    "Space Equally Top to Bottom" : {
 
     },
     "Stack of 2" : {
