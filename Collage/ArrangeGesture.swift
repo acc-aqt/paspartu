@@ -3,7 +3,8 @@ import CollageCore
 import SwiftUI
 
 extension View {
-    /// Selects, moves and resizes frames with the pointer. Holding Command turns snapping off, as in Keynote.
+    /// Selects, moves and resizes frames with the pointer. Shift adds to the selection. Holding Command turns snapping
+    /// off, as in Keynote.
     func arrangesFrames(
         of editor: Editor, placement: PagePlacement, onPress: @escaping () -> Void
     ) -> some View {
@@ -16,12 +17,24 @@ private struct ArrangeGesture: ViewModifier {
     let placement: PagePlacement
     let onPress: () -> Void
 
+    private enum PressTarget {
+        case handle(FrameHandle)
+        case frame(selectionAfterClick: Set<Frame.ID>)
+        /// Dragging from here selects by rectangle, in addition to these frames.
+        case emptySpace(selected: Set<Frame.ID>)
+    }
+
     private struct Press {
-        /// Nil after pressing empty space.
-        var drag: FrameDrag?
+        let target: PressTarget
+        let start: CGPoint
         var isDragging = false
         /// The whole distance since the press, in view points.
         var translation = CGSize.zero
+
+        var selectionRect: CGRect? {
+            guard case .emptySpace = target, isDragging else { return nil }
+            return CGRect(origin: start, size: translation).standardized
+        }
     }
 
     @State private var press: Press?
@@ -35,12 +48,16 @@ private struct ArrangeGesture: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .overlay(alignment: .topLeading) {
+                if let rect = press?.selectionRect { SelectionRectangle(rect: rect) }
+            }
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .updating($isPressed) { _, isPressed, _ in isPressed = true }
                     .onChanged(update)
                     .onEnded { value in
                         update(value)
+                        click()
                         finish()
                     })
             .onModifierKeysChanged(mask: .command) { _, modifiers in
@@ -54,20 +71,36 @@ private struct ArrangeGesture: ViewModifier {
     private func update(_ value: DragGesture.Value) {
         var press = press ?? startPress(at: value.startLocation)
         press.translation = value.translation
-        if let drag = press.drag, !press.isDragging,
-           hypot(value.translation.width, value.translation.height) >= Self.dragThreshold {
+        if !press.isDragging, hypot(value.translation.width, value.translation.height) >= Self.dragThreshold {
             press.isDragging = true
-            editor.beginDrag(drag)
+            beginDrag(press.target)
         }
         drag(press, snaps: !NSEvent.modifierFlags.contains(.command))
         self.press = press
     }
 
+    private func beginDrag(_ target: PressTarget) {
+        switch target {
+        case .handle(let handle): editor.beginDrag(.resize(handle))
+        case .frame: editor.beginDrag(.move)
+        case .emptySpace: break
+        }
+    }
+
     private func drag(_ press: Press, snaps: Bool) {
         guard press.isDragging else { return }
-        editor.drag(
-            by: placement.pageDistance(press.translation),
-            snapDistance: snaps ? placement.pageLength(Self.snapDistance) : nil)
+        if let rect = press.selectionRect, case .emptySpace(let selected) = press.target {
+            editor.select(framesIn: placement.pageRect(rect), addingTo: selected)
+        } else {
+            editor.drag(
+                by: placement.pageDistance(press.translation),
+                snapDistance: snaps ? placement.pageLength(Self.snapDistance) : nil)
+        }
+    }
+
+    /// Selects on release, because pressing one of several selected frames may also start to move them all.
+    private func click() {
+        if let press, !press.isDragging, case .frame(let selection) = press.target { editor.select(selection) }
     }
 
     private func finish() {
@@ -78,13 +111,28 @@ private struct ArrangeGesture: ViewModifier {
     private func startPress(at point: CGPoint) -> Press {
         onPress()
         if let rect = editor.resizableRect(in: placement), let handle = FrameHandle.handle(at: point, on: rect) {
-            return Press(drag: .resize(handle))
+            return Press(target: .handle(handle), start: point)
         }
+        let isAdding = NSEvent.modifierFlags.contains(.shift)
         guard let frame = editor.frame(at: placement.pagePoint(point)) else {
-            editor.select([])
-            return Press()
+            if !isAdding { editor.select([]) }
+            return Press(target: .emptySpace(selected: editor.selection), start: point)
         }
-        if !editor.selection.contains(frame.id) { editor.select([frame.id]) }
-        return Press(drag: .move)
+        let selection = editor.selectionAfterClick(on: frame.id, togglesFrame: isAdding)
+        if !editor.selection.contains(frame.id) { editor.select(selection) }
+        return Press(target: .frame(selectionAfterClick: selection), start: point)
+    }
+}
+
+private struct SelectionRectangle: View {
+    let rect: CGRect
+
+    var body: some View {
+        Rectangle()
+            .fill(Color.accentColor.opacity(0.15))
+            .stroke(Color.accentColor, lineWidth: 1)
+            .frame(width: rect.width, height: rect.height)
+            .offset(x: rect.minX, y: rect.minY)
+            .allowsHitTesting(false)
     }
 }

@@ -120,6 +120,18 @@ extension CGRect {
         case (.end, .y): maxY
         }
     }
+
+    func length(along axis: PageAxis) -> CGFloat {
+        axis == .x ? width : height
+    }
+
+    /// The same size, with its left or top edge somewhere else.
+    func moved(to start: CGFloat, along axis: PageAxis) -> CGRect {
+        switch axis {
+        case .x: CGRect(x: start, y: minY, width: width, height: height)
+        case .y: CGRect(x: minX, y: start, width: width, height: height)
+        }
+    }
 }
 
 private extension PageAxis {
