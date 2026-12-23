@@ -10,8 +10,6 @@ A Mac app for making 9:16 photo and video collages, for example for Instagram st
 - Trim clips, choose whether they loop, and preview them together
 - Export a JPG, PNG or MP4
 
-The demo is made by [paspartu-demo](https://github.com/acc-aqt/paspartu-demo).
-
 It needs an Apple Silicon Mac with macOS 26 or later, and Xcode 27 to build it.
 
 ## Install
