@@ -2,6 +2,16 @@
 
 A Mac app for making 9:16 photo and video collages, for example for Instagram stories. A new project opens with a layout in place: drop in photos and clips, adjust frames and crops, and export an image or an MP4. It works offline and needs no account.
 
+![Four cat pictures become a collage: dropped in, arranged, cropped, trimmed and exported](docs/images/demo.gif)
+
+- Drop in photos and clips from Finder or Apple Photos
+- Six layouts, with adjustable margin and gap
+- Crop, move and resize frames with snapping, and even everything out with Tidy
+- Trim clips, choose whether they loop, and preview them together
+- Export a JPG, PNG or MP4
+
+The demo is made by [paspartu-demo](https://github.com/acc-aqt/paspartu-demo).
+
 It needs an Apple Silicon Mac with macOS 26 or later, and Xcode 27 to build it.
 
 ## Install
