@@ -1,6 +1,6 @@
 # paspartu
 
-A Mac app for making 9:16 photo and video collages, for example for Instagram stories. A new project opens with a layout in place: drop in photos and clips, adjust frames and crops, and export an image or an MP4. It works offline and needs no account.
+A Mac app for making photo and video collages. A new project opens with a layout in place: drop in photos and clips, adjust frames and crops, and export an image or an MP4. It works offline and needs no account.
 
 ![Four cat pictures become a collage: dropped in, arranged, cropped, trimmed and exported](docs/images/demo.gif)
 
